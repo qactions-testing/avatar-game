@@ -1,0 +1,11 @@
+node_modules/
+dist*/
+# Material de marcas: nunca se sube
+/marcas/*
+!/marcas/.gitkeep
+# Capturas de terceros: solo guía local
+/referencias/*
+!/referencias/.gitkeep
+/entrada/*
+!/entrada/.gitkeep
+*.blend1
