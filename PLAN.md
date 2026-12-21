@@ -1,6 +1,6 @@
 # Plan
 
-Estado: **pendiente de aprobación** (Fase 0, 21/12/2026).
+Estado: **aprobado** el 21/12/2026.
 
 ## 1. Qué se comprobó
 
@@ -56,3 +56,25 @@ El banco de recálculo usa datos sintéticos y no incluye normales ni subida a l
 ## 5. Fase 1
 
 Relevar los paquetes de MakeHuman (ropa, calzado, pelo, piel, accesorios), Poly Haven, ambientCG y el resto de las fuentes. Entrega `ASSETS.md` con candidato, licencia, calidad y uso, más la lista de lo que hay que crear.
+
+## 6. Equipos de referencia
+
+| Equipo | Uso |
+|---|---|
+| Asus E510KA (Celeron N4500, 2 núcleos, gráficos integrados) | Piso de rendimiento en computadora |
+| Xiaomi 11 Lite | Piso de rendimiento en celular |
+| Asus X555QG (AMD A12-9720P, 11 GB, Windows 10, pantalla 1366x768) | PC conectada: Blender 5.3 en vivo |
+
+La E510KA está muy por debajo de una "notebook común". Los 60 fps constantes ahí **no están garantizados**. Medidas desde el inicio: dibujar solo cuando algo cambia, resolución adaptable y contorno barato. Los números se miden en la Fase 3.
+
+Blender pasa a **5.3** para coincidir con la PC (allá 5.3.0; en la nube 5.3.1). MPFB 2.0.18 ya se probó con 5.3.1.
+
+## 7. Publicación en GitHub y Vercel
+
+Saberlo ahora cambia tres cosas:
+
+- **Vercel no ejecuta Blender.** Los assets terminados se guardan en el repositorio y Vercel solo compila la web, siempre con `build:publico`.
+- **Los paquetes originales no van a Git** (2,9 GB). Un script los descarga y verifica. GitHub gratis incluye [10 GiB de almacenamiento y 10 GiB de descarga LFS por mes](https://docs.github.com/en/billing/concepts/product-billing/git-lfs), y cada despliegue puede consumir de ahí.
+- **Vercel Hobby** es [solo para uso personal no comercial](https://vercel.com/docs/plans/hobby) e incluye 100 GB de transferencia. Con 15 MB por primera carga, son unas 6.600 visitas nuevas por mes. Si el juego se monetiza, ese plan no sirve.
+
+Conviene crear el repositorio **ahora** y no al final: respalda el trabajo, sincroniza la nube con la PC y permite probar cada fase en el celular con un enlace.

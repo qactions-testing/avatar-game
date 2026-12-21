@@ -1,0 +1,54 @@
+# Recursos
+
+Relevamiento de la Fase 1 (21/12/2026). **Son candidatos: ninguno está adaptado ni entró al juego.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
+
+## MakeHuman: resumen
+
+464 piezas de ropa, calzado, pelo y accesorios descargadas y medidas (34 paquetes). Los juicios de estilo salen de las miniaturas; en 3D se probaron 19 en dos cuerpos (`docs/fase1/`).
+
+{{RESUMEN}}
+- **Licencia en duda:** el archivo contradice al catálogo oficial o no trae licencia. Casi todas dicen "AGPL3" adentro y CC0 o CC BY en el catálogo. MakeHuman explica que [hasta 2020 sus recursos salían con AGPL por defecto](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html), así que probablemente sea un texto viejo. No se pudo confirmar: las fichas originales dan error o no muestran licencia. **No se usan** hasta confirmarlo.
+- **Posible marca:** ver `MARCAS_SUGERIDAS.md`.
+- **Descartadas:** disfraces, armas, piezas históricas y fuera de tema.
+- **Además:** el paquete básico (CC0) trae cuerpo, pieles, ojos, dientes, cejas y pestañas. Hay 110 pieles y materiales de piel o pelo extra sin revisar uno por uno.
+
+## Qué cubre y qué no
+
+| Necesidad | Qué hay | Decisión |
+|---|---|---|
+| Cuerpo, esqueleto, deformaciones | MakeHuman completo, CC0 | **Reutilizar.** Reesculpir la cara para el estilo |
+| Vestidos, polleras, interior, mallas | Buena variedad y calce | **Reutilizar** como moldes |
+| Remeras, tops, jeans, pantalones | Correcto; pocas prendas de corte masculino | **Reutilizar** y completar |
+| Abrigos, camperas, blazers, buzos, deportiva | Casi nada | **Crear** unos 20 moldes |
+| Chatitas, botas, zapatos de cordón | Suficiente | **Reutilizar** |
+| Tacos, plataformas, mocasines, zuecos, zapatillas por década | Casi nada | **Crear** unos 20 moldes |
+| Joyas, aros, relojes, cinturones, piercings | MakeHuman: cero | **Crear**; son formas simples. Sketchfab ayuda en pocas |
+| Pelo | 36 aptos, casi todos lacios u ondulados | **Crear el motor.** Las mallas sirven de guía de volumen: no se editan por sectores |
+| Afro, rizado, trenzas, locs | Muy pobre y con licencias en duda | **Crear desde cero**, con prioridad |
+| Telas | Poly Haven: 43 de tela y cuero; ambientCG: 107 de tela y 50 de cuero | **Reutilizar.** Faltan encaje, tul, lentejuelas y terciopelo fino |
+| Estampados | Poco útil | **Crear** por código: escala y color editables |
+| Tatuajes | Openclipart y Wikimedia, sin revisar pieza por pieza | Relevar en la Fase 13, archivo por archivo |
+| Fondos | Poly Haven: 522 modelos y 1005 entornos de luz, realistas | **Crear** ilustrados; usar solo piezas sueltas |
+
+## Fuentes y condiciones verificadas
+
+| Fuente | Condición | Resultado |
+|---|---|---|
+| [MakeHuman](https://static.makehumancommunity.org/about/license.html) | Base CC0; paquetes CC0 o CC BY | Fuente principal |
+| [Poly Haven](https://polyhaven.com/license) | CC0 | Telas y luces |
+| [ambientCG](https://docs.ambientcg.com/license/) | CC0 | Telas, cuero, metal |
+| [Quaternius](https://quaternius.com/faq.html) | CC0 o licencia QAL, según el paquete | Verificar por paquete |
+| [The Base Mesh](https://www.thebasemesh.com/faq) | CC0 | Mallas de partida |
+| [Meshy gratis](https://help.meshy.ai/en/articles/9992001-can-i-use-my-generated-assets-for-commercial-projects) | CC BY 4.0 | Último recurso |
+| [Openclipart](https://openclipart.org/share) | CC0 | Tatuajes y estampados |
+| Sketchfab | Por modelo; pide cuenta para descargar | Bajo rendimiento: mucho ruido y marcas |
+| Kenney | La página rechazó la consulta automática | Sin verificar |
+| BlenderKit, Blend Swap, Free3D | No relevadas | Solo si queda un faltante puntual |
+
+## Candidatos de Sketchfab
+
+Elegidos por miniatura, sin descargar. Antes de usar cada uno hay que confirmar en la ficha la licencia y que el autor sea quien lo creó.
+
+{{SKETCHFAB}}
+## Detalle de piezas aptas de MakeHuman
+{{DETALLE}}

@@ -1,16 +1,19 @@
 # Estado
 
-**Fase 0: entregada, sin cerrar.**
+**Fase 0: plan aprobado (21/12/2026).** Pendiente: MCP de Blender en vivo. Se resuelve cuando haga falta modelar a mano; hasta ahora alcanza Blender en consola.
+
+**Fase 1: entregada, espera OK.**
 
 Hecho:
-- 16 referencias revisadas y nombradas en `/referencias`. No están en Git. Los nombres 06 y 09 (cortes A y B) se asignaron por orden de adjunto: verificar.
-- Blender 5.2.6 LTS y MPFB 2.0.18 probados en consola, en un contenedor en la nube.
-- Mediciones y capturas: `docs/fase0/`, scripts en `blender/pruebas/`.
-- `PLAN.md` y `CLAUDE.md`.
+- 464 piezas de MakeHuman descargadas, medidas y clasificadas: `recursos/makehuman.json`.
+- 47 candidatos de Sketchfab: `recursos/sketchfab_candidatos.json`.
+- `ASSETS.md` (qué se reutiliza y qué se crea) y `MARCAS_SUGERIDAS.md`.
+- 19 piezas probadas en cuerpo promedio y extremo: `docs/fase1/`.
+- PC revisada, sin cambios: Asus X555QG, Blender 5.3.0, Node, Git, Git LFS y Python instalados. No se encontraron complementos en la carpeta de usuario de Blender 5.3: falta MPFB.
 
-Falta para cerrar:
-- Revisar la PC: no se autorizó la conexión, así que no se sabe qué tiene instalado.
-- Conectar Blender por MCP en vivo y confirmar en la página oficial la versión que exige.
-- Aprobación del plan y elección de dónde se trabaja.
+Flojo:
+- Licencias dudosas sin poder confirmar, sobre todo en pelo.
+- Juicio de estilo hecho por miniatura, salvo las 19 probadas.
+- Tatuajes, BlenderKit, Blend Swap y Free3D sin relevar pieza por pieza.
 
-Próximo paso: Fase 1, relevamiento de recursos (`ASSETS.md`).
+Próximo paso: Fase 2, prueba de estilo: un personaje quieto con cara, pelo y una prenda, en 3 variantes de shader.

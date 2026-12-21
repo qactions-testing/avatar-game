@@ -15,6 +15,7 @@ Pedido completo: `docs/PROMPT.md`. Arquitectura: `PLAN.md`. **Leer `ESTADO.md` a
 - No dibujar ni modelar logos o diseños de marcas reales. Se cargan en `/marcas`, que no va a Git ni al build público.
 - `/referencias` es guía: no se copia, no se sube y no entra al juego.
 - Cada recurso externo se registra en `ASSETS.md` con origen, autor, licencia, enlace, fecha y cambios.
+- No usar piezas con `estado` distinto de `apta` en `recursos/makehuman.json`.
 - El código de MPFB es GPL: se usa como herramienta, no se copia al juego.
 
 ## Reglas técnicas
@@ -22,4 +23,4 @@ Pedido completo: `docs/PROMPT.md`. Arquitectura: `PLAN.md`. **Leer `ESTADO.md` a
 - Textos en español rioplatense, en archivo aparte.
 - La numeración de vértices de la malla base (hm08, 19158 vértices) **no cambia nunca**: de ella dependen ropa, pelo y tatuajes.
 - Todo asset se regenera con `npm run assets` (Blender en consola). Lo hecho a mano queda como `.blend` fuente en `/blender`.
-- Blender 5.2 LTS y MPFB 2.0.18, versiones fijas. Ejecución automática de scripts desactivada.
+- Blender 5.3 y MPFB 2.0.18, versiones fijas. Ejecución automática de scripts desactivada.
