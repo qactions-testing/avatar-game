@@ -4,7 +4,7 @@ Relevamiento de la Fase 1 (21/12/2026). **Son candidatos: ninguno está adaptado
 
 ## MakeHuman: resumen
 
-464 piezas de ropa, calzado, pelo y accesorios descargadas y medidas (34 paquetes). Los juicios de estilo salen de las miniaturas; en 3D se probaron 19 en dos cuerpos (`docs/fase1/`).
+464 piezas de ropa, calzado, pelo y accesorios descargadas y medidas (34 paquetes). Los juicios de estilo salen de las miniaturas; en 3D se probaron 18 en dos cuerpos (`docs/fase1/`).
 
 | Categoría | Aptas | Licencia en duda | Posible marca | Descartadas |
 |---|---|---|---|---|
@@ -22,10 +22,10 @@ Relevamiento de la Fase 1 (21/12/2026). **Son candidatos: ninguno está adaptado
 | Bolsos y objetos | 6 | 0 | 2 | 21 |
 | **Total** | 301 | 58 | 14 | 91 |
 
-- **Licencia en duda:** el archivo contradice al catálogo oficial o no trae licencia. Casi todas dicen "AGPL3" adentro y CC0 o CC BY en el catálogo. MakeHuman explica que [hasta 2020 sus recursos salían con AGPL por defecto](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html), así que probablemente sea un texto viejo. No se pudo confirmar: las fichas originales dan error o no muestran licencia. **No se usan** hasta confirmarlo.
+- **Licencia en duda:** el archivo contradice al catálogo oficial o no trae licencia. La mayoría dice "AGPL3" adentro y CC0 o CC BY en el catálogo. MakeHuman explica que [hasta 2020 sus recursos salían con AGPL por defecto](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html), así que probablemente sea un texto viejo. No se pudo confirmar: las fichas originales dan error o no muestran licencia. **No se usan** hasta confirmarlo.
 - **Posible marca:** ver `MARCAS_SUGERIDAS.md`.
 - **Descartadas:** disfraces, armas, piezas históricas y fuera de tema.
-- **Además:** el paquete básico (CC0) trae cuerpo, pieles, ojos, dientes, cejas y pestañas. Hay 110 pieles y materiales de piel o pelo extra sin revisar uno por uno.
+- **Además:** el paquete básico (CC0) trae cuerpo, pieles, ojos, dientes, cejas y pestañas. Hay 110 pieles y materiales extra sin revisar uno por uno.
 
 ## Qué cubre y qué no
 
