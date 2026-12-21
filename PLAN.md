@@ -77,4 +77,4 @@ Saberlo ahora cambia tres cosas:
 - **Los paquetes originales no van a Git** (2,9 GB). Un script los descarga y verifica. GitHub gratis incluye [10 GiB de almacenamiento y 10 GiB de descarga LFS por mes](https://docs.github.com/en/billing/concepts/product-billing/git-lfs), y cada despliegue puede consumir de ahí.
 - **Vercel Hobby** es [solo para uso personal no comercial](https://vercel.com/docs/plans/hobby) e incluye 100 GB de transferencia. Con 15 MB por primera carga, son unas 6.600 visitas nuevas por mes. Si el juego se monetiza, ese plan no sirve.
 
-Conviene crear el repositorio **ahora** y no al final: respalda el trabajo, sincroniza la nube con la PC y permite probar cada fase en el celular con un enlace.
+El repositorio es `qactions-testing/avatar-game`, **público**: Vercel Hobby no despliega repositorios privados de una organización. Por eso nada de `/marcas`, `/referencias` ni datos personales puede entrar a Git. El uso es personal.
