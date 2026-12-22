@@ -89,14 +89,33 @@ Hecho y probado (105 pruebas automáticas, 18 modos de uso real en navegador):
 - Medido en la nube, 5 prendas: arrastrar 18 ms, control de cuerpo en movimiento 21 ms, al soltarlo 268 ms. Sin medir en equipos reales.
 
 Flojo de la Fase 11:
-- **Faltan dos moldes pedidos: campera deportiva y zapatilla de caña alta.** No hay pieza apta; quedan para las Fases 15 y 12.
+- **Falta un molde pedido: campera deportiva.** No hay pieza apta; queda para la Fase 15. La zapatilla de caña alta se hizo en la Fase 12.
 - Un modelo muy distinto de una prenda común (capas sueltas, moños, cierres con volumen) puede quedar deformado. FBX, Blend, STL y mallas comprimidas con Draco no se leen.
 - Lo cargado desde el juego vive en ese navegador: para llevarlo a otro equipo hay que exportar e importar.
 - El logo de la espalda queda en parte bajo el pelo largo.
 - Buzo: tajo oscuro chico en el dobladillo con panzas muy grandes. Chomba: puntito oscuro en la axila, atrás.
 - Los nombres de las marcas ficticias se buscaron rápido en la web, no en un registro de marcas.
 
-Próximo paso: Fase 12, en curso.
+**Fase 12 (calzado y accesorios): entregada, espera el OK.** Muestra: `docs/fase12/muestra.jpg`.
+
+Hecho y probado (121 pruebas automáticas, 21 modos de uso real en navegador):
+- **11 calzados** (10 nuevos, con la zapatilla de caña alta que faltaba) y **54 accesorios**. El ropero tiene 86 cosas.
+- **Criterio de salida: el pie se adapta al taco y nada flota.** El pie gira y dobla los dedos según el taco, y la plataforma baja para que la suela apoye (error menor a 2 mm). Medido en 6 cuerpos y revisado a ojo en 6 cuerpos y 4 ángulos.
+- Motor de joyas (`src/joyas/`): anillos, aros, piercings, collares, pulseras, relojes, cinturones, bolsos, moños y pañuelos se generan sobre el cuerpo desde `contenido/joyas.json`. Van en cualquier punto de la piel, y las que rodean se recalculan al talle.
+- Encastre igual que la ropa: al píxel, cruceta de 1 px (peor error 0,19 px), giro, tamaño, capas, vuelta al ropero, deshacer. Varias iguales, par o de un solo lado, color, detalle y material.
+- Los sombreros aplastan el pelo. Los looks guardan los accesorios.
+- Medido en la nube, 5 prendas: arrastrar 19 ms (18 en la Fase 11), al soltar un control 164 ms (268). Sin medir en equipos reales.
+
+Flojo de la Fase 12:
+- **Faltan abanicos y paraguas**: necesitan una mano que agarre. Quedan para la Fase 16.
+- Un cinturón entra hasta unos 11 mm en el cuerpo en 2 a 3 % de sus puntos; bajo una campera ajustada puede asomar.
+- La punta del stiletto es más cuadrada de lo que debería; la botita, algo abultada adelante.
+- Con pelo largo y lacio, el pelo sobresale a los costados de la gorra y tapa los aros de perfil.
+- La pantorrilla rebasa apenas la caña de las botinetas en cuerpos grandes.
+- Vestido: algún puntito oscuro de 1 px en la falda, por el trazo de tinta. Está también sin accesorios.
+- La correa de la cartera cruza recta el hueco de la espalda y no se hunde en la ropa.
+
+Próximo paso: Fase 13, con el OK.
 
 ## Fase 6: detalle
 

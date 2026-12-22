@@ -8,3 +8,8 @@ python3 herramientas/texturas.py "$MH_SISTEMA" "$MH_PAQUETES" public/f3 & t=$!
 "$BLENDER" -b --python-exit-code 1 --python blender/fase3/exportar.py -- "$MH_SISTEMA" "$MH_PAQUETES" public/f3
 node --experimental-transform-types --no-warnings herramientas/reducir.ts public/f3 buzo:arriba,chomba:arriba:0.955
 wait $t; python3 herramientas/marcas.py public/f3
+# Calzado y accesorios: los propios toman medidas de piezas ya convertidas, así que van después
+python3 blender/fase12/calzado.py public/f3
+python3 blender/fase12/accesorios.py public/f3
+node --experimental-transform-types --no-warnings herramientas/aligerar.ts public/f3 borcego:8500,trilby:6000,aviador:6500,oxford:4500,redondos:4500,metalicos:2600,botita:7000,stiletto:5500,sandalia:5000
+python3 herramientas/zonas.py public/f3 "$MH_PAQUETES"

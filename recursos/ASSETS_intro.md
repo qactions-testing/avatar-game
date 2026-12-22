@@ -2,7 +2,7 @@
 
 Relevamiento de la Fase 1 (21/12/2026). **Salvo lo listado en "En uso", son candidatos sin adaptar.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
 
-## En uso (Fases 3, 8, 9 y 11)
+## En uso (Fases 3, 8, 9, 11 y 12)
 
 Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run assets`. Las piezas CC BY se acreditan también dentro del juego.
 
@@ -30,6 +30,29 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | [`punkduck_male_classic_jeans`](http://www.makehumancommunity.org/node/1655) (jean recto) | punkduck | CC BY | Parche con dibujo y costura en V de los bolsillos quitados; botones lisos; telas por código, calce recalculado |
 | [`namuhekam_male_polo_shirt`](http://www.makehumancommunity.org/node/2909) (chomba) | namuhekam | CC0 | Textura rehecha, dobladillo emparejado, telas por código, calce recalculado |
 | [`elvs_hooded_sweat_jacket1`](http://www.makehumancommunity.org/node/1450) (buzo con capucha) | Elvaerwyn | CC BY | Textura rehecha, de 19.574 a 8.000 triángulos, telas por código, calce recalculado |
+| [`running_shoes_01`](http://www.makehumancommunity.org/node/570) (zapatillas de correr) | punkduck | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`shoes_biker_boots_female`](http://www.makehumancommunity.org/node/623) (borcegos con hebillas) | Mindfront | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado; malla aligerada |
+| [`shoes_oxford_female`](http://www.makehumancommunity.org/node/619) (zapatos acordonados) | Mindfront | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado; malla aligerada; sin un sector con dibujo |
+| [`mj_cloth_shoes`](http://www.makehumancommunity.org/node/1700) (guillerminas) | MargaretToigo | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`female_half-boots`](http://www.makehumancommunity.org/node/958) (botinetas con plataforma) | punkduck | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`female_knee_boots`](http://www.makehumancommunity.org/node/817) (botas de caña alta) | punkduck | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`male_flat_cap1`](http://www.makehumancommunity.org/node/1814) (gorra de paño) | Elvaerwyn | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`male_trilby_hat`](http://www.makehumancommunity.org/node/1413) (sombrero trilby) | Elvaerwyn | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado; malla aligerada |
+| [`knitted_hat_01`](http://www.makehumancommunity.org/node/745) (gorro tejido) | Mindfront | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`slouchy_beanie1`](http://www.makehumancommunity.org/node/2088) (gorro caído) | Elvaerwyn | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`sherpa_hat`](http://www.makehumancommunity.org/node/3172) (gorro coya) | Mindfront | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`sun_visor_sports_visor`](http://www.makehumancommunity.org/node/694) (visera deportiva) | punkduck | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`tbm_glasses_frames_01`](http://www.makehumancommunity.org/node/3330) (anteojos sin cristal) | spamrakuen | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`sagerfrogs_glasses_03`](http://www.makehumancommunity.org/node/3333) (anteojos de metal) | spamrakuen | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado; malla aligerada |
+| [`sagerfrogs_glasses_01`](http://www.makehumancommunity.org/node/3331) (anteojos de marco grueso) | spamrakuen | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`round_glasses_leopard`](http://www.makehumancommunity.org/node/1070) (lentes redondos) | MargaretToigo | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado; malla aligerada |
+| [`ladies_sunglass1`](http://www.makehumancommunity.org/node/1414) (lentes aviador) | Elvaerwyn | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado; malla aligerada |
+| [`glasses_modern_form`](http://www.makehumancommunity.org/node/427) (lentes de sol grandes) | punkduck | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`sport-sunglasses`](http://www.makehumancommunity.org/node/695) (lentes deportivos) | punkduck | CC BY | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`gloves_short`](http://www.makehumancommunity.org/node/1852) (guantes cortos) | MargaretToigo | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| [`gloves_long`](http://www.makehumancommunity.org/node/1850) (guantes largos) | MargaretToigo | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
+| Botita, stiletto, sandalia, ojota, gorra, piluso, capelina, boina, auriculares y mochila | Propios | — | Modelados por código (`blender/fase12/`) |
+| 33 joyas, piercings, cinturones, bolsos, moños y pañuelos | Propios | — | Generados por código en el juego (`src/joyas/`, `contenido/joyas.json`) |
 | Logos de las 25 marcas ficticias | Propios | — | Generados con `herramientas/logos.py`. Letras de tipografías con licencia OFL, convertidas a trazos |
 | Pelo y tatuaje de flor | Propios | — | Generados por código |
 
