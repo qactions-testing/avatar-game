@@ -144,6 +144,17 @@ export class Prenda {
       const b = c.grilla.cercano(x, y, z, 0.06, this.cerca[A[e]]); if (b < 0 || this.ajena(c, A[e], b)) continue; const k = b * 3; yield [A[e], A[e + 1], A[e + 2], b, (x - c.pos[k]) * n[k] + (y - c.pos[k + 1]) * n[k + 1] + (z - c.pos[k + 2]) * n[k + 2]];
     }
   }
+  /** Con ropa suelta, manga y torso se apartan para lados distintos y en la axila queda un tironeo: las aristas estiradas de más se vuelven a juntar, sin entrar en la piel. */
+  private aflojar(c: Cuerpo, capas: Capas, t: Tela): void {
+    const p = this.pos, a = this.ajustada, q = this.neutra, n = c.normal, { ini, lista } = this.vec, L = (x: Float32Array, i: number, j: number) => Math.hypot(x[i] - x[j], x[i + 1] - x[j + 1], x[i + 2] - x[j + 2]);
+    for (let s = 0; s < 12; s++) {
+      let hubo = false; for (let i = 0; i < this.cantidad; i++) for (let e = ini[i]; e < ini[i + 1]; e++) {
+        const o = lista[e]; if (o < i) continue; const x = i * 3, y = o * 3, l = L(p, x, y), max = Math.max(L(a, x, y), L(q, x, y)) * 2 + 0.008; if (l <= max) continue; hubo = true;
+        const f = ((l - max) / l) * 0.5; for (const [u, v] of [[x, y], [y, x]]) { const m = [0, 1, 2].map((k) => p[u + k] + (p[v + k] - p[u + k]) * f), b = this.propia(c, u / 3, c.grilla.cercano(m[0], m[1], m[2], 0.12, this.cerca[u / 3])); if (b >= 0) { const h = (m[0] - c.pos[b * 3]) * n[b * 3] + (m[1] - c.pos[b * 3 + 1]) * n[b * 3 + 1] + (m[2] - c.pos[b * 3 + 2]) * n[b * 3 + 2]; if (h < Math.min(t.separacion + capas.alto[b], this.distancia[u / 3]) - 0.0005) continue; this.distancia[u / 3] = h; } this.cerca[u / 3] = b; for (let k = 0; k < 3; k++) p[u + k] = m[k]; }
+      }
+      if (!hubo) break;
+    }
+  }
   private largas: Uint16Array = new Uint16Array(0);
   private tapar(c: Cuerpo, capas: Capas): void {
     const p = this.pos, f = this.empuje, n = c.normal, m = new Float32Array(this.cantidad); f.fill(0);
@@ -178,7 +189,7 @@ export class Prenda {
     if (!borrador && t.separacion >= 0) this.destrabar(c, capas, t);
     if (t.separacion >= 0) {
       if (!borrador) for (let k = 0; k < 4; k++) this.tapar(c, capas);
-      if (this.orden) { this.orden.ordenar(p, this.cerca, this.distancia, borrador ? 2 : 5); if (!borrador) this.medir(c); }
+      if (this.orden) { this.orden.ordenar(p, this.cerca, this.distancia, borrador ? 2 : 5); if (!borrador) { this.medir(c); if (this.holgado) this.aflojar(c, capas, t); } }
     }
     normales(p, this.triForma, this.normal);
     const cn = this.canon;

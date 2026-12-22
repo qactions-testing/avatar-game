@@ -21,6 +21,7 @@ import { Dialogo } from './Dialogo.tsx';
 import { Gotero } from './Gotero.tsx';
 import { Guardados } from './Guardados.tsx';
 import { Icono } from './Iconos.tsx';
+import { validarPuestas } from '../prendas/vestir.ts';
 import { Ropero } from './Ropero.tsx';
 import { ojosAlAzar, peloAlAzar, pielAlAzar, velloAlAzar } from '../nucleo/azar.ts';
 import { colorMarca } from '../render/rasgos.ts';
@@ -78,7 +79,7 @@ export function App() {
 
   // ---------- Ropa ----------
   /** Orden de capas: interior, calzado, exterior. Dentro de cada una, la última va por fuera. */
-  const poner = (id: string) => { const f = FICHAS.get(id)!; setP((a) => { if (a.puestas.some((q) => q.id === id)) return a; const o = (x: string) => ['interior', 'calzado', 'exterior'].indexOf(FICHAS.get(x)!.capa), n = a.puestas.findIndex((q) => o(q.id) > o(id)), q: Puesta = { id, ...EN_SU_LUGAR, color: f.colores[0] }, l = [...a.puestas]; l.splice(n < 0 ? l.length : n, 0, q); return { ...a, puestas: l }; }); };
+  const poner = (id: string) => { const f = FICHAS.get(id)!; setP((a) => { if (a.puestas.some((q) => q.id === id)) return a; const o = (x: string) => ['interior', 'calzado', 'exterior'].indexOf(FICHAS.get(x)!.capa), n = a.puestas.findIndex((q) => o(q.id) > o(id)), [q] = validarPuestas([{ id, ...EN_SU_LUGAR, color: f.colores[0] }]), l = [...a.puestas]; l.splice(n < 0 ? l.length : n, 0, q); return { ...a, puestas: l }; }); };
   const tomar = (id: string) => (e: PE) => { if (e.button) return; (e.target as Element).releasePointerCapture?.(e.pointerId); const dedo = e.pointerType !== 'mouse', t = { id, x: e.clientX, y: e.clientY, activa: false, lista: !dedo, reloj: 0 }; clearTimeout(traida.current?.reloj); if (dedo) t.reloj = window.setTimeout(() => { t.lista = true; navigator.vibrate?.(15); }, 260); traida.current = t; };
   useEffect(() => {
     const mover = (e: PointerEvent) => {
@@ -141,7 +142,7 @@ export function App() {
             <h2>{textos.piel.marcas}</h2><p>{textos.piel.marcasAyuda}</p><div className="zonas" role="group" aria-label={textos.piel.marcas}>{MARCAS.map((m) => <button key={m} onClick={() => agregarMarca(m)}>{nombres[m]}</button>)}</div>{listaDe(marca)}</PanelForma>}
           {solapa === 'ojos' && <PanelOjos ojos={p.ojos} candado={p.candados.includes('ojos')} alCandado={() => alCandado('ojos')} alCambiar={(ojos) => rasgos({ ojos })} azar={() => rasgos({ ojos: ojosAlAzar(Math.random, Math.random(), true) })} />}
           {solapa === 'ropa' && <Ropero puestas={p.puestas} elegida={sel?.tipo === 'prenda' ? sel.id : null} iman={iman} alIman={setIman} tomar={tomar} tocar={(id) => { if (!p.puestas.some((k) => k.id === id)) poner(id); setSel({ tipo: 'prenda', id }); setMando(!chica()); }}
-            pintar={(id, color) => { const q = p.puestas.find((k) => k.id === id); if (q) puesta(id, { ...q, color }); }} quitar={quitar} sacarTodo={() => { setP({ puestas: [] }); setSel(null); }} />}
+            cambiar={(id, x) => { const q = p.puestas.find((k) => k.id === id); if (q) puesta(id, { ...q, ...x }); }} mudar={(id, paso) => setP((b) => { const l = [...b.puestas], de = l.findIndex((k) => k.id === id), n = de + paso; if (de < 0 || n < 0 || n >= l.length) return b; [l[de], l[n]] = [l[n], l[de]]; return { ...b, puestas: l }; })} quitar={quitar} sacarTodo={() => { setP({ puestas: [] }); setSel(null); }} cerrar={() => setSel(null)} />}
           {solapa === 'pelo' && <PanelPelo pelo={p.pelo} alCambiar={(f) => setP((a) => ({ ...a, pelo: f(a.pelo) }))} azar={() => setP({ pelo: peloAlAzar(Math.random, estilos) })} />}
           {solapa === 'guardados' && <Guardados foto={() => escena.current?.miniatura(120, 200) ?? ''} />}
           {solapa === 'tatuaje' && <>
