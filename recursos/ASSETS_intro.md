@@ -2,7 +2,7 @@
 
 Relevamiento de la Fase 1 (21/12/2026). **Salvo lo listado en "En uso", son candidatos sin adaptar.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
 
-## En uso (Fase 3)
+## En uso (Fases 3 y 8)
 
 Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run assets`. Las piezas CC BY se acreditan también dentro del juego.
 
@@ -10,11 +10,16 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 |---|---|---|---|
 | Cuerpo hm08, deformaciones, piel, ojos, cejas y pestañas | [MakeHuman](https://static.makehumancommunity.org/about/license.html) | CC0 | Rasgos, pose, controles propios; piel en gris y sin detalle anatómico |
 | `crude_t-shirt_female` (remera) | Joel Palmius | CC0 | Lisa, color por código, calce recalculado |
-| `female_tight_jeans` (jean) | punkduck | CC BY | Textura en gris, color por código, calce recalculado |
+| `female_tight_jeans` (jean) | punkduck | CC BY | Textura en gris, color por código, calce recalculado; sin costura decorativa de los bolsillos traseros ni letras en el botón |
 | `black_cocktail_dress` (vestido) | punkduck | CC BY | Liso, color por código, calce recalculado |
 | `french_lingerie_bra` (corpiño) | punkduck | CC BY | Textura en gris, realce propio |
 | `shapewear` (faja) | punkduck | CC BY | Textura en gris, efecto modelador propio |
 | `comfortable_sneakers` (zapatillas) | punkduck | CC BY | Textura en gris, suela y tela por separado |
+| [`spaghetti_strap_tank_top`](http://www.makehumancommunity.org/node/459) (musculosa) | punkduck | CC BY | Textura en gris, telas y estampados por código, calce recalculado |
+| [`male_shirt_untucked_bd1`](http://www.makehumancommunity.org/node/1800) (camisa) | Elvaerwyn | CC BY | Ídem; mangas que se arremangan |
+| [`knitted_sweater_01`](http://www.makehumancommunity.org/node/660) (sweater) | Mindfront | CC BY | Ídem; mangas que se arremangan |
+| [`winter_coat`](http://www.makehumancommunity.org/node/443) (tapado) | punkduck | CC BY | Ídem; cinto ceñido con cualquier calce |
+| [`retro_polka_dot_skirt`](http://www.makehumancommunity.org/node/780) (pollera) | punkduck | CC BY | Lunares quitados; ídem |
 | Pelo y tatuaje de flor | Propios | — | Generados por código |
 
 ## MakeHuman: resumen

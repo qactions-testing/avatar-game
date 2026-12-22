@@ -44,6 +44,6 @@ export function validarPuestas(l: unknown[]): Puesta[] {
 /** Una prenda tapada no puede ser más suelta que la que la tapa, y metida en una cintura se angosta hasta ahí. */
 export function bajoOtras(l: Puesta[], i: number): { tope: number; cintura: string | null } {
   const f = PRENDAS.get(l[i].id), r = { tope: 1, cintura: null as string | null }; if (!f?.corte) return r;
-  for (const q of l.slice(i + 1)) { const g = PRENDAS.get(q.id); if (!g?.corte || Math.hypot(q.dx, q.dy, q.dz) > 0.04) continue; const c = num(q.calce, -1, 1, 0); if (g.corte.cuelga === 'cintura') { if (f.corte.cuelga === 'hombros') r.cintura = q.id; else r.tope = Math.min(r.tope, c); } else if (f.corte.cuelga === 'hombros' || g.tipo === 'vestidos' || g.tipo === 'abrigo') r.tope = Math.min(r.tope, c); }
+  for (const q of l.slice(i + 1)) { const g = PRENDAS.get(q.id); if (!g?.corte || Math.hypot(q.dx, q.dy, q.dz) > 0.04) continue; const c = Math.min(num(q.calce, -1, 1, 0), g.corte.cinto === undefined ? 1 : 0); /* bajo un cinto no entra nada suelto */ if (g.corte.cuelga === 'cintura') { if (f.corte.cuelga === 'hombros') r.cintura = q.id; else r.tope = Math.min(r.tope, c); } else if (f.corte.cuelga === 'hombros' || g.tipo === 'vestidos' || g.tipo === 'abrigo') r.tope = Math.min(r.tope, c); }
   return r;
 }

@@ -26,7 +26,24 @@ Flojo de la Fase 7:
 - Faltan recogidos, colas y rodetes, y llegar a 120 estilos: Fase 17. Barba con volumen: pendiente.
 - Medido en la nube: peinar tarda de 5 a 185 ms según el estilo (el afro es el más pesado). Sin medir en equipos reales.
 
-Próximo paso: Fase 8, en curso.
+**Fase 8 (motor de ropa): cerrada.** Muestras: `docs/fase8/matriz.jpg` y `docs/fase8/muestra.jpg`. El usuario pidió seguir directo con la Fase 9.
+
+Hecho y probado (76 pruebas automáticas, 12 modos de uso real en navegador):
+- 8 moldes: remera, musculosa, camisa, sweater, tapado, jean, pollera y vestido. Más corpiño, faja y zapatillas de antes.
+- Calce de ajustado a oversize, arremangar, orden de capas, y partes (cuerpo, mangas, detalle) con color, tela y estampado propios.
+- 21 telas y 30 estampados con colores, tamaño, giro y posición. Transparencia, brillo, desgaste y arrugas.
+- **Criterio de salida: matriz visual de 8 prendas en 6 cuerpos y 4 ángulos, revisada a ojo.**
+- Medido en la nube, 5 prendas: arrastrar 29 ms (34 en la Fase 7), control de cuerpo en movimiento 25 ms (9), al soltarlo 389 ms (91). Sin medir en equipos reales.
+
+Flojo de la Fase 8:
+- **Al soltar un control de cuerpo hay una pausa cuatro veces más larga que antes.**
+- En panzas muy grandes el estampado se agranda y se tuerce, y el punto del sweater queda irregular.
+- Puede asomar una tira fina de piel a los costados, donde la remera entra en el jean, con mucha panza.
+- El borde del tapado queda algo dentado. Su calce no pasa de normal: lo ciñe el cinto.
+- Faltan: abierto o cerrado (necesita un corte adelante, Fase 15), roturas, y llegar a 40 telas y 100 estampados.
+- Interior y calzado solo cambian de color.
+
+Próximo paso: Fase 9, en curso.
 
 ## Fase 6: detalle
 

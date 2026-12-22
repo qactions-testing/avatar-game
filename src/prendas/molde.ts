@@ -2,8 +2,8 @@ import type { Cuerpo } from '../cuerpo/cuerpo.ts';
 import { aristasDe, normales, suavizar, type Vecinos } from '../nucleo/malla.ts';
 
 /** Cómo se puede cortar una prenda. `suelto` y `aprieta`: cuánto cambia en los extremos del calce. */
-export interface Corte { /** De dónde cuelga. */ cuelga: 'hombros' | 'cintura'; /** Metros que se separa en oversize. */ suelto: number; /** Fracción de la holgura que se quita en ajustado. */ aprieta: number; /** Holgura con el calce en el medio, de 0 a 1. */ holgura?: number; /** Qué se dobla: mangas, piernas o nada. */ dobla?: 'mangas' | 'piernas' }
-export interface Entalle { /** Altura de la cintura que la tapa: de ahí para abajo va metida. */ metida?: number; calce: number; arremangue: number; /** 0 tela blanda, 1 tela dura. */ cuerpoTela: number }
+export interface Corte { /** De dónde cuelga. */ cuelga: 'hombros' | 'cintura'; /** Metros que se separa en oversize. */ suelto: number; /** Fracción de la holgura que se quita en ajustado. */ aprieta: number; /** Holgura con el calce en el medio, de 0 a 1. */ holgura?: number; /** Qué se dobla: mangas, piernas o nada. */ dobla?: 'mangas' | 'piernas'; /** Altura del cinto en el cuerpo base: ahí la prenda queda ceñida con cualquier calce. */ cinto?: number }
+export interface Entalle { /** Altura de la cintura que la tapa, en cada dirección: de ahí para abajo va metida. */ metida?: (x: number, z: number) => number; calce: number; arremangue: number; /** 0 tela blanda, 1 tela dura. */ cuerpoTela: number }
 const suave = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a || 1e-9))); return t * t * (3 - 2 * t); };
 
 /** Radio de la prenda alrededor de un eje, por altura y dirección. */
@@ -90,11 +90,13 @@ export class Molde {
     const o = k.holgura ?? 0, e = { ...pedido, calce: o + pedido.calce * (pedido.calce > 0 ? 1 - o : 1 + o) };
     const n = this.n, A = c.articulaciones(), nor = this.nor; pesos.set(this.pesos0); let tope = -9, bajo = 9; for (let i = 1; i < n * 3; i += 3) { if (p[i] > tope) tope = p[i]; if (p[i] < bajo) bajo = p[i]; }
     if (e.calce < 0) { const f = 1 + k.aprieta * e.calce; for (let i = 0; i < p.length; i++) p[i] = apoyo[i] + (p[i] - apoyo[i]) * f; }
-    const libre = (y: number) => (e.metida === undefined ? 1 : suave(e.metida - 0.005, e.metida + 0.11, y));
+    const libre = (i: number) => { const z = k.cinto === undefined || e.calce <= 0 ? 1 : 0.1 + 0.9 * suave(0.04, 0.13, Math.abs(this.neutra[i * 3 + 1] - k.cinto)); if (!e.metida) return z; const m = e.metida(p[i * 3], p[i * 3 + 2]); return z * suave(m - 0.005, m + 0.11, p[i * 3 + 1]); };
+    // El faldón guardado se junta adentro: no puede llegar más abajo que la prenda que lo tapa
+    if (e.metida) for (let i = 0; i < n; i++) { if (this.brazo[i] > 0.4) continue; const m = e.metida(p[i * 3], p[i * 3 + 2]) - 0.08, y = p[i * 3 + 1]; if (y < m) p[i * 3 + 1] = m - (m - y) * 0.25; }
     if (e.calce > 0) {
       normales(p, this.triForma, nor); for (let s = 0; s < 4; s++) suavizar(nor, 3, this.vec, this.tmp, 0.6);
       const amp = k.suelto * e.calce * (0.75 + 0.25 * e.cuerpoTela), base = k.cuelga === 'cintura' ? [0.03, 0.2] : [0.05, 0.2];
-      for (let i = 0; i < n; i++) { const b = this.brazo[i], y = p[i * 3 + 1], q = Math.max(b, suave(base[0], base[1], tope - y)); const f = amp * q * (b > 0.5 ? 0.75 : libre(y)); p[i * 3] += nor[i * 3] * f; p[i * 3 + 1] += nor[i * 3 + 1] * f * (b > 0.5 ? 0.8 : 0.15); p[i * 3 + 2] += nor[i * 3 + 2] * f; }
+      for (let i = 0; i < n; i++) { const b = this.brazo[i], y = p[i * 3 + 1], q = Math.max(b, suave(base[0], base[1], tope - y)); const f = amp * q * (b > 0.5 ? 0.75 : libre(i) * (1 - 0.7 * suave(0.02, 0.1, b))); /* en la axila el torso no se infla: ahí está el brazo */ p[i * 3] += nor[i * 3] * f; p[i * 3 + 1] += nor[i * 3 + 1] * f * (b > 0.5 ? 0.8 : 0.15); p[i * 3 + 2] += nor[i * 3 + 2] * f; }
     }
     // Caída: con tela blanda y al cuerpo acompaña; con tela dura o suelta, cuelga derecho desde lo más saliente
     // El eje sigue al cuerpo en cada altura: con mucha panza, un eje recto quedaría fuera del pecho
@@ -107,7 +109,7 @@ export class Molde {
         const P = new Perfil(tope, piso, 0.025); const E = this.aristas, M = this.mapa;
         // Se recorre cada arista y no solo sus puntas: así no quedan filas vacías en mallas abiertas
         for (let e = 0; e < E.length; e += 2) { const a = M[E[e]], b = M[E[e + 1]]; if (quien(a) <= 0 || quien(b) <= 0) continue; const l = Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]), m = Math.max(1, Math.ceil(l / 0.012)); for (let s = 0; s < m; s++) { const f = s / m, y = p[a * 3 + 1] * (1 - f) + p[b * 3 + 1] * f, [x0, z0] = eje(y), x = p[a * 3] * (1 - f) + p[b * 3] * f - x0, z = p[a * 3 + 2] * (1 - f) + p[b * 3 + 2] * f - z0; P.sumar(y, Math.atan2(x, z), Math.hypot(x, z)); } }
-        P.colgar(-9); const P0 = P.copiar(); if (tenso) P.tensar(); P.colgar(desde, baja); for (let i = 0; i < n; i++) { const g = quien(i); if (g <= 0) continue; const y = p[i * 3 + 1], [x0, z0] = eje(y), x = p[i * 3] - x0, z = p[i * 3 + 2] - z0, r = Math.hypot(x, z) || 1e-6, t = Math.atan2(x, z), d = Math.max(0, P.en(y, t) - P0.en(y, t)) * fuerza * g * libre(y) * suave(-0.02, 0.1, desde - y); p[i * 3] += (x / r) * d; p[i * 3 + 2] += (z / r) * d; }
+        P.colgar(-9); const P0 = P.copiar(); if (tenso) P.tensar(); P.colgar(desde, baja); for (let i = 0; i < n; i++) { const g = quien(i); if (g <= 0) continue; const y = p[i * 3 + 1], [x0, z0] = eje(y), x = p[i * 3] - x0, z = p[i * 3 + 2] - z0, r = Math.hypot(x, z) || 1e-6, t = Math.atan2(x, z), d = Math.max(0, P.en(y, t) - P0.en(y, t)) * fuerza * g * libre(i) * suave(-0.02, 0.1, desde - y); p[i * 3] += (x / r) * d; p[i * 3 + 2] += (z / r) * d; }
       };
       if (!dosPiernas) colgar((i) => 1 - Math.min(1, this.brazo[i] * 2.5), centro, tope - (k.cuelga === 'cintura' ? 0.03 : 0.16), bajo, true);
       else {

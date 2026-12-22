@@ -30,17 +30,20 @@ export class Grilla {
     for (let r = 0; r <= anillos; r++) {
       // Un anillo más lejano ya no puede mejorar el resultado
       if (r > 0 && ((r - 1 + pared) * c) ** 2 > md) break;
-      for (let k = Math.max(0, cz - r); k <= Math.min(d[2] - 1, cz + r); k++) for (let j = Math.max(0, cy - r); j <= Math.min(d[1] - 1, cy + r); j++) {
+      const k1 = Math.min(d[2] - 1, cz + r), j1 = Math.min(d[1] - 1, cy + r);
+      // Se saltean las hileras y celdas que quedan más lejos que lo ya encontrado (el margen cubre el redondeo)
+      for (let k = Math.max(0, cz - r); k <= k1; k++) { const sz = k > cz ? (k - cz - fz) * c : k < cz ? (cz - k - 1 + fz) * c : 0, dz = sz * sz; if (dz > md + 1e-9) continue; for (let j = Math.max(0, cy - r); j <= j1; j++) {
+        const sy = j > cy ? (j - cy - fy) * c : j < cy ? (cy - j - 1 + fy) * c : 0, dy = dz + sy * sy; if (dy > md + 1e-9) continue;
         const cara = Math.abs(k - cz) === r || Math.abs(j - cy) === r, paso = cara || r === 0 ? 1 : 2 * r;
         for (let i = cx - r; i <= cx + r; i += paso) {
-          if (i < 0 || i >= d[0]) continue;
+          if (i < 0 || i >= d[0]) continue; const sx = i > cx ? (i - cx - fx) * c : i < cx ? (cx - i - 1 + fx) * c : 0; if (dy + sx * sx > md + 1e-9) continue;
           const q = i + d[0] * (j + d[1] * k);
           for (let t = this.ini[q]; t < this.ini[q + 1]; t++) {
             const v = this.lista[t] * 3, a = p[v] - x, b = p[v + 1] - y, g = p[v + 2] - z, e = a * a + b * b + g * g;
             if (e < md) { md = e; mejor = this.lista[t]; }
           }
         }
-      }
+      } }
     }
     return mejor;
   }
