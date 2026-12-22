@@ -115,7 +115,7 @@ Flojo de la Fase 12:
 - Vestido: algún puntito oscuro de 1 px en la falda, por el trazo de tinta. Está también sin accesorios.
 - La correa de la cartera cruza recta el hueco de la espalda y no se hunde en la ropa.
 
-**Fase 13 (tatuajes, maquillaje y uñas): entregada, espera el OK.** Muestra: `docs/fase13/muestra.jpg`.
+**Fase 13 (tatuajes, maquillaje y uñas): aprobada.** En celulares el usuario la ve perfecta; en la computadora, un poco lenta. Muestra: `docs/fase13/muestra.jpg`.
 
 Hecho y probado (130 pruebas automáticas, 27 modos de uso real en navegador):
 - 80 diseños: 48 tatuajes en 14 estilos, 15 looks de maquillaje y 17 diseños de uñas (12 formas).
@@ -134,9 +134,28 @@ Flojo de la Fase 13:
 - Con la pose actual la mano tapa el pulgar: hay que elegirlo aparte. Los dedos del pie más chicos casi no muestran el diseño.
 - El aspecto de las capas de maquillaje no cambia con la edad ni con las arrugas.
 - El look del Álbum guarda maquillaje y uñas, pero no tatuajes.
-- Faltan para los mínimos de la Fase 18: 202 tatuajes, 65 looks y 83 diseños de uñas.
+- **Alcance de la Fase 18, redefinido por el usuario:** unos 100 tatuajes más (≈148 en total, no 250), unos 60 diseños de uñas más (≈77 en total, no 100), más looks y más ropa.
 
-Próximo paso: Fase 14, con el OK.
+**Fase 14 (fondos, poses y foto): entregada, espera el OK.** Muestra: `docs/fase14/muestra.jpg`.
+
+Hecho y probado (154 pruebas automáticas, 30 modos de uso real en navegador):
+- Solapa Escena: Fondo, Pose y Foto.
+- 35 lugares propios en 3D, hechos con scripts de Blender (`blender/fase14`), con la luz ya calculada en cada vértice. Giran con la cámara y tiñen la luz del personaje. Se bajan de a uno (48 KB a 1,4 MB; 14 MB en total). Además, estudio y color liso a elección. Si uno no baja, avisa y queda el anterior.
+- 20 poses y respiración que se apaga. La pose se ve en Escena, en el Álbum y en las fotos; en las demás solapas el personaje queda quieto, para que encastrar y tatuar salga justo.
+- **Criterio de salida: la ropa en las 20 poses.** Dos cuerpos, 20 poses: en el peor caso, 1,28 % de los puntos de la ropa dentro de la piel (tope de la prueba: 2 %). Revisado también a ojo.
+- Foto PNG de 2048 o 4096 píxeles de alto, con o sin fondo, en tres formatos, de cuerpo entero o como se ve.
+- Pedidos de la entrega anterior: boca más fina que el mínimo de antes y dedos relajados, con los anillos de la última falange a la vista.
+- Fluidez en computadoras flojas: calidad que se adapta sola y se recuerda, y tres opciones en Escena › Pose. Con cuatro prendas puestas, medido en la nube: mover la nariz pasa de 33 a 16 ms, el mentón de 28 a 19 y la cadera de 38 a 34. El contorno saltea los píxeles de fondo, con la misma imagen: 251 a 278 ms bajan a 213 a 256 en capturas sin placa de video.
+
+Flojo de la Fase 14:
+- **La mejora de fluidez no está medida en la Asus.** La mejora en los controles del cuerpo es chica (cadera: 10 %).
+- Los fondos son de formas simples: la gente que pasa son siluetas sin cara, y en algunas paredes quedan manchas suaves de sombra.
+- Con los brazos en alto se marcan pliegues oscuros en la axila. Con pollera y tapado abierto puede asomar una franja fina de tela.
+- De costado, los guantes parecen manoplas.
+- El pelo acompaña a la cabeza y al torso, pero no cae distinto según la pose.
+- Los fondos no se guardan para usar sin conexión: Fase 19.
+
+Próximo paso: Fase 15, con el OK.
 
 ## Fase 6: detalle
 

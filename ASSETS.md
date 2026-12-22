@@ -2,7 +2,7 @@
 
 Relevamiento de la Fase 1 (21/12/2026). **Salvo lo listado en "En uso", son candidatos sin adaptar.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
 
-## En uso (Fases 3, 8, 9, 11, 12 y 13)
+## En uso (Fases 3, 8, 9, 11, 12, 13 y 14)
 
 Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run assets`. Las piezas CC BY se acreditan también dentro del juego.
 
@@ -85,6 +85,7 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | [Openclipart 352188](https://openclipart.org/detail/352188) (tatuaje: Grullas) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
 | 20 tatuajes, 15 looks de maquillaje, 12 formas y 17 diseños de uñas | Propios | — | Dibujados por código (`herramientas/tatuajes_propios.py`, `contenido/maquillaje.json`, `contenido/unas.json`) |
 | Pirata One, Pinyon Script, Sacramento, Cinzel y Rye (letras de tatuaje), por [Fontsource](https://fontsource.org) | Autores de cada tipografía | OFL-1.1 | Sin cambios |
+| 35 fondos en 3D y sus miniaturas | Propios | — | Generados con `blender/fase14` y `herramientas/laminas_escena.cjs`. Los carteles usan Fredoka (OFL-1.1), convertida a volumen |
 | Special Elite (letra de tatuaje), por [Fontsource](https://fontsource.org) | Astigmatic | Apache-2.0 | Sin cambios |
 
 ## MakeHuman: resumen

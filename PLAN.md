@@ -41,7 +41,7 @@ El banco de recálculo usa datos sintéticos y no incluye normales ni subida a l
 
 1. **Estilo.** Es lo que más puede fallar. Las referencias son dibujos hechos para un solo ángulo, y un shader solo no los iguala. Hacen falta cara reesculpida y sombras pintadas. *Se decide en la Fase 2.*
 2. **"Queda donde la solté" contra "se ajusta al cuerpo".** Un jean soltado 20 cm más arriba no puede hacer las dos cosas bien. Regla propuesta: la prenda se desliza sobre el cuerpo y se vuelve a atar ahí; pasado un límite por tipo de prenda, conserva su forma y queda rígida en el lugar exacto. *Se prueba en la Fase 3.*
-3. **Catálogo.** 500 prendas, 150 calzados, 120 pelos, 250 tatuajes y 200 accesorios, en tandas de 20 a 30, son unas 42 a 62 aprobaciones tuyas. El cuello de botella va a ser la revisión. Propongo definir una versión 1 jugable tras la Fase 14 y crecer desde ahí.
+3. **Catálogo.** 500 prendas, 150 calzados, 120 pelos, 250 tatuajes (después bajados a unos 148 por pedido del usuario; diseños de uñas, unos 77) y 200 accesorios, en tandas de 20 a 30, son unas 42 a 62 aprobaciones tuyas. El cuello de botella va a ser la revisión. Propongo definir una versión 1 jugable tras la Fase 14 y crecer desde ahí.
 4. **Pelo libre por sectores.** Lacio y ondulado son manejables; trenzas, locs y recogidos necesitan generadores propios. El largo al piso con cualquier ropa es el caso más difícil.
 5. **Celular de gama media.** 30 fps con muchas capas y transparencias exige unir mallas y bajar detalle a distancia.
 6. **Combinaciones extremas.** 150 controles no se prueban a mano: se generan cuerpos al azar y se detectan cruces de malla.

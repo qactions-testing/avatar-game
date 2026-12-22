@@ -16,3 +16,7 @@ python3 herramientas/zonas.py public/f3 "$MH_PAQUETES"
 # Tatuajes (baja de Openclipart lo que falte en la carpeta de trabajo) y lechos de uña
 python3 herramientas/tatuajes.py "${TATUAJES_TRABAJO:-$(mktemp -d)}" public/tatuajes
 node --experimental-transform-types --no-warnings herramientas/lecho_unas.ts
+# Fondos: la lista que lee el juego y las 35 escenas con su luz ya calculada
+python3 herramientas/fondos_json.py
+herramientas/fondos.sh public/fondos
+# Las miniaturas salen del juego andando: npm run build && npm run preview, y después node herramientas/laminas_escena.cjs

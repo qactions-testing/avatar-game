@@ -1,12 +1,13 @@
 """Taller de escenografía: formas simples, luz calculada en cada vértice y salida compacta.
 En Blender: x a la derecha, y hacia el fondo, z hacia arriba; el personaje está en el origen y mira hacia -y.
 Las formas son propias; no se copia ninguna escena, marca ni ilustración."""
-import math, random, struct
+import math, os, random, struct
 import bpy
 from mathutils import Vector as V, Matrix, Euler
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 
+LETRA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2')
 def rgb(c):
     if isinstance(c, str): c = c.lstrip('#'); return tuple(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
     return tuple(c)
@@ -95,8 +96,8 @@ class Escena:
         for (a, b), (d, f) in zip(P, P[1:] + P[:1]): s.cara([(a, y + e, b), (d, y + e, f), (d, y, f), (a, y, b)][::-1], canto or c, luz if canto is None else 0, parte=False)
         if e <= .06 and max(a for a, _ in P) - min(a for a, _ in P) < 1.2: s.finas.update(id(f[0]) for f in s.caras[ini:])
     def texto(s, t, x, y, z, alto, c, luz=0, e=.03):
-        """Letras de la tipografía libre que trae Blender (Bfont)."""
-        k = bpy.data.curves.new('t', 'FONT'); k.body = t; k.align_x = 'CENTER'; k.size = alto * 1.4; k.extrude = e / 2; k.resolution_u = 2; o = bpy.data.objects.new('t', k); bpy.context.scene.collection.objects.link(o); d = bpy.context.evaluated_depsgraph_get(); m = o.evaluated_get(d).to_mesh()
+        """Letras de Fredoka (OFL), la misma tipografía del juego."""
+        k = bpy.data.curves.new('t', 'FONT'); k.font = bpy.data.fonts.load(LETRA, check_existing=True); k.offset = .012; k.body = t; k.align_x = 'CENTER'; k.size = alto * 1.4; k.extrude = e / 2; k.resolution_u = 2; o = bpy.data.objects.new('t', k); bpy.context.scene.collection.objects.link(o); d = bpy.context.evaluated_depsgraph_get(); m = o.evaluated_get(d).to_mesh()
         for p in m.polygons:
             q = [m.vertices[i].co for i in p.vertices]
             if p.normal.z > -.9: s.cara([(x + v.x, y - v.z, z + v.y) for v in q], c, luz, parte=False)
