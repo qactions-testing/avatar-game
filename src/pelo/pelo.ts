@@ -81,7 +81,10 @@ export class Pelo {
       const recto = suave(0.045, 0.1, largo) * (fle && F !== 'abajo' && F !== 'cortina' ? 0.4 : 1) * suave(0.1, 0.45, peso) * (F === 'afuera' ? 0.3 : 1), desf = 1 - (r.azar - 0.35) * (0.05 + p.puntas.desfilado * 0.16), hasta = fle ? oy + 0.075 * ky - largo * desf : oy + 0.02 - (largo - 0.02) * desf - (r.azar2 - 0.5) * p.puntas.desfilado * 0.03;
       const maxL = Math.min(NODOS * 0.02, largo * desf * 1.05 + (recto > 0 ? 0.3 : 0)), paso = maxL > 1.2 ? 0.0165 : maxL > 0.5 ? 0.0125 : Math.max(0.0035, Math.min(0.0095, maxL / 9)), tope = Math.min(NODOS - 1, Math.ceil(maxL / paso));
       const amp = tejido ? 0.005 : AMP[pt] * (pt < RULO ? 0.75 : 1.05), alto = lim((r.y - (oyb - 0.08)) / 0.2), orden = ext ? 0 : alto; const capa = 0.0035 + orden * (0.005 + m.volumen * 0.019) + r.azar * 0.0035 + (tejido ? 0.004 : 0), minimo = capa + amp;
-      const alFrente = Math.abs(r.x) > 0.02 && r.z > czb - (ext ? 0 : 0.022) + (r.azar - 0.5) * 0.05, latX = lado; let pista = r.v[0], pr = -1, sBlunt = maxL, n = 0;
+      const alFrente = Math.abs(r.x) > 0.02 && r.z > czb - (ext ? 0.03 : 0.022) + (r.azar - 0.5) * 0.05, latX = lado;
+      // Lugar en la cortina: 1 en el borde de adelante (o en el medio de la espalda), 0 junto a la división sobre el hombro
+      const fila = alFrente ? lim((r.z - czb + 0.03) / 0.1 + (r.azar2 - 0.5) * 0.35) : lim(1 - Math.abs(r.x) / 0.085 + (r.azar2 - 0.5) * 0.3), abierto = alFrente ? (0.132 - fila * 0.074) * kx - amp * 0.8 : Math.max(0.005, (0.138 - fila * 0.133) * kx - amp * 0.8), division = menton + 0.045 - (1 - fila) * 0.075;
+      let pista = r.v[0], pr = -1, sBlunt = maxL, n = 0;
       for (let i = 0; i <= tope; i++) {
         const j = ini + i * 3, rec = i * paso; G[j] = x; G[j + 1] = y; G[j + 2] = z; M[j] = nx; M[j + 1] = ny; M[j + 2] = nz; n = i; if (i === tope) break;
         if (y < hasta && rec > 0.03 && recto > 0) { sBlunt = rec; break; }
@@ -93,19 +96,25 @@ export class Pelo {
         if (fle && F !== 'adelante' && F !== 'abajo' && y < oy + 0.045 * ky && y > menton) { const mn = (0.066 + r.azar2 * 0.012) * kx, sg = F === 'izquierda' ? 1 : F === 'derecha' ? -1 : latX; if (x * sg < mn) { x += sg * Math.min(paso * 0.9, mn - x * sg); dx += sg * 0.12; } else if (z > caraZ) { z += (caraZ - r.azar2 * 0.015 - z) * Math.min(1, paso / 0.012) * 0.22; if (dz > 0) dz *= 0.6; } }
         const alza = Math.min(minimo, 0.0015 + rec * (amp > 0.004 ? 0.6 : 0.4) + (corto ? m.volumen * rec * 0.5 : 0));
         if (F !== 'afuera' && !corto && !fle && y < oy + 0.11 && y > oy - 0.07 && z > cz - 0.06 && z < cz + 0.06) { const mn = (0.066 + 0.028 * suave(oy + 0.11, oy + 0.03, y)) * kx + capa * 0.6; if (x * latX < mn && x * latX > 0.03) x += (latX * mn - x) * Math.min(1, paso / 0.012) * 0.45; }
-        // A la altura del cuello se reparte: por delante o por detrás del hombro
-        if (F !== 'afuera' && y < menton + 0.045 && y > hombro - 0.05) { const zt = alFrente ? cz + 0.062 : cz - 0.105, f = Math.min(1, paso / 0.012) * 0.17; if (alFrente ? z < zt : z > zt) z += (zt - z) * f; const mn = alFrente ? (0.064 + r.azar2 * 0.02) * kx : 0; if (Math.abs(x) < mn) x += (latX * mn - x) * f; }
-        if (F !== 'afuera' && !corto && y < oy + 0.01 && y > hombro - 0.05) { const mx = 0.095 * kx + capa * 1.2 + amp; if (Math.abs(x) > mx) { x += (Math.sign(x) * mx - x) * Math.min(1, paso / 0.012) * 0.3; if (dx * x > 0) dx *= 0.6; } }
-        if (ropa && y < hombro + 0.08) { const b = ropa.grilla.cercano(x, y, z, 0.045, pr); pr = b; if (b >= 0) { const a = b * 3, R = ropa.pos, Q = ropa.normal, hh = (x - R[a]) * Q[a] + (y - R[a + 1]) * Q[a + 1] + (z - R[a + 2]) * Q[a + 2], mn = 0.004 + amp + orden * 0.006; if (hh < mn && hh > -0.03 && (x - R[a]) ** 2 + (y - R[a + 1]) ** 2 + (z - R[a + 2]) ** 2 - hh * hh < 3e-4) { const f = mn - hh; x += Q[a] * f; y += Q[a + 1] * f; z += Q[a + 2] * f; const v = dx * Q[a] + dy * Q[a + 1] + dz * Q[a + 2]; if (v < 0) { dx -= v * Q[a]; dy -= v * Q[a + 1]; dz -= v * Q[a + 2]; } } } }
+        // Debajo del mentón se reparte por delante o por detrás del hombro, abierto como una cortina: cada mechón conserva su lugar
+        if (F !== 'afuera' && y < division && y > hombro - 0.05) { const zt = alFrente ? cz + 0.035 + fila * 0.03 : cz - 0.075 - fila * 0.03, f = Math.min(1, paso / 0.012) * 0.17; if (alFrente ? z < zt : z > zt) z += (zt - z) * f; }
+        if (F !== 'afuera' && !corto && y < oy + 0.01 && y > hombro - 0.16) {
+          const baja = suave(oy - 0.02, hombro - 0.01, y), f = Math.min(1, paso / 0.012), mx = (0.095 + 0.045 * baja) * kx + (capa * 1.2 + amp) * (1 - 0.6 * baja); if (Math.abs(x) > mx) { x += (Math.sign(x) * mx - x) * f * 0.3; if (dx * x > 0) dx *= 0.6; }
+          if (y < oy - 0.06) { const xt = (alFrente || Math.abs(r.x) > 0.02 ? Math.sign(r.x) : latX) * abierto; x += Math.max(-paso * 0.32, Math.min(paso * 0.32, (xt - x) * f * 0.09)); }
+        }
+        let ax = 0, ay = 0, az = 0; // superficie en la que apoya
+        if (ropa && y < hombro + 0.08) { const b = ropa.grilla.cercano(x, y, z, 0.045, pr); pr = b; if (b >= 0) { const a = b * 3, R = ropa.pos, Q = ropa.normal, hh = (x - R[a]) * Q[a] + (y - R[a + 1]) * Q[a + 1] + (z - R[a + 2]) * Q[a + 2], mn = (ext ? 0.009 : 0.005) + amp + orden * 0.006; if (hh < mn && hh > -0.03 && (x - R[a]) ** 2 + (y - R[a + 1]) ** 2 + (z - R[a + 2]) ** 2 - hh * hh < 3e-4) { const f = mn - hh; ax = Q[a]; ay = Q[a + 1]; az = Q[a + 2]; x += Q[a] * f; y += Q[a + 1] * f; z += Q[a + 2] * f; const v = dx * Q[a] + dy * Q[a + 1] + dz * Q[a + 2]; if (v < 0) { dx -= v * Q[a]; dy -= v * Q[a + 1]; dz -= v * Q[a + 2]; } if (F !== 'afuera' && Q[a + 1] > 0.25) { dx *= 0.5; dz += alFrente ? 0.4 : -0.4; } } } }
         for (let vez = 0; vez < 2; vez++) {
-          const b = c.grilla.cercano(x, y, z, 0.07, pista); if (b < 0) break; pista = b; const a = b * 3, hh = (x - P[a]) * N[a] + (y - P[a + 1]) * N[a + 1] + (z - P[a + 2]) * N[a + 2], mn = alza + capas.alto[b]; if (hh >= mn) { if (F !== 'afuera' && !corto && hh > mn && y > oy + 0.015) { const f = (hh - mn) * Math.min(1, paso / 0.012) * 0.55; x -= N[a] * f; y -= N[a + 1] * f; z -= N[a + 2] * f; } break; }
+          const b = c.grilla.cercano(x, y, z, 0.07, pista); if (b < 0) break; pista = b; const a = b * 3, hh = (x - P[a]) * N[a] + (y - P[a + 1]) * N[a + 1] + (z - P[a + 2]) * N[a + 2], apoya = y < menton ? 1 - 0.55 * suave(hombro - 0.09, hombro - 0.02, y) * lim(N[a + 1] * 1.6) : 1, mn = Math.max(alza * apoya, Math.min(alza, amp + 0.004)) + capas.alto[b]; if (hh >= mn) { if (F !== 'afuera' && !corto && hh > mn && y > oy + 0.015) { const f = (hh - mn) * Math.min(1, paso / 0.012) * 0.55; x -= N[a] * f; y -= N[a + 1] * f; z -= N[a + 2] * f; } break; }
+          if (!ax && !ay) { ax = N[a]; ay = N[a + 1]; az = N[a + 2]; }
           const f = mn - hh; x += N[a] * f; y += N[a + 1] * f; z += N[a + 2] * f; const v = dx * N[a] + dy * N[a + 1] + dz * N[a + 2]; if (v < 0) { dx -= v * N[a]; dy -= v * N[a + 1]; dz -= v * N[a + 2]; }
           // Sobre el hombro cae adelante o atrás, no hacia afuera
           if (y < hombro && N[a + 1] > 0.25) { dx *= 0.5; dz += alFrente ? 0.4 : -0.4; }
         }
         // En el piso se acuesta hacia afuera
         const suelo = 0.006 + amp + orden * 0.01 + r.azar * 0.006; if (y < suelo) { y = suelo; dy = 0; const q = Math.hypot(x, z) || 1; dx = (x / q) * 0.6 + (r.azar - 0.5); dz = z / q + (r.azar2 - 0.5) * 0.7; }
-        const zc = y > oy - 0.13 ? cz : cz + 0.02, qx = x, qz = z - zc, q = Math.hypot(qx, qz) || 1, up = lim((y - oy - 0.02) / 0.09); nx = (qx / q) * (1 - up * 0.6); nz = (qz / q) * (1 - up * 0.6); ny = up; l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+        const zc = y > oy - 0.13 ? cz : cz + 0.02, qx = x, qz = z - zc, q = Math.hypot(qx, qz) || 1, up = lim((y - oy - 0.02) / 0.09); nx = (qx / q) * (1 - up * 0.6); nz = (qz / q) * (1 - up * 0.6); ny = up; if (y < menton && F !== 'afuera' && (ax || ay || az)) { nx = nx * 0.25 + ax; ny = ny * 0.25 + ay; nz = nz * 0.25 + az; } // apoyada, la cinta queda plana y no de canto
+        l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
       }
       // Recto: todo termina a la misma altura. En capas: cada mechón mide lo mismo desde su raíz
       const enCapas = Math.min(sBlunt, (largo + 0.05) * desf), fin = Math.min(n * paso, largo * desf + (sBlunt + (enCapas - sBlunt) * p.capas - largo * desf) * recto);
@@ -116,7 +125,7 @@ export class Pelo {
       const ang = Math.abs(Math.atan2(r.x, r.z - czb)) * 57.2958, sobre = r.y - oyb - interp(linea, ang); if (sobre < 0) continue; const s = Pelo.sector(r.x, r.y, r.z, oyb, ozb, sobre, ang), m = p.sectores[SECTORES[s]], pt = m.patron ?? p.fibra.patron;
       const tupido = tejido ? nivel : nivel + (pt >= 9 ? 2 : m.largo < 0.09 || pt > 6 ? 1 : 0); if (r.nivel <= tupido) una(r, m, s, false, sobre);
       // Extensiones: hileras debajo del pelo propio
-      if (ex.lado !== 'no' && ang > 84 && sobre > 0.006 && sobre < 0.055 && r.nivel <= (ex.cantidad > 0.75 ? 3 : ex.cantidad > 0.5 ? 2 : 1) && (ex.cantidad > 0.33 || r.azar < 0.55) && (ex.lado === 'ambos' || (ex.lado === 'i') === r.x >= 0)) una(r, { largo: ex.largo, volumen: 0, forma: 'abajo', patron: ex.patron ?? pt, tinte: ex.tinte }, 7, true, sobre);
+      if (ex.lado !== 'no' && ang > 70 && sobre > 0.006 && sobre < 0.055 && r.nivel <= (ex.cantidad > 0.75 ? 3 : ex.cantidad > 0.5 ? 2 : 1) && (ex.cantidad > 0.33 || r.azar < 0.55) && (ex.lado === 'ambos' || (ex.lado === 'i') === r.x >= 0)) una(r, { largo: ex.largo, volumen: 0, forma: 'abajo', patron: ex.patron ?? pt, tinte: ex.tinte }, 7, true, sobre);
     }
     this.cortar(p); this.curvar(c, capas, p);
   }
@@ -138,8 +147,8 @@ export class Pelo {
   /** Puntas hacia adentro o hacia afuera. */
   private curvar(c: Cuerpo, capas: Capas, p: Peinado): void {
     const k = p.puntas.curva; if (Math.abs(k) < 0.02 || p.tejido !== 'suelto') return; const G = this.caminos, M = this.afuera, P = c.pos, N = c.normal, Z = 0.07;
-    for (const h of this.hebras) { if (h.largo < 0.09) continue; for (let i = Math.max(1, Math.floor((h.largo - Z) / h.paso)); i <= Math.min(h.n, Math.ceil(h.largo / h.paso)); i++) {
-      const j = h.ini + i * 3, t = Math.max(0, 1 - (h.largo - i * h.paso) / Z), d = k * t * t * 0.045; for (let q = 0; q < 3; q++) G[j + q] += M[j + q] * d; G[j + 1] += Math.abs(k) * t * t * 0.016;
+    for (const h of this.hebras) { if (h.largo < 0.09) continue; const fin = h.ini + Math.min(h.n, Math.round(h.largo / h.paso)) * 3 + 1, kk = h.s > 2 && k > 0 ? k * (1 - 0.8 * suave(this.marco.oy - 0.12, this.marco.oy - 0.03, G[fin])) : k; for (let i = Math.max(1, Math.floor((h.largo - Z) / h.paso)); i <= Math.min(h.n, Math.ceil(h.largo / h.paso)); i++) {
+      const j = h.ini + i * 3, t = Math.max(0, 1 - (h.largo - i * h.paso) / Z), d = kk * t * t * 0.045; for (let q = 0; q < 3; q++) G[j + q] += M[j + q] * d; G[j + 1] += Math.abs(kk) * t * t * 0.016;
       const b = c.grilla.cercano(G[j], G[j + 1], G[j + 2], 0.05); if (b >= 0) { const a = b * 3, f = h.capa + capas.alto[b] + AMP[h.patron] - ((G[j] - P[a]) * N[a] + (G[j + 1] - P[a + 1]) * N[a + 1] + (G[j + 2] - P[a + 2]) * N[a + 2]); if (f > 0) for (let q = 0; q < 3; q++) G[j + q] += N[a + q] * f; }
     } }
   }

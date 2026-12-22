@@ -10,25 +10,23 @@
 
 **Fase 6 (selector de color e interfaz base): aprobada.**
 
-**Fase 7 (motor de pelo): entregada, espera el OK.** Muestra: `docs/fase7/muestra.jpg`.
+**Fase 7 (motor de pelo): aprobada.** Muestra: `docs/fase7/muestra.jpg`. Después de la entrega se rehízo la caída del pelo largo: cortina abierta adelante y atrás en vez de dos colas. Sin movimiento por decisión del usuario.
 
 Hecho y probado (pruebas automáticas y uso real en navegador en PC, celular parado y acostado: modos `pelo`, `pelo-celular`, `pelo-acostado`):
 - Motor propio (`src/pelo/`): cada mechón nace en el cráneo y baja esquivando ropa, piel y piso. 12 patrones (1A a 4C), 8 partes, del rapado al piso, trenzas, twists y locs.
 - Panel: estilos, por partes, textura, color y corte. Tijera arrastrando una línea, extensiones, raya, remolino, línea de nacimiento, degradé, capas y puntas.
 - Color: raíz, medios y puntas; mechas, balayage, money piece, mitad y mitad; color por parte y mechones pintados con un toque.
 - 18 estilos en `contenido/pelos.json`; miniaturas con `herramientas/hoja_pelo.cjs`.
-- **Criterio de salida: el ejemplo de la sección 6 se arma desde el panel.** Los 18 estilos, en 6 cuerpos y con dos conjuntos: hasta 0,30 % de los puntos del pelo a más de 1,5 mm dentro de la piel y 0,17 % dentro de la ropa; ninguno bajo el piso. No es cero: casi todo queda oculto junto al cráneo y la mejilla.
+- **Criterio de salida: el ejemplo de la sección 6 se arma desde el panel.** Los 18 estilos, en 6 cuerpos y con dos conjuntos: hasta 0,30 % de los puntos del pelo a más de 1,5 mm dentro de la piel y 0,15 % dentro de la ropa; ninguno bajo el piso. No es cero: casi todo queda oculto junto al cráneo y la mejilla.
 - Lo guardado en las fases 1 a 6 se convierte solo. Un pelo dañado ya no hace perder el personaje.
 
 Flojo de la Fase 7:
-- El pelo largo se abre sobre el hombro en dos colas, adelante y atrás: de perfil queda un triángulo vacío.
-- Los largos se ven como cintas angostas de frente; las extensiones, sueltas y finas. Wolf cut con puntas en púa a los costados.
 - En el afro quedan rulos sueltos delante de la oreja.
 - El pelo no se mueve: cae según el cuerpo, sin física.
 - Faltan recogidos, colas y rodetes, y llegar a 120 estilos: Fase 17. Barba con volumen: pendiente.
 - Medido en la nube: peinar tarda de 5 a 185 ms según el estilo (el afro es el más pesado). Sin medir en equipos reales.
 
-Próximo paso: con el OK, Fase 8.
+Próximo paso: Fase 8, en curso.
 
 ## Fase 6: detalle
 
