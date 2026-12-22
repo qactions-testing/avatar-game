@@ -1,10 +1,10 @@
 /** Todos los materiales escriben color y, aparte, normal + zona para dibujar la línea. */
 export const vertice = /* glsl */ `
-out vec2 vUv; out vec3 vN; out vec3 vV; out vec4 vC; out vec3 vP; out vec3 vK; out float vCasco;
-in vec4 color; in vec3 canon; in float cascoV;
+out vec2 vUv; out vec3 vN; out vec3 vV; out vec4 vC; out vec3 vP; out vec3 vK; out float vCasco; out float vZona;
+in vec4 color; in vec3 canon; in float cascoV; in float zonaV;
 uniform float capa;
 void main() {
-  vUv = uv; vC = color; vP = position; vK = canon; vCasco = cascoV;
+  vUv = uv; vC = color; vP = position; vK = canon; vCasco = cascoV; vZona = zonaV;
   vN = normalize(normalMatrix * normal);
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   vV = -mv.xyz;
@@ -17,7 +17,7 @@ export const fragmento = /* glsl */ `
 precision highp float;
 layout(location = 0) out vec4 oColor;
 layout(location = 1) out vec4 oLinea;
-in vec2 vUv; in vec3 vN; in vec3 vV; in vec4 vC; in vec3 vP; in vec3 vK; in float vCasco;
+in vec2 vUv; in vec3 vN; in vec3 vV; in vec4 vC; in vec3 vP; in vec3 vK; in float vCasco; in float vZona;
 uniform sampler2D mapa, tinta, relieve; uniform float hayRelieve, fuerza, difuso; uniform vec3 base2, seleccion; uniform vec4 interior; uniform float casco; uniform vec3 pelos[3];
 uniform vec3 base; uniform vec3 labios; uniform vec3 parpado;
 uniform float zona, satinado; uniform mat4 giroCuerpo;
@@ -130,6 +130,7 @@ void main() {
   float fr2 = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   col += contraluz * fr2 * (base * .6 + .12) * smoothstep(-.1, .6, N.x);
   col = mix(col, seleccion, .16 * step(.01, dot(seleccion, vec3(1.0))) * (.4 + fr2));
+  col = mix(col, vec3(1.0, .42, .62), smoothstep(.1, .9, vZona) * .34);
   oColor = vec4(col, 1.0);
   oLinea = vec4(normalize(vN) * .5 + .5, id);
 }`;

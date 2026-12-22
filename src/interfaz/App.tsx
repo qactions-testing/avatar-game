@@ -1,23 +1,20 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as PE } from 'react';
 import catalogo from '../../contenido/prendas.json';
 import { Escena, FICHAS, type Seleccion, type Vista } from '../escena/escena.ts';
+import { alAzar, DIRECTAS, POR_ID, semilla, type Forma } from '../cuerpo/controles.ts';
+import { useHistorial } from '../nucleo/historial.ts';
 import { guardar, INICIAL, recuperar, type Personaje, type Tatuaje } from '../nucleo/estado.ts';
 import { SECTORES, type Mecha } from '../pelo/pelo.ts';
 import { EN_SU_LUGAR, type Puesta } from '../prendas/prenda.ts';
 import textos from '../textos.json';
+import { Barra } from './Barra.tsx';
 import { Mando } from './Mando.tsx';
+import { PanelCuerpo } from './PanelCuerpo.tsx';
 
 const PIELES = ['#5a3524', '#8f5a3c', '#b9794f', '#d8a47c', '#efc3a0'], PELOS = ['#17151a', '#3a2a30', '#7a2a1c', '#c79a55', '#c2477f'], TINTAS = ['#1d2430', '#8c2230', '#1f5a4a'];
 const SOLAPAS = ['cuerpo', 'ropa', 'pelo', 'tatuaje'] as const; type Solapa = (typeof SOLAPAS)[number];
-const CONTROLES = Object.keys(textos.controles) as (keyof typeof textos.controles)[];
-declare global { interface Window { juego?: { escena: Escena; leer: () => Personaje; poner: (p: Partial<Personaje>) => void } } }
+declare global { interface Window { juego?: { escena: Escena; leer: () => Personaje; poner: (p: Partial<Personaje>) => void; azar: (n: number) => Forma } } }
 
-function Barra({ nombre, valor, min, max, inicial, alCambiar }: { nombre: string; valor: number; min: number; max: number; inicial: number; alCambiar: (v: number) => void }) {
-  return (
-    <label className="barra"><span>{nombre}</span><span className="valor" aria-hidden="true">{Math.round(((valor - (min < 0 ? 0 : min)) / (max - (min < 0 ? 0 : min))) * 100)}</span>
-      <input type="range" aria-label={nombre} min={min} max={max} step={(max - min) / 200} value={valor} onChange={(e) => alCambiar(Number(e.target.value))} onDoubleClick={() => alCambiar(inicial)} /></label>
-  );
-}
 function Colores({ nombre, lista, valor, alCambiar }: { nombre: string; lista: string[]; valor: string; alCambiar: (c: string) => void }) {
   return (
     <div className="fila" role="group" aria-label={nombre}>
@@ -27,24 +24,30 @@ function Colores({ nombre, lista, valor, alCambiar }: { nombre: string; lista: s
   );
 }
 
+/** Qué cambia al arrastrar sobre una zona: «id» o «id|perfil». */
+function pistaZona(z: string): string { const [id, perfil] = z.split('|'), d = DIRECTAS.find((k) => k.id === id); if (!d) return ''; const n = (k: string) => POR_ID.get(k.replace('-', ''))!.nombre.toLowerCase(); return `${d.nombre}: ↔ ${n((perfil && d.perfil) || d.x)} · ↕ ${n(d.y)}`; }
+
 export function App() {
   const lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null);
   const [p, setP] = useState<Personaje>(() => recuperar() ?? INICIAL), [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando');
-  const [sel, setSel] = useState<Seleccion>(null), [solapa, setSolapa] = useState<Solapa>('cuerpo'), [iman, setIman] = useState(false), [ayuda, setAyuda] = useState(true), [medicion, setMedicion] = useState('');
+  const [sel, setSel] = useState<Seleccion>(null), [solapa, setSolapa] = useState<Solapa>('cuerpo'), [iman, setIman] = useState(false), [ayuda, setAyuda] = useState(true), [medicion, setMedicion] = useState(''), [simetria, setSimetria] = useState(true), [moldear, setMoldear] = useState(true), [alto, setAlto] = useState(0), [zona, setZona] = useState<string | null>(null);
   const actual = useRef(p); actual.current = p; const traida = useRef<{ id: string; x: number; y: number; activa: boolean } | null>(null);
 
   const puesta = useCallback((id: string, q: Puesta) => setP((a) => ({ ...a, puestas: a.puestas.map((k) => (k.id === id ? q : k)) })), []);
   const quitar = useCallback((id: string) => { setP((a) => ({ ...a, puestas: a.puestas.filter((k) => k.id !== id) })); setSel(null); }, []);
   const tatuaje = useCallback((n: number, t: Partial<Tatuaje>) => setP((a) => ({ ...a, tatuajes: a.tatuajes.map((k, i) => (i === n ? { ...k, ...t } : k)) })), []);
 
+  const leerForma = useCallback(() => actual.current.cuerpo, []), ponerForma = useCallback((cuerpo: Forma) => setP((a) => ({ ...a, cuerpo })), []);
+  const historial = useHistorial<Forma>(leerForma, ponerForma), forma = historial.cambiar;
   useEffect(() => {
     let vivo = true; let e: Escena | null = null; const fallo = (err: unknown) => { console.error(err); if (vivo) setEstado('error'); };
-    try { e = new Escena(lienzo.current!, { seleccion: setSel, puesta, quitar, tatuaje }); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => setP((a) => ({ ...a, ...q })) }; } catch (err) { fallo(err); }
+    try { e = new Escena(lienzo.current!, { seleccion: setSel, puesta, quitar, tatuaje, forma, zona: setZona, alto: setAlto }); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => setP((a) => ({ ...a, ...q })), azar: (n) => alAzar(semilla(n)) }; } catch (err) { fallo(err); }
     return () => { vivo = false; e?.liberar(); escena.current = null; };
-  }, [puesta, quitar, tatuaje]);
+  }, [puesta, quitar, tatuaje, forma]);
   useEffect(() => { if (estado !== 'listo') return; escena.current?.aplicar(p).catch((e: unknown) => { console.error(e); setEstado('error'); }); const t = setTimeout(() => guardar(p), 250); return () => clearTimeout(t); }, [p, estado]);
   useEffect(() => { escena.current?.elegir(sel); }, [sel]);
   useEffect(() => { if (escena.current) escena.current.iman = iman; }, [iman]);
+  useEffect(() => { escena.current?.modelar(moldear && solapa === 'cuerpo' && !sel, simetria); }, [moldear, solapa, simetria, sel, estado]);
 
   // ---------- Ropa ----------
   /** Orden de capas: interior, calzado, exterior. Dentro de cada una, la última va por fuera. */
@@ -90,8 +93,8 @@ export function App() {
         <div className="panel" role="tabpanel" aria-label={textos.solapas[solapa]}>
           {solapa === 'cuerpo' && <>
             <Colores nombre={textos.piel} lista={PIELES} valor={p.piel} alCambiar={(piel) => setP({ ...p, piel })} />
-            {CONTROLES.map((c) => <Barra key={c} nombre={textos.controles[c]} valor={p.cuerpo[c] ?? 0} min={-1} max={1} inicial={0} alCambiar={(v) => setP((a) => ({ ...a, cuerpo: { ...a.cuerpo, [c]: v } }))} />)}
-            <p>{textos.dobleClic}</p><button onClick={() => setP({ ...p, cuerpo: {} })}>{textos.restablecer}</button>
+            <PanelCuerpo forma={p.cuerpo} candados={p.candados} simetria={simetria} moldear={moldear} alto={alto} puedeDeshacer={historial.puedeDeshacer} puedeRehacer={historial.puedeRehacer} deshacer={historial.deshacer} rehacer={historial.rehacer}
+              alCambiar={forma} alCandado={(id) => setP((a) => ({ ...a, candados: a.candados.includes(id) ? a.candados.filter((k) => k !== id) : [...a.candados, id] }))} alSimetria={setSimetria} alMoldear={setMoldear} />
           </>}
           {solapa === 'ropa' && <>
             <p>{textos.ropaAyuda}</p>
@@ -120,7 +123,7 @@ export function App() {
       <div className="lienzo" onPointerDown={() => setAyuda(false)}>
         <canvas ref={lienzo} role="img" aria-label={textos.personaje} />
         <nav aria-label="Vistas">{(Object.keys(textos.vistas) as Vista[]).map((v) => <button key={v} onClick={() => escena.current?.vista(v)}>{textos.vistas[v]}</button>)}</nav>
-        {estado !== 'listo' ? <p className="aviso" role="status">{(estado === 'cargando' && medicion) || textos[estado]}</p> : !sel && ayuda && <p className="pista">{textos.ayuda}</p>}
+        {estado !== 'listo' ? <p className="aviso" role="status">{(estado === 'cargando' && medicion) || textos[estado]}</p> : zona ? <p className="pista">{pistaZona(zona)}</p> : !sel && ayuda && <p className="pista">{solapa === 'cuerpo' && moldear ? textos.cuerpo.ayuda : textos.ayuda}</p>}
         {sel && estado === 'listo' && <Mando nombre={nombreSel ?? ''} correr={correr} accion={accion} />}
       </div>
     </main>

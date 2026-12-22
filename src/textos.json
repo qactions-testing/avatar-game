@@ -2,7 +2,7 @@
   "titulo": "Creador de personajes", "personaje": "Personaje",
   "cargando": "Cargando personaje…", "error": "No se pudo cargar el personaje. Recargá la página.",
   "solapas": { "cuerpo": "Cuerpo", "ropa": "Ropa", "pelo": "Pelo", "tatuaje": "Tatuaje" },
-  "controles": { "altura": "Altura", "peso": "Peso", "musculo": "Musculatura", "cuello": "Largo del cuello", "hombros": "Hombros", "busto": "Busto", "alturaBusto": "Altura del busto", "cintura": "Cintura", "abdomen": "Abdomen", "cadera": "Cadera", "gluteos": "Glúteos", "muslos": "Muslos", "pantorrillas": "Pantorrillas", "brazos": "Brazos", "piernas": "Largo de piernas" },
+  "cuerpo": { "ayuda": "Arrastrá una zona del cuerpo para moldearla. Desde el fondo, girás la plataforma.", "deshacer": "Deshacer", "rehacer": "Rehacer", "predefinidos": "Cuerpos", "azar": "Aleatorio", "azarZona": "Zona al azar", "reiniciarZona": "Reiniciar zona", "moldear": "Moldear arrastrando sobre el cuerpo", "simetria": "Simetría: los dos lados iguales", "zonas": "Zonas del cuerpo", "formas": "Formas de busto y pecho", "candado": "Conservar", "anios": "años", "lados": { "i": "izquierda", "d": "derecha" } },
   "piel": "Piel", "restablecer": "Restablecer cuerpo", "dobleClic": "Doble clic en un control para volverlo a cero.",
   "ropaAyuda": "Arrastrá una prenda al personaje: queda donde la soltás. Con un clic va directo a su lugar.",
   "capas": { "interior": "Interior", "exterior": "Exterior", "calzado": "Calzado" },

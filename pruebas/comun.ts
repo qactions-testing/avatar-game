@@ -10,6 +10,6 @@ export const prenda = (id: string, c: Cuerpo) => new Prenda(bin(indice.piezas[id
 /** Seis cuerpos muy distintos: la matriz pedida para probar talles. */
 export const CUERPOS: Record<string, Record<string, number>> = {
   base: {}, caderaAncha: { cadera: 1, gluteos: 1, muslos: 1, cintura: -0.6 }, bustoGrande: { busto: 1, alturaBusto: 0.5, cintura: -0.8 },
-  alta: { altura: 1, piernas: 1, peso: -0.7, cuello: 0.6 }, baja: { altura: -1, piernas: -0.6, peso: 0.5 }, grande: { peso: 1, abdomen: 1, brazos: 1, hombros: 0.8, busto: 0.7 },
+  alta: { altura: 1, largoMuslo: 1, largoPantorrilla: 1, peso: -0.7, cuello: 0.6 }, baja: { altura: -1, largoMuslo: -0.6, largoPantorrilla: -0.6, peso: 0.5 }, grande: { peso: 1, abdomen: 1, brazo: 1, antebrazo: 1, hombros: 0.8, busto: 0.7 },
 };
 export const alto = (c: Cuerpo, n: number) => { let a = -1e9, b = 1e9; for (let i = 1; i < n * 3; i += 3) { a = Math.max(a, c.pos[i]); b = Math.min(b, c.pos[i]); } return a - b; };

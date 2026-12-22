@@ -3,55 +3,118 @@ import { normales, normalizar, suavizar, vecinos, type Vecinos } from '../nucleo
 import { Grilla } from './grilla.ts';
 
 export const NB = 13380; // vértices de piel; del 13380 en adelante son guías de MakeHuman
+const ALTO_MINIMO = 1.47;
 type M3 = number[];
 const RAD = Math.PI / 180;
 
 /** Malla hm08: deformaciones en reposo, después pose. Todo en metros. */
 export class Cuerpo {
   readonly base: Float32Array; readonly uv: Float32Array; readonly mapa: Uint16Array; readonly tri: Uint16Array;
-  readonly color: Uint8Array; readonly pesos: Uint8Array; readonly cabeza: Uint8Array; readonly ojos: [number, number, number];
+  readonly color: Uint8Array; readonly pesos: Uint8Array; readonly cabeza: Uint8Array; /** Zona de moldeado directo de cada vértice (255: ninguna). */ readonly zona: Uint8Array; readonly ojos: [number, number, number];
   readonly controles: string[]; readonly aristas: Uint16Array; readonly vec: Vecinos;
   /** Triángulos sobre vértices de forma (sin duplicados por UV). */
   readonly triForma: Uint16Array;
   readonly reposo: Float32Array; readonly pos: Float32Array; readonly normal = new Float32Array(NB * 3);
   readonly grilla = new Grilla();
-  piso = 0;
+  piso = 0; /** Altura total en metros. */ alto = 0;
   private deltas = new Map<string, { i: Uint16Array; d: Int16Array; e: number }>();
   private art: Float64Array = new Float64Array(18);
   private rot: Record<'brazo0' | 'brazo1' | 'ante' | 'pierna0' | 'pierna1', M3>;
-  private tmp = new Float32Array(NB * 3);
+  private tmp = new Float32Array(NB * 3); private crudas = new Float32Array(NB * 3);
+  private izq: Float32Array; private mano: [number[], number[]] = [[], []]; private tronco: number[] = []; private z: (g: number) => M3;
+  private puestos = new Map<string, number>(); private iniciado = false;
+  /** Grados que se abrió cada brazo para no atravesar la cadera. */ readonly apertura = [0, 0];
 
   constructor(datos: ArrayBuffer, private indice: IndiceCuerpo) {
     const l = <T,>(n: string) => leer(datos, indice.campos, n) as unknown as T;
-    this.base = l('base'); this.uv = l('uv'); this.mapa = l('mapa'); this.tri = l('tri'); this.color = l('color'); this.pesos = l('pesos'); this.cabeza = l('cabeza');
+    this.base = l('base'); this.uv = l('uv'); this.mapa = l('mapa'); this.tri = l('tri'); this.color = l('color'); this.pesos = l('pesos'); this.cabeza = l('cabeza'); this.zona = l('zona');
     this.aristas = l('aristas'); this.ojos = indice.ojos; this.controles = indice.controles;
     this.vec = vecinos(NB, this.aristas); this.triForma = this.tri.map((v) => this.mapa[v]);
     for (const [k, e] of Object.entries(indice.escala)) this.deltas.set(k, { i: l(`${k}#i`), d: l(`${k}#d`), e });
+    // Reparto izquierda/derecha con transición suave de 4 cm en el centro del cuerpo
+    const n = this.base.length / 3; this.izq = new Float32Array(n); for (let i = 0; i < n; i++) { const t = Math.max(0, Math.min(1, (this.base[i * 3] + 0.02) / 0.04)); this.izq[i] = t * t * (3 - 2 * t); }
+    // Antebrazo y mano, salteados: alcanza para saber si tocan la cadera
+    for (let i = 0; i < NB; i += 5) for (let k = 0; k < 2; k++) if (this.pesos[i * 6 + 2 + k] > 200) this.mano[k].push(i);
+    for (let i = 0; i < NB; i++) if (this.pesos[i * 6] + this.pesos[i * 6 + 1] + this.pesos[i * 6 + 2] + this.pesos[i * 6 + 3] < 8 && this.base[i * 3 + 1] < 1.35 && this.base[i * 3 + 1] > 0.45) this.tronco.push(i);
     this.reposo = new Float32Array(this.base.length); this.pos = new Float32Array(this.base.length);
     const z = (g: number): M3 => [Math.cos(g * RAD), -Math.sin(g * RAD), 0, Math.sin(g * RAD), Math.cos(g * RAD), 0, 0, 0, 1];
     const x = (g: number): M3 => [1, 0, 0, 0, Math.cos(g * RAD), -Math.sin(g * RAD), 0, Math.sin(g * RAD), Math.cos(g * RAD)];
-    const p = indice.pose; this.rot = { brazo0: z(p.brazo), brazo1: z(-p.brazo), ante: x(p.antebrazo), pierna0: z(p.pierna), pierna1: z(-p.pierna) };
+    const p = indice.pose; this.z = z; this.rot = { brazo0: z(p.brazo), brazo1: z(-p.brazo), ante: x(p.antebrazo), pierna0: z(p.pierna), pierna1: z(-p.pierna) };
   }
 
   /** `controles` va de -1 a 1; `moldes`, de 0 a 1, es lo que hacen las prendas interiores. */
   calcular(controles: Record<string, number>, moldes: Record<string, number> = {}, borrador = false): void {
-    const r = this.reposo; r.set(this.base);
-    const sumar = (k: string, w: number) => {
+    const r = this.reposo, izq = this.izq;
+    const sumar = (k: string, w: number, lado = '') => {
       const t = this.deltas.get(k); if (!t) throw new Error(`Deformación desconocida: ${k}`);
-      const f = w * t.e; for (let j = 0; j < t.i.length; j++) { const v = t.i[j] * 3, q = j * 3; r[v] += t.d[q] * f; r[v + 1] += t.d[q + 1] * f; r[v + 2] += t.d[q + 2] * f; }
+      const f = w * t.e, I = t.i, d = t.d; for (let j = 0, q = 0; j < I.length; j++, q += 3) { const v = I[j], g = !lado ? f : lado === 'i' ? f * izq[v] : f * (1 - izq[v]), o = v * 3; r[o] += d[q] * g; r[o + 1] += d[q + 1] * g; r[o + 2] += d[q + 2] * g; }
     };
-    for (const [k, w] of Object.entries(controles)) if (w) sumar(k + (w > 0 ? '+' : '-'), Math.min(1, Math.abs(w)));
-    for (const [k, w] of Object.entries(moldes)) if (w) sumar(`molde:${k}`, w);
+    // Deformaciones pedidas. En borrador se suma solo lo que cambió; el cálculo completo parte siempre de cero y no arrastra error
+    const quiere = new Map<string, number>();
+    for (const [k, w] of Object.entries(controles)) if (w) { const m = /^(\w+?)(?:\.([id]))?$/.exec(k); if (m) quiere.set(m[1] + (w > 0 ? '+' : '-') + (m[2] ?? ''), Math.min(1, Math.abs(w))); }
+    for (const [k, w] of Object.entries(moldes)) if (w) quiere.set(`molde:${k}`, w);
+    const hacer = (k: string, w: number) => { const m = /^(.*[+-])([id])$/.exec(k); if (m) sumar(m[1], w, m[2]); else sumar(k, w); };
+    if (!borrador || !this.iniciado) { r.set(this.base); this.puestos.clear(); this.iniciado = true; }
+    for (const [k, w] of this.puestos) if (!quiere.has(k)) hacer(k, -w);
+    for (const [k, w] of quiere) { const d = w - (this.puestos.get(k) ?? 0); if (d) hacer(k, d); }
+    this.puestos = quiere;
+    // Siempre adultos: por debajo de la altura mínima se agranda el cuerpo entero, sin cambiar sus proporciones
+    let a = 1e9, b = -1e9; for (let i = 1; i < NB * 3; i += 3) { if (r[i] < a) a = r[i]; if (r[i] > b) b = r[i]; }
+    if (b - a < ALTO_MINIMO) { const k = ALTO_MINIMO / (b - a); for (let i = 0; i < r.length; i++) r[i] *= k; this.iniciado = false; }
     this.indice.articulaciones.forEach((vs, a) => { for (let k = 0; k < 3; k++) { let s = 0; for (const v of vs) s += r[v * 3 + k]; this.art[a * 3 + k] = s / vs.length; } });
-    this.pos.set(r); this.piso = 0;
-    this.posar(this.pos, this.pesos, r.length / 3);
-    let y = 1e9; for (let i = 1; i < NB * 3; i += 3) if (this.pos[i] < y) y = this.pos[i];
+    this.piso = 0; const pose = this.indice.pose; this.rot.brazo0 = this.z(pose.brazo); this.rot.brazo1 = this.z(-pose.brazo);
+    this.pos.set(r); this.posar(this.pos, this.pesos, r.length / 3); this.abrirBrazos(r);
+    // Los muslos se apoyan entre sí, no se cruzan
+    for (let i = 0; i < NB; i++) { const a = this.pesos[i * 6 + 4], b = this.pesos[i * 6 + 5]; if (a > 128 && this.pos[i * 3] < 0.0015) this.pos[i * 3] = 0.0015; else if (b > 128 && this.pos[i * 3] > -0.0015) this.pos[i * 3] = -0.0015; }
+    if (!borrador) this.alisarPliegues();
+    let y = 1e9, tope = -1e9; for (let i = 1; i < NB * 3; i += 3) { if (this.pos[i] < y) y = this.pos[i]; if (this.pos[i] > tope) tope = this.pos[i]; } this.alto = tope - y;
     this.piso = -y; for (let i = 1; i < this.pos.length; i += 3) this.pos[i] -= y;
-    normales(this.pos, this.triForma, this.normal);
+    normales(this.pos, this.triForma, this.normal); this.crudas.set(this.normal);
     // Fuera de la cara las normales se suavizan: el tono sale como mancha limpia
     const lim = this.ojos[1] - 0.13, t = this.tmp;
     for (let n = borrador ? 4 : 0; n < 5; n++) { t.set(this.normal); suavizarFuera(this.normal, this.vec, t, this.base, lim, this.ojos[1] + 0.022, n); }
+    // Definición muscular: devuelve el relieve fino que el suavizado borra
+    const def = controles.definicion ?? 0; if (def > 0) for (let i = 0; i < NB; i++) { if (this.base[i * 3 + 1] > lim) continue; for (let k = i * 3; k < i * 3 + 3; k++) this.normal[k] += def * 1.5 * (this.crudas[k] - this.normal[k]); }
     normalizar(this.normal); if (!borrador) this.grilla.armar(this.pos, NB);
+  }
+
+  private juntas: Uint16Array | null = null; private caraN = new Float32Array(0); private marca = new Uint8Array(NB);
+  /** Pares de triángulos doblados sobre sí mismos que en el cuerpo base no lo estaban. */
+  doblados(): number[] {
+    const T = this.triForma, F = (this.caraN.length ? this.caraN : (this.caraN = new Float32Array(T.length)));
+    const caras = (p: Float32Array) => { for (let t = 0; t < T.length; t += 3) { const a = T[t] * 3, b = T[t + 1] * 3, c = T[t + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.sqrt(x * x + y * y + z * z) || 1; F[t] = x / l; F[t + 1] = y / l; F[t + 2] = z / l; } };
+    const punto = (i: number, j: number) => F[i * 3] * F[j * 3] + F[i * 3 + 1] * F[j * 3 + 1] + F[i * 3 + 2] * F[j * 3 + 2];
+    if (!this.juntas) {
+      caras(this.base); const m = new Map<number, number>(), l: number[] = [];
+      for (let t = 0; t < T.length / 3; t++) for (let k = 0; k < 3; k++) { const a = T[t * 3 + k], b = T[t * 3 + ((k + 1) % 3)], c = a < b ? a * 65536 + b : b * 65536 + a, o = m.get(c); if (o === undefined) m.set(c, t); else if (punto(o, t) > 0.2) l.push(o, t); }
+      this.juntas = Uint16Array.from(l);
+    }
+    caras(this.pos); const J = this.juntas, s: number[] = []; for (let i = 0; i < J.length; i += 2) if (punto(J[i], J[i + 1]) < -0.3) s.push(J[i], J[i + 1]); return s;
+  }
+  /** Alisa solo donde la piel se dobló sobre sí misma, casi siempre en la axila. La zona de trabajo crece hasta resolverlo. */
+  private alisarPliegues(): void {
+    const { ini, lista } = this.vec, p = this.pos, T = this.triForma, M = this.marca; M.fill(0); let V: number[] = [];
+    const sumar = (v: number) => { if (!M[v]) { M[v] = 1; V.push(v); } };
+    for (let n = 0; n < 30; n++) {
+      const d = this.doblados(); if (!d.length) return;
+      // Cada pliegue insiste: cuanto más tarda, más anillos de vecinos se alisan a su alrededor
+      let f = new Set<number>(); for (const t of d) for (let k = 0; k < 3; k++) f.add(T[t * 3 + k]);
+      for (let a = 0; a <= n >> 2; a++) { const s = new Set<number>(); for (const v of f) { sumar(v); if (a < n >> 2) for (let j = ini[v]; j < ini[v + 1]; j++) s.add(lista[j]); } f = s; }
+      for (let w = 0; w < 4 + n; w++) for (const v of V) { const g = ini[v + 1] - ini[v]; for (let k = 0; k < 3; k++) { let s = 0; for (let j = ini[v]; j < ini[v + 1]; j++) s += p[lista[j] * 3 + k]; p[v * 3 + k] = 0.4 * p[v * 3 + k] + (0.6 * s) / g; } }
+      if (n % 4 === 3) { M.fill(0); V = []; }
+    }
+  }
+
+  /** Si la cadera o el muslo alcanzan la mano, abre ese brazo lo justo. Vuelve a posar solo si hace falta. */
+  private abrirBrazos(r: Float32Array): void {
+    const p = this.pos, FY = 40, FZ = 14, perfil = [new Float32Array(FY * FZ), new Float32Array(FY * FZ)], celda = (v: number) => { const y = Math.floor((p[v * 3 + 1] - 0.3) / 0.03), z = Math.floor((p[v * 3 + 2] + 0.21) / 0.03); return y < 0 || y >= FY || z < 0 || z >= FZ ? -1 : y * FZ + z; };
+    for (const v of this.tronco) { const c = celda(v); if (c < 0) continue; const x = p[v * 3], q = perfil[x > 0 ? 0 : 1]; if (Math.abs(x) > q[c]) q[c] = Math.abs(x); }
+    let cambio = false; for (let l = 0; l < 2; l++) {
+      let g = 0; const s = l ? -1 : 1, hy = this.art[l * 3 + 1], q = perfil[l];
+      for (const v of this.mano[l]) { const c = celda(v); if (c < 0) continue; const x = s * p[v * 3], h = Math.max(q[c], q[c - FZ] ?? 0, q[c + FZ] ?? 0), falta = h && h + 0.018 - x; if (falta > 0) g = Math.max(g, falta / Math.max(0.25, hy - p[v * 3 + 1])); }
+      g = Math.min(26, g / RAD); this.apertura[l] = g; if (g > 0.05) { cambio = true; const a = this.indice.pose.brazo + g; if (l) this.rot.brazo1 = this.z(-a); else this.rot.brazo0 = this.z(a); }
+    }
+    if (cambio) { p.set(r); this.posar(p, this.pesos, r.length / 3); }
   }
 
   /** Vértice de piel más cercano caminando por la malla desde uno conocido. Aproximado y muy barato: solo para borradores. */

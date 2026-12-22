@@ -86,6 +86,22 @@ export class Prenda {
     return p;
   }
 
+  /** En rincones como la axila la tela rebota entre dos pieles. Lo que sigue adentro se apoya sobre un punto de piel cercano que quede libre. */
+  private destrabar(c: Cuerpo, capas: Capas, t: Tela): void {
+    const p = this.pos, n = c.normal, { ini, lista } = c.vec;
+    const hondo = (x: number, y: number, z: number, pista: number) => { const b = c.grilla.cercano(x, y, z, 0.12, pista); return b < 0 ? 0 : -((x - c.pos[b * 3]) * n[b * 3] + (y - c.pos[b * 3 + 1]) * n[b * 3 + 1] + (z - c.pos[b * 3 + 2]) * n[b * 3 + 2]) - capas.hundido[b]; };
+    for (let i = 0; i < this.cantidad; i++) {
+      const b = this.cerca[i], j = i * 3; if (b < 0) continue; let mejor = hondo(p[j], p[j + 1], p[j + 2], b); if (mejor < 0.001) continue;
+      const vistos = new Set<number>([b, this.ref[j], this.ref[j + 1], this.ref[j + 2]]); let q = [p[j], p[j + 1], p[j + 2]], de = b;
+      for (const v of vistos) {
+        if (v >= n.length / 3) continue; const a = t.separacion + capas.alto[v], x = c.pos[v * 3] + n[v * 3] * a, y = c.pos[v * 3 + 1] + n[v * 3 + 1] * a, z = c.pos[v * 3 + 2] + n[v * 3 + 2] * a, h = hondo(x, y, z, v);
+        if (h < mejor - 0.0005) { mejor = h; q = [x, y, z]; de = v; } if (mejor < 0.001) break;
+        if (vistos.size < 60) for (let k = ini[v]; k < ini[v + 1]; k++) vistos.add(lista[k]);
+      }
+      p[j] = q[0]; p[j + 1] = q[1]; p[j + 2] = q[2]; this.cerca[i] = de;
+    }
+  }
+
   /** Lugar: aplica posición, giro y escala exactos y separa de la piel y de las capas de abajo lo que la atraviese. */
   colocar(c: Cuerpo, capas: Capas, q: Puesta, t: Tela, borrador = false): void {
     const pasadas = borrador ? 2 : 7;
@@ -109,6 +125,7 @@ export class Prenda {
       if (pasada < 2) suavizar(f, 3, this.vec, this.tmp, 0.35);
       for (let i = 0; i < p.length; i++) p[i] += f[i];
     }
+    if (!borrador && t.separacion >= 0) this.destrabar(c, capas, t);
     normales(p, this.triForma, this.normal);
     const cn = this.canon;
     for (let i = 0; i < this.cantidad; i++) for (let k = 0; k < 3; k++) { const b = this.cerca[i], j = i * 3 + k; cn[j] = b < 0 ? 9 : c.base[b * 3 + k] + p[j] - c.pos[b * 3 + k]; }
