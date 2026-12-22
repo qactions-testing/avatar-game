@@ -171,6 +171,7 @@ for k_ in CTRL['controles']:
     for s_, e_ in (('-', k_['menos']), ('+', k_['mas'])):
         if e_: delta[k_['id'] + s_] = deformacion(e_)
 for n_, ps_ in MOLDES.items(): delta['molde:' + n_] = suma(ps_)
+SUELTA = ((17, 23, 30, 35), (30, 34, 37, 36), (13, 15, 16, 16)) # grados por falange, de índice a meñique
 # Manos relajadas: se hornean en la base y en cada deformación (mover los dedos no afecta a la ropa)
 def manos(B):
   B = B.copy()
@@ -179,18 +180,32 @@ def manos(B):
       for h, gr_ in ((f'lowerarm02.{LL}', 38), (f'wrist.{LL}', 22)):
           w = P(h)[:, None]; B += w * ((B - codo) @ rot(eje, -s * gr_).T + codo - B)
       nud = artic(B, f'joint-{l}-finger-2-1') - artic(B, f'joint-{l}-finger-5-1')
+      # En reposo cada dedo se cierra un poco más que el anterior; la última falange queda casi a la vista, para los anillos
       for f in range(2, 6):
-          for k, gr_ in ((3, 16), (2, 24), (1, 14 + 3 * (f - 2))):
+          for k, gr_ in ((3, SUELTA[2][f - 2]), (2, SUELTA[1][f - 2]), (1, SUELTA[0][f - 2])):
               c = artic(B, f'joint-{l}-finger-{f}-{k}'); w = P(f'finger{f}-{k}.{LL}')[:, None]; B += w * ((B - c) @ rot(nud, s * gr_).T + c - B)
           # dedos menos abiertos
           c = artic(B, f'joint-{l}-finger-{f}-1'); d3 = artic(B, f'joint-{l}-finger-3-2') - artic(B, f'joint-{l}-finger-3-1'); d = artic(B, f'joint-{l}-finger-{f}-2') - c
           ax = np.cross(d, d3); 
           if np.linalg.norm(ax) > 1e-6:
               an = math.degrees(math.asin(min(1, np.linalg.norm(ax) / np.linalg.norm(d) / np.linalg.norm(d3)))); w = P(f'finger{f}-1.{LL}')[:, None]; B += w * ((B - c) @ rot(ax, an * .6).T + c - B)
+      for k, gr_ in ((3, 16), (2, 12)):
+          c = artic(B, f'joint-{l}-finger-1-{k}'); d = artic(B, f'joint-{l}-finger-1-{k + 1}') - c; ax = np.cross(d, artic(B, f'joint-{l}-finger-3-2') - c); w = P(f'finger1-{k}.{LL}')[:, None]; B += w * ((B - c) @ rot(ax, gr_).T + c - B)
   return B
 R0 = B; B = manos(R0); delta = {k: (manos(R0 + v) - B if np.abs(v[P('lowerarm01.L') + P('lowerarm01.R') > .01]).max() > 1e-5 else v) for k, v in delta.items()}
 B = alisar(B); delta = {k: alisar(v) for k, v in delta.items()}
 brazoL, brazoR, antL, antR, piL, piR = P('upperarm01.L'), P('upperarm01.R'), P('lowerarm01.L'), P('lowerarm01.R'), P('upperleg01.L'), P('upperleg01.R')
+# --- Huesos de las poses: 60. Los 163 de MakeHuman se juntan en estos; cada punto se queda con los 4 que más pesan
+FUSION = [('raiz', None, 'joint-pelvis', ['root', 'pelvis.L', 'pelvis.R']), ('columna1', 'raiz', 'joint-spine-4', ['spine05', 'spine04']), ('columna2', 'columna1', 'joint-spine-3', ['spine03', 'spine02']), ('torax', 'columna2', 'joint-spine-1', ['spine01', 'breast.L', 'breast.R']), ('cuello', 'torax', 'joint-neck', ['neck01', 'neck02', 'neck03']), ('cabeza', 'cuello', 'joint-head', sorted(hijos('head')))]
+for l, LL in (('l', 'L'), ('r', 'R')):
+    J_ = lambda n: f'joint-{l}-{n}'; R_ = lambda n: [i for i in rig[f'{n}.{LL}']['head'].get('vertex_indices', [])]
+    FUSION += [(f'clavicula.{l}', 'torax', J_('clavicle'), [f'clavicle.{LL}', f'shoulder01.{LL}']), (f'brazo1.{l}', f'clavicula.{l}', J_('shoulder'), [f'upperarm01.{LL}']), (f'brazo2.{l}', f'brazo1.{l}', R_('upperarm02'), [f'upperarm02.{LL}']), (f'ante1.{l}', f'brazo2.{l}', J_('elbow'), [f'lowerarm01.{LL}']), (f'ante2.{l}', f'ante1.{l}', R_('lowerarm02'), [f'lowerarm02.{LL}']), (f'mano.{l}', f'ante2.{l}', J_('hand'), [f'wrist.{LL}'] + [f'metacarpal{k}.{LL}' for k in range(1, 5)])]
+    for f in range(1, 6): FUSION += [(f'dedo{f}{k}.{l}', f'dedo{f}{k - 1}.{l}' if k > 1 else f'mano.{l}', J_(f'finger-{f}-{k}'), [f'finger{f}-{k}.{LL}']) for k in (1, 2, 3)]
+    FUSION += [(f'muslo1.{l}', 'raiz', J_('upper-leg'), [f'upperleg01.{LL}']), (f'muslo2.{l}', f'muslo1.{l}', R_('upperleg02'), [f'upperleg02.{LL}']), (f'pierna1.{l}', f'muslo2.{l}', J_('knee'), [f'lowerleg01.{LL}']), (f'pierna2.{l}', f'pierna1.{l}', R_('lowerleg02'), [f'lowerleg02.{LL}']), (f'pie.{l}', f'pierna2.{l}', J_('ankle'), [f'foot.{LL}']), (f'puntera.{l}', f'pie.{l}', J_('toe-2-1'), sorted(b for b in W if b.startswith('toe') and b.endswith(LL)))]
+quedan = set(W) - {b for h in FUSION for b in h[3]}; assert not {b for b in quedan if W[b]}, quedan
+HW = np.stack([peso(h[3]) for h in FUSION], 1); sin = HW.sum(1) < 1e-4; HW[sin, 0] = 1; print('PARTE huesos', len(FUSION), 'sin peso', int(sin.sum()), int(sin[:NB].sum()))
+hi = np.argsort(-HW, 1)[:, :4]; hw = np.take_along_axis(HW, hi, 1); hw = np.round(hw / hw.sum(1)[:, None] * 255); hw[:, 0] += 255 - hw.sum(1)
+HUESOS60 = [{'id': n, 'padre': [h[0] for h in FUSION].index(p) if p else -1, 'v': verts(j).tolist() if isinstance(j, str) else j} for n, p, j, _ in FUSION]
 pesos = np.stack([brazoL - antL, brazoR - antR, antL, antR, piL, piR], 1).clip(0, 1); cabeza = P('neck02') if 'neck02' in rig else P('head')
 HUESOS = [f'joint-{l}-{n}' for n in ('shoulder', 'elbow', 'upper-leg') for l in 'lr']
 
@@ -255,12 +270,12 @@ print('PARTE zonas', {n: int((zona_[:NB] == i).sum()) for i, n in enumerate(ZD)}
 # --- Archivos: un .bin por pieza y un índice .json
 def u8(x): return (np.clip(x, 0, 1) * 255).round()
 q = Bin(); q.add('base', B, 'f4'); q.add('uv', np.stack([uv[:, 0], 1 - uv[:, 1]], 1), 'f4'); q.add('mapa', pu[:, 0], 'u2'); q.add('tri', tri, 'u2'); q.add('aristas', E, 'u2')
-q.add('color', u8(C[:NB]), 'u1'); q.add('pesos', u8(pesos), 'u1'); q.add('cabeza', u8(cabeza[:NB]), 'u1'); q.add('zona', zona_[:NB], 'u1'); q.add('zonaCara', zcara[:NB], 'u1')
+q.add('color', u8(C[:NB]), 'u1'); q.add('pesos', u8(pesos), 'u1'); q.add('huesoI', hi, 'u1'); q.add('huesoW', hw, 'u1'); q.add('cabeza', u8(cabeza[:NB]), 'u1'); q.add('zona', zona_[:NB], 'u1'); q.add('zonaCara', zcara[:NB], 'u1')
 esc = {}
 for k, d in delta.items():
     i = np.nonzero(np.abs(d).max(1) > 2e-5)[0]; e = np.abs(d).max() / 32767; esc[k] = e; q.add(k + '#i', i, 'u2'); q.add(k + '#d', np.round(d[i] / e), 'i2')
 open(f'{OUT}/cuerpo.bin', 'wb').write(q.b)
-idx = {'cuerpo': {'archivo': 'cuerpo.bin', 'campos': q.i, 'escala': esc, 'controles': [k_['id'] for k_ in CTRL['controles']], 'articulaciones': [verts(h).tolist() for h in HUESOS], 'pose': POSE, 'ojos': [ojx, ojy, ojz]}, 'piezas': {}}
+idx = {'cuerpo': {'archivo': 'cuerpo.bin', 'campos': q.i, 'escala': esc, 'controles': [k_['id'] for k_ in CTRL['controles']], 'articulaciones': [verts(h).tolist() for h in HUESOS], 'pose': POSE, 'huesos': HUESOS60, 'ojos': [ojx, ojy, ojz]}, 'piezas': {}}
 for k, R in Z.items():
     idx['piezas'][k] = guardar(k, R, OUT)
     X = ajustar(R, B); print('PARTE', k, X.min(0).round(3), X.max(0).round(3))

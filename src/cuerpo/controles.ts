@@ -81,6 +81,8 @@ export function limitar(f: Forma): Forma {
   s = 0; for (const id of LARGA) s += Math.max(0, valor(n, id)); if (s > 2) escalar(LARGA, 2 / s, (v) => v > 0);
   // Boca pegada a la nariz, labios gruesos y mentón corto no entran juntos
   s = Math.max(0, valor(n, 'labioSup')) + Math.max(0, valor(n, 'labioInf')) - valor(n, 'alturaBoca') - valor(n, 'largoMenton'); if (s > 2.4) escalar(CORTA, 2.4 / s, (v, id) => (id.startsWith('labio') ? v > 0 : v < 0));
+  // Oreja muy grande y muy en punta: el borde se estira
+  s = Math.max(0, valor(n, 'tamanoOrejas')) - Math.min(0, valor(n, 'formaOrejas')); if (s > 1.8) escalar(['tamanoOrejas', 'formaOrejas'], 1.8 / s, () => true);
   s = 0; for (const [id, w] of Object.entries(INFANTIL)) s += Math.max(0, valor(n, id) * w); if (s > 1.45) escalar(Object.keys(INFANTIL), 1.45 / s, (v, id) => v * INFANTIL[id] > 0);
   return n;
 }

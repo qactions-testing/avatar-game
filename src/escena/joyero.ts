@@ -36,5 +36,7 @@ export class Joyero {
   deCara(cara: number): number { return this.hechas.findIndex((h) => cara * 3 >= h.desde && cara * 3 < h.hasta); }
   /** Posiciones de una joya, para encuadrarla o para apretar el pelo. */
   formas(si: (j: Joya) => boolean): { pos: Float32Array; tri: Uint32Array }[] { return this.hechas.flatMap((h) => (si(h.j) ? h.partes : [])); }
+  /** Todas las partes, en el orden de la malla. */
+  partes(): { j: Joya; pos: Float32Array }[] { return this.hechas.flatMap((h) => h.partes.map((p) => ({ j: h.j, pos: p.pos }))); }
   liberar(): void { this.malla.geometry.dispose(); this.malla.material.dispose(); }
 }

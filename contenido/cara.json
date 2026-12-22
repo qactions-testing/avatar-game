@@ -75,6 +75,7 @@
   {"id": "alturaBoca", "nombre": "Distancia nariz-boca", "zona": "boca", "menos": {"t": [["mouth-trans-up", 0.55]]}, "mas": {"t": [["mouth-trans-down", 0.55]]}},
   {"id": "labioSup", "nombre": "Labio superior", "zona": "boca", "menos": {"t": [["mouth-upperlip-volume-decr", 0.8], ["mouth-upperlip-height-decr", 0.5]]}, "mas": {"t": [["mouth-upperlip-volume-incr", 0.8], ["mouth-upperlip-height-incr", 0.45]]}},
   {"id": "labioInf", "nombre": "Labio inferior", "zona": "boca", "menos": {"t": [["mouth-lowerlip-volume-decr", 0.8], ["mouth-lowerlip-height-decr", 0.5]]}, "mas": {"t": [["mouth-lowerlip-volume-incr", 0.8], ["mouth-lowerlip-height-incr", 0.45]]}},
+  {"id": "grosorLabios", "nombre": "Grosor de los dos labios", "zona": "boca", "menos": {"t": [["mouth-upperlip-volume-decr", 1], ["mouth-upperlip-height-decr", 1.2], ["mouth-lowerlip-volume-decr", 1.2], ["mouth-lowerlip-height-decr", 1.4]]}, "mas": {"t": [["mouth-upperlip-volume-incr", 0.5], ["mouth-upperlip-height-incr", 0.3], ["mouth-lowerlip-volume-incr", 0.5], ["mouth-lowerlip-height-incr", 0.3]]}},
   {"id": "cupido", "nombre": "Arco de cupido", "zona": "boca", "menos": {"t": [["mouth-cupidsbow-decr", 1]]}, "mas": {"t": [["mouth-cupidsbow-incr", 1]]}},
   {"id": "anchoCupido", "nombre": "Ancho del arco", "zona": "boca", "menos": {"t": [["mouth-cupidsbow-width-decr", 1]]}, "mas": {"t": [["mouth-cupidsbow-width-incr", 1]]}},
   {"id": "comisuras", "nombre": "Comisuras", "zona": "boca", "menos": {"t": [["mouth-angles-down", 1]]}, "mas": {"t": [["mouth-angles-up", 1]]}},

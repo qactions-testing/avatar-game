@@ -38,4 +38,4 @@ function ponerLogos(m: THREE.ShaderMaterial, previa: THREE.Mesh, l: Logo[], esca
   }
 }
 /** Primera pasada de lo transparente: solo profundidad, para que la prenda no se dibuje sobre sí misma. */
-export function materialPrevio(m: THREE.ShaderMaterial): THREE.ShaderMaterial { const v = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: m.vertexShader, fragmentShader: 'precision highp float; layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; void main() { a = b = vec4(0.0); }', defines: m.defines, side: THREE.DoubleSide, uniforms: { capa: m.uniforms.capa }, transparent: true }); v.colorWrite = false; return v; }
+export function materialPrevio(m: THREE.ShaderMaterial): THREE.ShaderMaterial { const v = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: m.vertexShader, fragmentShader: 'precision highp float; layout(location = 0) out vec4 a; layout(location = 1) out vec4 b; void main() { a = b = vec4(0.0); }', defines: m.defines, side: THREE.DoubleSide, uniforms: { capa: m.uniforms.capa, huesos: m.uniforms.huesos, posa: m.uniforms.posa }, transparent: true }); v.colorWrite = false; return v; }

@@ -15,7 +15,7 @@ const suave = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Malla hm08: deformaciones en reposo, después pose. Todo en metros. */
 export class Cuerpo {
   readonly base: Float32Array; readonly uv: Float32Array; readonly mapa: Uint16Array; readonly tri: Uint16Array;
-  readonly color: Uint8Array; readonly pesos: Uint8Array; readonly cabeza: Uint8Array; /** Zona de moldeado directo de cada vértice (255: ninguna). */ readonly zona: Uint8Array; /** Lo mismo, con las zonas finas de la cara. */ readonly zonaCara: Uint8Array; readonly ojos: [number, number, number];
+  readonly color: Uint8Array; readonly pesos: Uint8Array; readonly cabeza: Uint8Array; /** Huesos de las poses: 4 por punto y cuánto pesa cada uno. */ readonly huesoI: Uint8Array; readonly huesoW: Uint8Array; /** Zona de moldeado directo de cada vértice (255: ninguna). */ readonly zona: Uint8Array; /** Lo mismo, con las zonas finas de la cara. */ readonly zonaCara: Uint8Array; readonly ojos: [number, number, number];
   readonly controles: string[]; readonly aristas: Uint16Array; readonly vec: Vecinos;
   /** Triángulos sobre vértices de forma (sin duplicados por UV). */
   readonly triForma: Uint16Array;
@@ -34,7 +34,7 @@ export class Cuerpo {
 
   constructor(datos: ArrayBuffer, private indice: IndiceCuerpo) {
     const l = <T,>(n: string) => leer(datos, indice.campos, n) as unknown as T;
-    this.base = l('base'); this.uv = l('uv'); this.mapa = l('mapa'); this.tri = l('tri'); this.color = l('color'); this.pesos = l('pesos'); this.cabeza = l('cabeza'); this.zona = l('zona'); this.zonaCara = l('zonaCara');
+    this.base = l('base'); this.uv = l('uv'); this.mapa = l('mapa'); this.tri = l('tri'); this.color = l('color'); this.pesos = l('pesos'); this.cabeza = l('cabeza'); this.huesoI = l('huesoI'); this.huesoW = l('huesoW'); this.zona = l('zona'); this.zonaCara = l('zonaCara');
     this.aristas = l('aristas'); this.ojos = indice.ojos; this.controles = indice.controles;
     this.vec = vecinos(NB, this.aristas); this.triForma = this.tri.map((v) => this.mapa[v]);
     for (const [k, e] of Object.entries(indice.escala)) this.deltas.set(k, { i: l(`${k}#i`), d: l(`${k}#d`), e });

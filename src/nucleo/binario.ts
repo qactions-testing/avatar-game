@@ -9,6 +9,8 @@ export function leer(datos: ArrayBuffer, campos: Campos, nombre: string): Lista 
   if (!c || !T) throw new Error(`Campo desconocido: ${nombre}`);
   return new T(datos, c.desde, c.largo);
 }
-export interface IndiceCuerpo { archivo: string; campos: Campos; escala: Record<string, number>; controles: string[]; articulaciones: number[][]; pose: { brazo: number; antebrazo: number; pierna: number }; ojos: [number, number, number] }
+/** Hueso de las poses: su articulación es el promedio de estos vértices. */
+export interface HuesoIndice { id: string; padre: number; v: number[] }
+export interface IndiceCuerpo { huesos: HuesoIndice[]; archivo: string; campos: Campos; escala: Record<string, number>; controles: string[]; articulaciones: number[][]; pose: { brazo: number; antebrazo: number; pierna: number }; ojos: [number, number, number] }
 export interface IndicePieza { archivo: string; campos: Campos; escalas: Partial<Record<'x' | 'y' | 'z', [number, number, number]>>; /** Calzado: true si se modeló con el pie apoyado y se dobla con él; false si ya trae la forma de su taco. */ pies?: boolean }
 export interface Indice { cuerpo: IndiceCuerpo; piezas: Record<string, IndicePieza> }

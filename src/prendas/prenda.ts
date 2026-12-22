@@ -100,6 +100,7 @@ export class Prenda {
     this.neutra = this.formar(cuerpo.base, new Float32Array(n * 3)); if (indice.pies) this.pies = cuerpo.pesosPie(this.neutra); else if (indice.pies === undefined) { const q = cuerpo.pesosPies, z = new Float32Array(n * 2); let hay = false; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < 2; j++) { const x = this.w[i * 3 + k] * q[this.ref[i * 3 + k] * 2 + j]; z[i * 2 + j] += x; hay ||= x > 0; } if (hay) this.pies = z; } this.aristas = aristas; this.pesosVivos = this.pesos.slice(); this.molde = new Molde(/* lo cargado por quien juega trae el dibujo y los paños por separado */ indice.campos.pano ? l<Float32Array>('pano') : this.uv, this.mapa, this.tri, this.triForma, this.vec, this.neutra, this.pesos, borde, cuerpo);
   }
 
+  /** De qué puntos de la piel sale cada punto de la prenda, y con cuánto peso. */ apoyos(): { ref: Uint16Array; peso: Float32Array } { return { ref: this.ref, peso: this.w }; }
   /** Lleva tela dibujada aunque no tenga calce: ropa interior. */ pano = false; /** Armazón: se escala entero, sin deformarse con la piel. */ rigida = false;
   /** Talle: rehace la forma a partir del cuerpo actual. Solo hace falta cuando cambia el cuerpo. */
   ajustar(c: Cuerpo, asentar = 2, corte?: Corte, entalle?: Entalle, borrador = false): void {

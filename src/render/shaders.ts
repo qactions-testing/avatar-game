@@ -3,6 +3,7 @@ export const vertice = /* glsl */ `
 out vec2 vUv; out vec3 vN; out vec3 vV; out vec4 vC; out vec3 vP; out vec3 vK; out float vZona;
 in vec4 color; in vec3 canon; in float zonaV;
 uniform float capa;
+in vec4 hueso, huesoPeso; in vec3 ajuste; uniform sampler2D huesos; uniform float posa; // pose: cuatro huesos por punto
 #ifdef JOYA
 in vec4 brillo, hilo; out vec4 vJ, vH; // satinado, dureza, terciopelo, metal · trama, lugar en el paño, contraste
 #endif
@@ -23,8 +24,13 @@ void main() {
 #endif
 #endif
   vUv = uv; vC = color; vP = position; vK = canon; vZona = zonaV;
-  vN = normalize(normalMatrix * normal);
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vec3 p = position, n = normal;
+  if (posa > 0.0) {
+    ivec4 h = ivec4(hueso + .5); vec4 a = vec4(0.0), b = a, c = a; for (int k = 0; k < 4; k++) { float w = huesoPeso[k]; if (w <= 0.0) continue; a += w * texelFetch(huesos, ivec2(0, h[k]), 0); b += w * texelFetch(huesos, ivec2(1, h[k]), 0); c += w * texelFetch(huesos, ivec2(2, h[k]), 0); }
+    vec4 q = vec4(position + ajuste * posa, 1.0); p = vec3(dot(a, q), dot(b, q), dot(c, q)); n = vec3(dot(a.xyz, normal), dot(b.xyz, normal), dot(c.xyz, normal));
+  }
+  vN = normalize(normalMatrix * n);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vV = -mv.xyz;
   gl_Position = projectionMatrix * mv;
   // Las capas de afuera ganan los empates de profundidad
