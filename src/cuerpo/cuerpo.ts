@@ -38,6 +38,7 @@ export class Cuerpo {
     this.aristas = l('aristas'); this.ojos = indice.ojos; this.controles = indice.controles;
     this.vec = vecinos(NB, this.aristas); this.triForma = this.tri.map((v) => this.mapa[v]);
     for (const [k, e] of Object.entries(indice.escala)) this.deltas.set(k, { i: l(`${k}#i`), d: l(`${k}#d`), e });
+    this.liso = this.puntaBusto();
     // Reparto izquierda/derecha con transición suave de 4 cm en el centro del cuerpo
     const n = this.base.length / 3; this.izq = new Float32Array(n); for (let i = 0; i < n; i++) { const t = Math.max(0, Math.min(1, (this.base[i * 3] + 0.02) / 0.04)); this.izq[i] = t * t * (3 - 2 * t); }
     // Antebrazo y mano, salteados: alcanza para saber si tocan la cadera
@@ -61,6 +62,19 @@ export class Cuerpo {
   }
 
   /** `controles` va de -1 a 1; `moldes`, de 0 a 1, es lo que hacen las prendas interiores. */
+  /** La segunda piel es lisa: nada se marca en la punta del busto, ni en la piel ni en la ropa que apoya ahí. */
+  private liso: { v: number; f: number }[] = [];
+  private puntaBusto(): { v: number; f: number }[] {
+    const B = this.base, { ini, lista } = this.vec, r: { v: number; f: number }[] = [];
+    for (const s of [1, -1]) {
+      let m = -1, alto = -1; for (let i = 0; i < NB; i++) { const x = B[i * 3] * s, y = B[i * 3 + 1], z = B[i * 3 + 2]; if (x < 0.04 || x > 0.12 || y < 1.18 || y > 1.34 || z < 0.09) continue; let a = 0; for (let j = ini[i]; j < ini[i + 1]; j++) a += B[lista[j] * 3 + 2]; a = z - a / (ini[i + 1] - ini[i]) + z * 0.05; if (a > alto) { alto = a; m = i; } }
+      for (let i = 0; i < NB; i++) { const d = Math.hypot(B[i * 3] - B[m * 3], B[i * 3 + 1] - B[m * 3 + 1], B[i * 3 + 2] - B[m * 3 + 2]); if (d < 0.058) { const t = (0.058 - d) / 0.058; r.push({ v: i, f: Math.min(1, t * t * (3 - 2 * t) * 1.25) }); } }
+    } return r;
+  }
+  /** Empareja la punta del busto en cualquier copia de la piel. */
+  alisarBusto(p: Float32Array = this.pos): void {
+    const { ini, lista } = this.vec, l = this.liso, q = new Float32Array(l.length * 3); for (let n = 0; n < 36; n++) { l.forEach(({ v }, i) => { for (let k = 0; k < 3; k++) { let a = 0; for (let j = ini[v]; j < ini[v + 1]; j++) a += p[lista[j] * 3 + k]; q[i * 3 + k] = a / (ini[v + 1] - ini[v]); } }); l.forEach(({ v, f }, i) => { for (let k = 0; k < 3; k++) p[v * 3 + k] += (q[i * 3 + k] - p[v * 3 + k]) * 0.6 * f; }); }
+  }
   calcular(controles: Record<string, number>, moldes: Record<string, number> = {}, borrador = false, pie: Pie = DESCALZO): void {
     const r = this.reposo, izq = this.izq; controles = limitar(geometria(controles));
     for (let j = 0, q = this.corridos; j < q.length; j += 4) for (let k = 0; k < 3; k++) r[q[j] * 3 + k] -= q[j + 1 + k]; this.corridos.length = 0;
@@ -87,7 +101,7 @@ export class Cuerpo {
     this.pos.set(r); this.posar(this.pos, this.pesos, r.length / 3, this.pesosPies); this.abrirBrazos(r);
     // Los muslos se apoyan entre sí, no se cruzan
     for (let i = 0; i < NB; i++) { const a = this.pesos[i * 6 + 4], b = this.pesos[i * 6 + 5]; if (a > 128 && this.pos[i * 3] < 0.0015) this.pos[i * 3] = 0.0015; else if (b > 128 && this.pos[i * 3] > -0.0015) this.pos[i * 3] = -0.0015; }
-    if (!borrador) this.alisarPliegues();
+    this.alisarBusto(); if (!borrador) this.alisarPliegues();
     let y = 1e9, tope = -1e9; for (let i = 1; i < NB * 3; i += 3) { if (this.pos[i] < y) y = this.pos[i]; if (this.pos[i] > tope) tope = this.pos[i]; }
     // El cuerpo no se mueve al calzarse: el cero es siempre la planta del pie descalzo, y el que baja es el piso
     if (pie.giro) { const l = this.plantas, q = new Float32Array(l.length * 3), w = new Uint8Array(l.length * 6); l.forEach((v, i) => { for (let k = 0; k < 3; k++) q[i * 3 + k] = r[v * 3 + k]; for (let k = 0; k < 6; k++) w[i * 6 + k] = this.pesos[v * 6 + k]; }); this.posar(q, w, l.length); y = 1e9; for (let i = 1; i < q.length; i += 3) y = Math.min(y, q[i]); }
@@ -177,6 +191,8 @@ export class Cuerpo {
       const a = w * g, c = Math.cos(a), e = Math.sin(a), b = y - m.y, s1 = s * c + b * e; y = m.y - s * e + b * c; p[q] += (s1 - s0) * m.dx; p[q + 1] = y; p[q + 2] += (s1 - s0) * m.dz;
     }
   }
+  /** Pasa puntos del cuerpo base a la postura de siempre, sin importar el cuerpo ni la pose de ahora. */
+  posarBase(p: Float32Array, pesos: ArrayLike<number>, cantidad: number): void { const g = this.indice.pose, z = this.z, x = Object.create(this, { art: { value: this.articulaciones(true) }, piso: { value: 0 }, rot: { value: { ...this.rot, brazo0: z(g.brazo), brazo1: z(-g.brazo), pierna0: z(g.pierna), pierna1: z(-g.pierna) } } }) as Cuerpo; x.posar(p, pesos, cantidad, undefined); }
   /** Lleva puntos de reposo a la pose. `pesos`: 6 por punto (brazos, antebrazos, piernas), 0–255. */
   posar(p: Float32Array, pesos: ArrayLike<number>, cantidad: number, pies?: Float32Array, pie = this.pie): void {
     if (pies && pie.giro) this.doblar(p, pies, cantidad, pie);

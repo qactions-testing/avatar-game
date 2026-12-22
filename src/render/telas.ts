@@ -7,7 +7,7 @@ import { texturaEstampa } from './estampas.ts';
 
 const tres = <T,>(f: () => T): T[] => [f(), f(), f()];
 export const unirTelas = () => ({ logo0: { value: null }, logo1: { value: null }, logo2: { value: null }, logo3: { value: null }, lgMat: { value: cuatro(() => new THREE.Vector4(1, 0, 1, 1)) }, lgDato: { value: cuatro(() => new THREE.Vector4()) }, lgTinta: { value: cuatro(() => new THREE.Color()) }, lgFondo: { value: cuatro(() => new THREE.Color()) }, pColor: { value: tres(() => new THREE.Color()) }, pTinta: { value: Array.from({ length: 9 }, () => new THREE.Color()) }, pTrama: { value: tres(() => new THREE.Vector4()) }, pBrillo: { value: tres(() => new THREE.Vector4()) }, pMat: { value: tres(() => new THREE.Vector4(1, 0, 1, 0)) }, pLugar: { value: tres(() => new THREE.Vector4()) },
-  est0: { value: null }, est1: { value: null }, est2: { value: null }, acabado: { value: new THREE.Vector4() }, corteP: { value: new THREE.Vector4() }, alturas: { value: new THREE.Vector2(0, 1) } });
+  est0: { value: null }, est1: { value: null }, est2: { value: null }, roto: { value: 0 }, acabado: { value: new THREE.Vector4() }, corteP: { value: new THREE.Vector4() }, alturas: { value: new THREE.Vector2(0, 1) } });
 const cuatro = <T,>(f: () => T): T[] => [f(), f(), f(), f()];
 /** Alto de la prenda en el cuerpo base, para los fundidos. */
 export function alturas(p: Prenda, u: THREE.ShaderMaterial['uniforms']): void { let a = 9, b = -9; for (let i = 1; i < p.neutra.length; i += 3) { a = Math.min(a, p.neutra[i]); b = Math.max(b, p.neutra[i]); } (u.alturas.value as THREE.Vector2).set(a, b); }
@@ -23,7 +23,7 @@ export function ponerTelas(m: THREE.ShaderMaterial, previa: THREE.Object3D, q: P
     e.tintas.forEach((c, j) => (u.pTinta.value as THREE.Color[])[i * 3 + j].set(c)); u[`est${i}`].value = texturaEstampa(e.id);
   });
   (u.base2.value as THREE.Color).set(f.color2); (u.acabado.value as THREE.Vector4).set(a.desgaste, f.corte ? a.arrugas : 0, 0.5 + a.calce * 0.5, 0); (u.corteP.value as THREE.Vector4).set(f.ribete ?? 0, f.corte && p.molde.tieneMangas ? 1 : -1, a.detalle ? 1 : 0, f.corte || f.capa === 'interior' ? 0.3 : 0);
-  u.capa.value = orden; const ve = ct && seVe(a); (u.acabado.value as THREE.Vector4).w = ve ? 1 : 0; if (transparencia(a) > 0.995 && ct) m.colorWrite = false; else m.colorWrite = true;
+  u.roto.value = f.corte ? a.roturas : 0; u.capa.value = orden; const ve = ct && seVe(a); (u.acabado.value as THREE.Vector4).w = ve ? 1 : 0; if (transparencia(a) > 0.995 && ct) m.colorWrite = false; else m.colorWrite = true;
   if (m.transparent !== ve) { m.transparent = ve; m.blending = ve ? THREE.CustomBlending : THREE.NoBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendEquation = THREE.AddEquation; m.depthFunc = THREE.LessEqualDepth; m.needsUpdate = true; }
   ponerLogos(m, previa as THREE.Mesh, a.logos, q.escala); previa.visible = ve; return ve;
 }

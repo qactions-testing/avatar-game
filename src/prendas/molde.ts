@@ -2,7 +2,7 @@ import type { Cuerpo } from '../cuerpo/cuerpo.ts';
 import { aristasDe, normales, suavizar, type Vecinos } from '../nucleo/malla.ts';
 
 /** Cómo se puede cortar una prenda. `suelto` y `aprieta`: cuánto cambia en los extremos del calce. */
-export interface Corte { /** De dónde cuelga. */ cuelga: 'hombros' | 'cintura'; /** Metros que se separa en oversize. */ suelto: number; /** Fracción de la holgura que se quita en ajustado. */ aprieta: number; /** Holgura con el calce en el medio, de 0 a 1. */ holgura?: number; /** Qué se dobla: mangas, piernas o nada. */ dobla?: 'mangas' | 'piernas'; /** Altura del cinto en el cuerpo base: ahí la prenda queda ceñida con cualquier calce. */ cinto?: number }
+export interface Corte { /** De dónde cuelga. */ cuelga: 'hombros' | 'cintura'; /** Metros que se separa en oversize. */ suelto: number; /** Fracción de la holgura que se quita en ajustado. */ aprieta: number; /** Holgura con el calce en el medio, de 0 a 1. */ holgura?: number; /** Qué se dobla: mangas, piernas o nada. */ dobla?: 'mangas' | 'piernas'; /** Altura del cinto en el cuerpo base: ahí la prenda queda ceñida con cualquier calce. */ cinto?: number; /** Termina en la ingle: ahí la tela va pegada y no cuelga. */ ingle?: boolean; /** Capa: cae por encima de los brazos y también se apoya en ellos. */ capa?: boolean }
 export interface Entalle { /** Altura de la cintura que la tapa, en cada dirección: de ahí para abajo va metida. */ metida?: (x: number, z: number) => number; calce: number; arremangue: number; /** 0 tela blanda, 1 tela dura. */ cuerpoTela: number }
 const suave = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a || 1e-9))); return t * t * (3 - 2 * t); };
 
@@ -95,7 +95,7 @@ export class Molde {
   entallar(p: Float32Array, apoyo: Float32Array, k: Corte, pedido: Entalle, c: Cuerpo, pesos: Float32Array): void {
     const o = k.holgura ?? 0, e = { ...pedido, calce: o + pedido.calce * (pedido.calce > 0 ? 1 - o : 1 + o) };
     const n = this.n, A = c.articulaciones(), nor = this.nor; pesos.set(this.pesos0); let tope = -9, bajo = 9; for (let i = 1; i < n * 3; i += 3) { if (p[i] > tope) tope = p[i]; if (p[i] < bajo) bajo = p[i]; }
-    if (e.calce < 0) { const f = 1 + k.aprieta * e.calce; for (let i = 0; i < p.length; i++) p[i] = apoyo[i] + (p[i] - apoyo[i]) * f; }
+    if (e.calce < 0) { const cr = A[13] - 0.03, falda = k.dobla !== 'piernas' && !k.ingle; for (let i = 0; i < n; i++) { const f = 1 + k.aprieta * e.calce * (falda && this.brazo[i] < 0.4 ? 1 - 0.85 * suave(cr + 0.06, cr - 0.12, p[i * 3 + 1]) : 1); /* una pollera no se ajusta a los pies */ for (let j = i * 3; j < i * 3 + 3; j++) p[j] = apoyo[j] + (p[j] - apoyo[j]) * f; } }
     const libre = (i: number) => { const z = k.cinto === undefined || e.calce <= 0 ? 1 : 0.1 + 0.9 * suave(0.04, 0.13, Math.abs(this.neutra[i * 3 + 1] - k.cinto)); if (!e.metida) return z; const m = e.metida(p[i * 3], p[i * 3 + 2]); return z * suave(m - 0.005, m + 0.11, p[i * 3 + 1]); };
     // El faldón guardado se junta adentro: no puede llegar más abajo que la prenda que lo tapa
     if (e.metida) for (let i = 0; i < n; i++) { if (this.brazo[i] > 0.4) continue; const m = e.metida(p[i * 3], p[i * 3 + 2]) - 0.08, y = p[i * 3 + 1]; if (y < m) p[i * 3 + 1] = m - (m - y) * 0.25; }
@@ -110,7 +110,7 @@ export class Molde {
     let medio = Array.from(a0, (v, f) => (v + a1[f]) / 2); for (let f = 0; f < Z; f++) if (a0[f] > a1[f]) { let g = f; while (g < Z && a0[g] > a1[g]) g++; const u = f ? medio[f - 1] : medio[g] ?? 0, v = g < Z ? medio[g] : u; for (let q = f; q < g; q++) medio[q] = u + ((v - u) * (q - f + 1)) / (g - f + 1); f = g; }
     for (let s = 0; s < 3; s++) medio = medio.map((v, f) => (medio[Math.max(0, f - 1)] + 2 * v + medio[Math.min(Z - 1, f + 1)]) / 4);
     const centro = (y: number): [number, number] => { const f = Math.max(0, Math.min(Z - 1.001, (tope - y) / 0.04)), g = Math.floor(f); return [0, medio[g] * (1 - f + g) + medio[g + 1] * (f - g)]; };
-    const cr = A[13] - 0.03, dosPiernas = k.dobla === 'piernas', flojo = Math.max(0, e.calce), justo = Math.max(0, -e.calce), fuerza = (1 - 0.85 * justo) * (1 - flojo * (0.45 - 0.35 * e.cuerpoTela)), baja = (0.6 - 0.45 * e.cuerpoTela) * (1 + 2 * justo) * (1 - flojo) ** 1.5;
+    const cr = A[13] - 0.03, dosPiernas = k.dobla === 'piernas' || !!k.ingle, flojo = Math.max(0, e.calce), justo = Math.max(0, -e.calce), fuerza = (1 - 0.85 * justo) * (1 - flojo * (0.45 - 0.35 * e.cuerpoTela)), baja = (0.6 - 0.45 * e.cuerpoTela) * (1 + 2 * justo) * (1 - flojo) ** 1.5;
       const colgar = (quien: (i: number) => number, eje: (y: number) => [number, number], desde: number, piso: number, tenso = false, alto = desde) => {
         const P = new Perfil(tope, piso, 0.025); const E = this.aristas, M = this.mapa;
         // Se recorre cada arista y no solo sus puntas: así no quedan filas vacías en mallas abiertas
@@ -119,13 +119,22 @@ export class Molde {
       };
       if (!dosPiernas) colgar((i) => 1 - Math.min(1, this.brazo[i] * 2.5), centro, tope - (k.cuelga === 'cintura' ? 0.03 : 0.16), bajo, true, tope - (k.cuelga === 'cintura' ? 0.03 : 0.05));
       else {
-        colgar((i) => suave(cr - 0.01, cr + 0.06, p[i * 3 + 1]), centro, tope - 0.03, cr, true);
-        if (e.calce > 0) for (const s of [0, 1]) { const g = s ? -1 : 1, j = 12 + s * 3, [tx, tz] = c.tobillo(s); colgar((i) => (p[i * 3] * g > 0 ? suave(cr + 0.02, cr - 0.1, p[i * 3 + 1]) : 0), (y) => { const t = Math.max(0, Math.min(1, (A[j + 1] - y) / (A[j + 1] - 0.08))); return [A[j] + (tx - A[j]) * t, A[j + 2] + (tz - A[j + 2]) * t]; }, cr - 0.05, bajo);
+        colgar((i) => suave(cr - 0.01, cr + 0.06, p[i * 3 + 1]) * (1 - Math.min(1, this.brazo[i] * 2.5)) /* las mangas no son torso */, centro, tope - 0.03, cr, true);
+        if (e.calce > 0 && !k.ingle) for (const s of [0, 1]) { const g = s ? -1 : 1, j = 12 + s * 3, [tx, tz] = c.tobillo(s); colgar((i) => (p[i * 3] * g > 0 ? suave(cr + 0.02, cr - 0.1, p[i * 3 + 1]) : 0), (y) => { const t = Math.max(0, Math.min(1, (A[j + 1] - y) / (A[j + 1] - 0.08))); return [A[j] + (tx - A[j]) * t, A[j + 2] + (tz - A[j + 2]) * t]; }, cr - 0.05, bajo);
         for (let i = 0; i < n; i++) if (this.pierna[i] > 0.5 && this.neutra[i * 3] * g > 0.004 && p[i * 3] * g < 0.003) p[i * 3] = 0.003 * g; }
       }
+    if (k.cuelga !== 'cintura') this.tender(p, cr);
     // La cintura del pantalón y la pollera agarra al cuerpo
     if (k.cuelga === 'cintura') for (let i = 0; i < n; i++) { const f = 1 - suave(0.015, 0.05, this.orilla[i]); if (f <= 0 || p[i * 3 + 1] < cr + 0.04) continue; const d = [0, 1, 2].map((q) => p[i * 3 + q] - apoyo[i * 3 + q]), l = Math.hypot(...d), m = 0.009 + 0.012 * flojo; if (l > m) for (let q = 0; q < 3; q++) p[i * 3 + q] -= d[q] * (1 - m / l) * f; }
     if (e.arremangue > 0.01 && k.dobla) for (const s of [0, 1]) this.doblar(p, s, k.dobla, e.arremangue, A, c, pesos);
+  }
+  /** La tela cruza los pliegues del cuerpo en vez de meterse: debajo del busto y de la panza queda tendida. */
+  private tender(p: Float32Array, cr: number): void {
+    const { ini, lista } = this.vec, l: number[] = []; for (let i = 0; i < this.n; i++) if (this.brazo[i] < 0.12 && this.neutra[i * 3 + 2] > 0 && this.neutra[i * 3 + 1] > cr + 0.05 && this.neutra[i * 3 + 1] < 1.36 && this.orilla[i] > 0.004) l.push(i);
+    for (let s = 0; s < 40; s++) for (const i of l) {
+      const a = ini[i], b = ini[i + 1], q = i * 3; if (b - a < 3) continue; let x = 0, y = 0, z = 0, m = 0; for (let j = a; j < b; j++) { const o = lista[j] * 3, dx = p[o] - p[q], dy = p[o + 1] - p[q + 1], dz = p[o + 2] - p[q + 2]; x += dx; y += dy; z += dz; m += Math.sqrt(dx * dx + dy * dy + dz * dz); }
+      const g = b - a, r = Math.hypot(p[q], p[q + 2] + 0.06) || 1, f = ((x * p[q] + z * (p[q + 2] + 0.06)) / r) / g - (2.2 * m * m) / (g * g); if (f <= 0) continue; const w = Math.min(0.6, ((f * g) / m) * 10) / g; p[q] += x * w; p[q + 1] += y * w; p[q + 2] += z * w;
+    }
   }
   /** Dobla la manga o la botamanga hacia arriba: la tela sobrante queda enrollada en un puño. */
   private doblar(p: Float32Array, s: number, que: 'mangas' | 'piernas', cuanto: number, A: Float64Array, c: Cuerpo, pesos: Float32Array): void {

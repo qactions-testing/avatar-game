@@ -8,7 +8,7 @@ in vec4 hueso, huesoPeso; in vec3 ajuste; uniform sampler2D huesos; uniform floa
 in vec4 brillo, hilo; out vec4 vJ, vH; // satinado, dureza, terciopelo, metal · trama, lugar en el paño, contraste
 #endif
 #ifdef TELA
-in vec4 tela; in vec2 costura; out vec4 vT; out vec2 vCos;
+in vec4 tela; in vec4 costura; out vec4 vT; out vec4 vCos;
 #ifdef LOGOS
 in vec4 calco0, calco1, calcoSi; out vec4 vL0, vL1, vLs;
 #endif
@@ -58,9 +58,9 @@ uniform float textura;
 uniform float umbral;
 #endif
 #ifdef TELA
-in vec4 vT; in vec2 vCos; // lugar en el paño (cuerpo, manga) · orilla, sisa
+in vec4 vT; in vec4 vCos; // lugar en el paño (cuerpo, manga) · orilla, sisa, detalle, ribete
 uniform vec3 pColor[3], pTinta[9]; uniform vec4 pTrama[3], pBrillo[3], pMat[3], pLugar[3]; // trama, repeticiones por metro, contraste, transparencia · satinado, dureza, terciopelo, metal · giro y escala · corrimiento, modo
-uniform sampler2D est0, est1, est2; uniform vec4 acabado; uniform vec4 corteP; uniform vec2 alturas; // desgaste, arrugas, holgura, sin uso · ribete, hay mangas, hay detalle, pespunte · abajo y arriba para el degradé
+uniform sampler2D est0, est1, est2; uniform float roto; uniform vec4 acabado; uniform vec4 corteP; uniform vec2 alturas; // desgaste, arrugas, holgura, sin uso · ribete, hay mangas, hay detalle, pespunte · abajo y arriba para el degradé
 #endif
 #ifdef PIEL
 // Cejas trazadas sobre la piel: x altura, y grosor, z arco, w inclinación · x largo, y separación, z densidad, w remate
@@ -134,6 +134,7 @@ float trama(int k, vec2 q, float con, vec3 V, vec3 N, out float h) {
     vec2 m = abs(fract(q * 7.0 + .5) - .5); float red = smoothstep(.09, .05, min(.5 - m.x, .5 - m.y)); float fes = smoothstep(.035, .015, abs(r - pet)); h = 1.0 - max(max(flor * .86, red * .75), fes); h = mix(.42, h, lej); t = ner * .5 - .1; }
   else if (k == 9) { float a = ruido(q), b = ruido(q * 1.9 + 3.0); t = (1.0 - smoothstep(.0, .16, abs(a - b))) * -.8 + (a - .5) * .5; }
   else if (k == 10) { float o = .5 * step(.5, fract(q.y * .5)); vec2 g = vec2(fract(q.x + o), f.y) - .5, id = floor(vec2(q.x + o, q.y)); float z = azar1(id * .071 + .3), e = 1.0 - smoothstep(.42, .5, length(g)); vec2 gi = floor(V.xy * 7.0 + N.xy * 9.0 + z * 5.0); t = (e - .5) * .5 + (azar1(id * .031 + gi * .17) - .35) * 1.6 * e; }
+  else if (k == 11) { vec2 g = fract(q + vec2(.5 * step(.5, fract(q.y * .5)), 0.0)) - .5; float r = length(g), a = atan(g.y, g.x), s = 6.2832 / 6.0, b = mod(a + s * .5, s) - s * .5; vec2 p = vec2(cos(b), sin(b)) * r - vec2(.17, 0.0); float d = length(p * vec2(.75, 1.25)), e = min(d - .042, r - .032); /* ojales bordados en flor */ h = (1.0 - smoothstep(-.01, .015, e)) * .9; t = smoothstep(.04, .015, abs(e - .022)) * .9 - .1; h = mix(.03, h, lej); }
   else t = (sin(q.x * 6.2832) * sin(q.y * 6.2832)) * .5;
   return 1.0 + t * con * mix(k == 10 ? .35 : 0.0, 1.0, lej);
 }
@@ -163,10 +164,15 @@ void main() {
   bool enManga = vCos.y > 0.0; float ori = vCos.x;
 #ifdef PROPIA
   float det2 = 0.0;
+#elif defined(TALLER)
+  float det2 = vCos.z; bool filo = vCos.w > .5;
 #else
   float det2 = texture(mapa, vUv).g;
 #endif
-  int pa = (corteP.z > .5 && (det2 > .5 || ori < corteP.x)) ? 2 : enManga && corteP.y > .5 ? 1 : 0; vec2 pano = enManga ? vT.zw : vT.xy;
+#ifndef TALLER
+  const bool filo = true;
+#endif
+  int pa = (corteP.z > .5 && (det2 > .5 || (filo && ori < corteP.x))) ? 2 : enManga && corteP.y > .5 ? 1 : 0; vec2 pano = enManga ? vT.zw : vT.xy;
   // Pliegues: verticales donde la tela cuelga, cruzados donde ajusta
   { float hol = clamp(acabado.z, 0.0, 1.0); vec2 a = pano * mix(vec2(9.0, 30.0), vec2(26.0, 5.0), hol), b = pano.yx * vec2(17.0, 12.0) + 4.0; const float e = .35;
     vec2 g = vec2(ruido(a + vec2(e, 0)) - ruido(a - vec2(e, 0)), ruido(a + vec2(0, e)) - ruido(a - vec2(0, e))) + .5 * vec2(ruido(b + vec2(0, e)) - ruido(b - vec2(0, e)), ruido(b + vec2(e, 0)) - ruido(b - vec2(e, 0)));
@@ -294,15 +300,23 @@ void main() {
   // Dibujo propio del modelo: el color elegido lo tiñe, y blanco lo deja como vino
   if (t.a < .4) discard; b *= t.rgb;
 #else
-  if (pa == 0 && corteP.z < .5) b = mix(b, base2, t.g);
+  if (pa == 0 && corteP.z < .5) b = mix(b, base2, det2);
 #endif
   if (pLugar[pa].z > 1.5) b = mix(pTinta[pa * 3], b, smoothstep(0.0, 1.0, ((vK.y < 5.0 ? vK.y : 0.0) - alturas.x) / (alturas.y - alturas.x) * pMat[pa].z + pLugar[pa].y * 2.0));
   else if (pLugar[pa].z > .5) { vec2 q = mat2(pMat[pa].x, pMat[pa].y, -pMat[pa].y, pMat[pa].x) * pano * pMat[pa].z + pLugar[pa].xy; vec3 m = pa == 0 ? texture(est0, q).rgb : pa == 1 ? texture(est1, q).rgb : texture(est2, q).rgb; float s = m.r + m.g + m.b; if (s > 1.0) { m /= s; s = 1.0; } b = b * (1.0 - s) + mat3(pTinta[pa * 3], pTinta[pa * 3 + 1], pTinta[pa * 3 + 2]) * m; }
   float hilo = trama(int(pTrama[pa].x + .5), pano * pTrama[pa].y, pTrama[pa].z, V, N, hueco);
+#ifdef TALLER
+  b *= 1.0 - .30 * (1.0 - smoothstep(.0008, .0045, ori)) - .07 * step(.2, det2) * step(det2, .35) - .42 * step(.35, det2) * step(det2, .45); // canto y piezas del mismo tono
+#endif
   // Uso: aclarado en orillas, muslos y codos
   if (acabado.x > 0.0) { float u = ruido(pano * 22.0) * .55 + ruido(pano * 70.0) * .3 + ruido(pano * 5.0) * .5, z = smoothstep(.62, 1.15, u + (1.0 - smoothstep(.0, .035, ori)) * .55 + max(0.0, N.z) * .12); b = mix(b, b * .55 + vec3(.42, .41, .39), z * acabado.x * .8); }
+  // Roturas: tajos a lo ancho, con los hilos claros de la trama cruzados. Más en rodillas y muslos, y nunca sobre una orilla
+  if (roto > 0.0 && ori > .02) { vec2 g = pano / vec2(.088, .064), c = floor(g); float h = azar1(c + 3.7), cx = abs(vK.x), z = vK.y < .84 ? smoothstep(.055, .035, abs(cx - mix(.168, .105, clamp((vK.y - .2) / .6, 0.0, 1.0)))) * smoothstep(.045, .07, vK.z) * (.65 + .85 * smoothstep(.16, .03, abs(vK.y - .5))) : enManga ? .4 : smoothstep(.12, .09, cx) * (vK.z > .05 ? smoothstep(.08, .10, vK.z) : smoothstep(-.005, -.025, vK.z)) * .5 * (vK.y < .98 ? smoothstep(.04, .08, cx) : 1.0);
+    if (h < roto * z * .62) { vec2 e = vec2(azar1(c + 11.3), azar1(c + 29.1)), o = (fract(g) - .5 - (e - .5) * .22) * vec2(.088, .064); float s = .55 + .45 * roto, ra = mix(.020, .034, e.x) * s, rb = mix(.004, .015, e.y) * s, d = length(vec2(o.x / ra, (o.y + o.x * o.x * 3.0) / rb)) + (ruido(pano * 420.0) - .5) * .28;
+      float an = fwidth(pano.y) * 1.2, hy = pano.y * 520.0 + ruido(pano * vec2(60.0, 9.0)) * 1.6, hilito = smoothstep(.62, .62 - min(.5, an * 520.0), abs(fract(hy) - .5) * 2.0) * step(.34, azar1(vec2(floor(hy), c.x * 3.1 + c.y)));
+      if (d < 1.0 && hilito < .4) discard; float claro = d < 1.0 ? .85 : 1.0 - smoothstep(1.0, 1.55, d); b = mix(b, mix(b, vec3(.93, .92, .88), .82), claro); } }
   // Costuras: sisa y pespunte de las orillas
-  float ca = fwidth(vCos.y) + 1e-5, sisa = corteP.y > -.5 ? 1.0 - smoothstep(.0011, .0011 + ca, abs(vCos.y)) : 0.0, orla = corteP.x > .001 ? corteP.x : .014, fo = fwidth(ori) + 1e-5, pun = 1.0 - smoothstep(.0007, .0007 + fo, abs(ori - orla)); if (corteP.x < .001) pun *= step(.35, fract((pano.x + pano.y) * 160.0)) ; float coser = max(sisa * .30, pun * corteP.w);
+  float ca = fwidth(vCos.y) + 1e-5, sisa = corteP.y > -.5 ? 1.0 - smoothstep(.0011, .0011 + ca, abs(vCos.y)) : 0.0, orla = filo && corteP.x > .001 ? corteP.x : .014, fo = fwidth(ori) + 1e-5, pun = 1.0 - smoothstep(.0007, .0007 + fo, abs(ori - orla)); if (!filo || corteP.x < .001) pun *= step(.35, fract((pano.x + pano.y) * 160.0)) ; float coser = max(sisa * .30, pun * corteP.w);
   { float n = max(abs(dot(N, V)), .12), T0 = pTrama[pa].w; alfa = T0 > .001 ? 1.0 - pow(T0, .55 / n + .45) : 1.0; alfa *= 1.0 - hueco * .94; alfa = max(alfa, coser * step(.001, alfa) * .9); }
 #ifdef LOGOS
   b = b * lgTono * (1.0 - lgTapa) + lgCol; Bri = mix(Bri, lgBri, lgTapa); hilo = mix(hilo, 1.0, lgCosido); coser *= 1.0 - lgTapa; alfa = max(alfa, lgTapa * step(.001, alfa));
@@ -356,7 +370,7 @@ void main() {
     // Pulido: cielo claro, horizonte oscuro y rebote del piso
     float r = N.y + N.x * .35, m = clamp(smoothstep(-.12, .55, r) + smoothstep(-.35, -.9, r) * .55 - smoothstep(.75, 1.1, r) * .35, 0.0, 1.0);
 #else
-    float r = N.y * 5.0 + N.x * 2.2, m = smoothstep(-.35, .75, sin(r * 2.4));
+    float r = N.y * 5.6 + N.x * 2.6, m = smoothstep(-.75, 1.0, sin(r + .5));
 #endif
     vec3 me = mix(b * .38, saturar(b, .85) * 1.45 + .22, m); col = mix(col, me * hilo, Bri.w * .75); }
   // Terciopelo: oscuro de frente, luminoso al sesgo

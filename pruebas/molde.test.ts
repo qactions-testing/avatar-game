@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'; import { test } from 'node:test';
 import { Capas, EN_SU_LUGAR, type Puesta } from '../src/prendas/prenda.ts'; import { arreglo, bajoOtras, ESTAMPAS, estampaDe, PRENDAS, telaDe, TELAS, TRAMAS, validarPuestas } from '../src/prendas/vestir.ts';
 import { cuerpo, CUERPOS, prenda } from './comun.ts';
-const c = cuerpo(), MOLDES = [...PRENDAS.values()].filter((f) => f.corte), P = new Map(MOLDES.map((f) => [f.id, prenda(f.id, c)])), q = (id: string, x: Partial<Puesta> = {}): Puesta => ({ id, ...EN_SU_LUGAR, color: '#ffffff', ...x });
+const c = cuerpo(), MOLDES = [...PRENDAS.values()].filter((f) => f.corte && !f.hechura), P = new Map(MOLDES.map((f) => [f.id, prenda(f.id, c)])), q = (id: string, x: Partial<Puesta> = {}): Puesta => ({ id, ...EN_SU_LUGAR, color: '#ffffff', ...x });
 function vestir(l: Puesta[]) { const k = new Capas(), r = []; for (const [i, x] of l.entries()) { const p = P.get(x.id)!, f = PRENDAS.get(x.id)!, a = arreglo(x), b = bajoOtras(l, i), t = telaDe(x); p.ajustar(c, f.tela.asentar, f.corte, { calce: Math.min(a.calce, b.tope), arremangue: a.arremangue, metida: b.cintura ? P.get(b.cintura)!.techo(c) : undefined, cuerpoTela: TELAS.get(a.tela)!.cuerpo }); p.colocar(c, k, x, t); k.sumar(p, c, t); r.push({ p, t }); } Capas.aplastar(r, c, k.hundido); return r.map((x) => x.p); }
 /** Radio medio de la tela alrededor del cuerpo, sin mangas. */
 const ancho = (p: ReturnType<typeof prenda>) => { let s = 0; for (let i = 0; i < p.cantidad; i++) s += Math.min(0.2, p.distancia[i]); return s / p.cantidad; };

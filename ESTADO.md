@@ -136,7 +136,7 @@ Flojo de la Fase 13:
 - El look del Álbum guarda maquillaje y uñas, pero no tatuajes.
 - **Alcance de la Fase 18, redefinido por el usuario:** unos 100 tatuajes más (≈148 en total, no 250), unos 60 diseños de uñas más (≈77 en total, no 100), más looks y más ropa.
 
-**Fase 14 (fondos, poses y foto): entregada, espera el OK.** Muestra: `docs/fase14/muestra.jpg`.
+**Fase 14 (fondos, poses y foto): aprobada.** Muestra: `docs/fase14/muestra.jpg`.
 
 Hecho y probado (154 pruebas automáticas, 30 modos de uso real en navegador):
 - Solapa Escena: Fondo, Pose y Foto.
@@ -155,7 +155,28 @@ Flojo de la Fase 14:
 - El pelo acompaña a la cabeza y al torso, pero no cae distinto según la pose.
 - Los fondos no se guardan para usar sin conexión: Fase 19.
 
-Próximo paso: Fase 15, con el OK.
+El usuario pidió seguir con las fases 15, 16, 17 y 18 seguidas. Se cierra cada una con sus pruebas y se espera el OK al final de la 18.
+
+**Fase 15 (ropa): cerrada.** Muestras: `docs/fase15/muestra.jpg` y `docs/fase15/catalogo.jpg`.
+
+Hecho y probado:
+- **84 moldes y 514 prendas nuevas** de 1980 a 2025 (567 con las de antes, 600 cosas con las joyas). Cada una difiere en la forma: una prueba rechaza dos con la misma hechura.
+- Taller de costura (`src/prendas/taller/`): corta y cose cada prenda en el momento desde una receta en `contenido/moldes.json` y `contenido/ropa.json` (escote, manga, largo, tiro, vuelo, cuello, cierre, bolsillos, volados, tajos, capas). No hay que descargar mallas. Coser tarda unos 200 ms; la más lenta, 815 ms, en la nube.
+- 45 telas y 111 estampados propios. Roturas y desgaste.
+- Ropero con filtros de ocasión, década, tela, marca, modelo y color, de a tandas. En pantallas chicas los filtros quedan plegados.
+- Una prenda recién puesta entra en su altura: el pantalón ya no queda por encima del tapado.
+- **Pruebas:** las 514 cosidas; cada molde en seis cuerpos, de frente y de espalda, revisado a ojo; y cada molde con tres calces en dos de los seis cuerpos, medido: menos del 1 % de los puntos entra más de 2 mm en la piel (`TODAS=1` lo hace en los seis).
+
+Flojo de la Fase 15:
+- **De tres cuartos y de perfil solo se revisó una parte**, no las 514. Tampoco se revisó cada prenda nueva en las 20 poses.
+- Con busto y panza al máximo queda un pliegue en V debajo del busto en prendas muy ajustadas, los bolsillos se deforman y el ruedo de adelante se levanta.
+- Las solapas se leen poco: son un dibujo con relieve leve.
+- El volado de los vestidos bohemios cortos queda abierto como un ala.
+- El hombro de las mangas largas es ancho; en hombreras suma, en blusas finas resta.
+- Meter a mano un abrigo largo dentro de un pantalón deja pedazos asomando.
+- Escote, manga y largo no se editan desde el juego: se elige otra prenda del molde.
+- De 2024 a 2026 hay solo cinco prendas, y ninguna de 2026: se completa en la Fase 18. `traje_pantalon` y `conjunto_deportivo` tienen tres cada uno.
+- Sin medir en la Asus ni en el Xiaomi.
 
 ## Fase 6: detalle
 

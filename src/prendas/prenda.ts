@@ -12,7 +12,7 @@ export interface Logo { id: string; tri: number; a: number; b: number; tam: numb
 export const LOGOS_MAX = 4;
 export interface Parte { color: string; tela: string; estampa: Estampa | null }
 /** Todo lo que se puede cambiar de una prenda además de su lugar. Lo que falta sale de la ficha. */
-export interface Arreglo { tela: string; estampa: Estampa | null; /** Sin valor: igual que el cuerpo de la prenda. */ mangas: Parte | null; detalle: Parte | null; calce: number; arremangue: number; /** 0 a 1; sin valor, lo que traiga la tela. */ transparencia: number | null; brillo: number | null; desgaste: number; arrugas: number; logos: Logo[] }
+export interface Arreglo { tela: string; estampa: Estampa | null; /** Sin valor: igual que el cuerpo de la prenda. */ mangas: Parte | null; detalle: Parte | null; calce: number; arremangue: number; /** 0 a 1; sin valor, lo que traiga la tela. */ transparencia: number | null; brillo: number | null; desgaste: number; roturas: number; arrugas: number; logos: Logo[] }
 /** Dónde y cómo está puesta una prenda, respecto de su lugar ideal en el cuerpo. */
 export type Puesta = { id: string; dx: number; dy: number; dz: number; giro: [number, number, number, number]; escala: number; color: string } & Partial<Arreglo>
 /** Corrida menos que esto, la prenda sigue centrada en el cuerpo y no cambia de golpe la forma de apoyarse. */
@@ -111,7 +111,7 @@ export class Prenda {
     for (let i = 0; i < p.length; i++) p[i] += n[i];
     if (this.rigida) this.enderezar(p);
     let w = this.pesos; if (corte) this.orden ??= this.encimar(c);
-    this.holgado = !!corte && !!entalle;
+    this.holgado = !!corte && !!entalle; this.envuelve = !!corte?.capa;
     if (corte && entalle) { const { ref, w: b, apoyo: a } = this, r = c.reposo; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) a[i + k] = b[i] * r[ref[i] * 3 + k] + b[i + 1] * r[ref[i + 1] * 3 + k] + b[i + 2] * r[ref[i + 2] * 3 + k]; this.molde.entallar(p, a, corte, entalle, c, this.pesosVivos); w = this.pesosVivos; }
     if ((corte || this.pano) && !borrador) this.molde.desplegar(p);
     if (!borrador || !this.largas.length) this.medirLargas(p);
@@ -169,7 +169,7 @@ export class Prenda {
   }
 
   /** Con ropa suelta, la manga queda más cerca del torso que del brazo: cada tela se aparta solo de su propia parte del cuerpo. */
-  private holgado = false; /** Lejos de su lugar, la manga ya no envuelve el brazo: se apoya en lo que tenga debajo. */ private corrida = false; /** Costados que quedaron dentro del cuerpo: no se ven y no empujan. */ private metida = new Uint8Array(0);
+  private envuelve = false; private holgado = false; /** Lejos de su lugar, la manga ya no envuelve el brazo: se apoya en lo que tenga debajo. */ private corrida = false; /** Costados que quedaron dentro del cuerpo: no se ven y no empujan. */ private metida = new Uint8Array(0);
   /** Prenda corrida: lo que quedó metido en el cuerpo sale hacia el lado que le toca (el frente adelante, la espalda atrás) y no hacia la piel más cercana, que puede ser la del lado contrario. */
   private asomar(c: Cuerpo, capas: Capas, t: Tela): void {
     const p = this.pos, g = this.normal, P = c.pos, N = c.normal, PASO = 0.015, m = this.metida.length ? this.metida.fill(0) : (this.metida = new Uint8Array(this.cantidad));
@@ -180,7 +180,7 @@ export class Prenda {
       for (let n = 1; n <= 20; n++) { const e = fuera(x, y, z + n * s); if (e >= 0) { p[j + 2] = z + (n - e / (e - a)) * s; this.cerca[i] = b; m[i] = 0; break; } a = e; }
     }
   }
-  private ajena(c: Cuerpo, i: number, b: number): boolean { if (!this.holgado) return false; const w = this.pesosVivos, q = c.pesos, a = i * 6, d = b * 6, e = w[a] + w[a + 1] + w[a + 2] + w[a + 3] - q[d] - q[d + 1] - q[d + 2] - q[d + 3]; return e < -128 || (e > 128 && !this.corrida); }
+  private ajena(c: Cuerpo, i: number, b: number): boolean { if (!this.holgado || this.envuelve) return false; const w = this.pesosVivos, q = c.pesos, a = i * 6, d = b * 6, e = w[a] + w[a + 1] + w[a + 2] + w[a + 3] - q[d] - q[d + 1] - q[d + 2] - q[d + 3]; return e < -128 || (e > 128 && !this.corrida); }
   /** Punto de piel que le toca a un vértice: el más cercano, salvo que sea de otra parte del cuerpo. */
   private propia(c: Cuerpo, i: number, b: number, p: ArrayLike<number> = this.pos, j = i * 3): number { if (this.corrida && this.metida[i]) return -1; if (b < 0 ? !this.holgado : !this.ajena(c, i, b)) return b; for (let k = 0; k < 3; k++) if (this.ref[i * 3 + k] < NB) { const q = c.caminar(p[j], p[j + 1], p[j + 2], this.ref[i * 3 + k]); if (!this.ajena(c, i, q)) return q; } return -1; }
   private medir(c: Cuerpo): void { const p = this.pos, n = c.normal; for (let i = 0; i < this.cantidad; i++) { const j = i * 3, b = (this.cerca[i] = this.propia(c, i, c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, this.cerca[i]))), k = b * 3; this.distancia[i] = b < 0 ? 1 : (p[j] - c.pos[k]) * n[k] + (p[j + 1] - c.pos[k + 1]) * n[k + 1] + (p[j + 2] - c.pos[k + 2]) * n[k + 2]; } }

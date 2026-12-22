@@ -1,12 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { Cuerpo } from '../src/cuerpo/cuerpo.ts';
 import type { Indice } from '../src/nucleo/binario.ts';
+import { armarCatalogo } from '../src/prendas/catalogo.ts';
 import { Prenda, type Tela } from '../src/prendas/prenda.ts';
+import { coser } from '../src/prendas/taller/coser.ts';
 const R = new URL('../public/f3/', import.meta.url), bin = (n: string) => { const b = readFileSync(new URL(n, R)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
 export const indice = JSON.parse(readFileSync(new URL('indice.json', R), 'utf8')) as Indice;
 export const catalogo = JSON.parse(readFileSync(new URL('../contenido/prendas.json', import.meta.url), 'utf8')) as { id: string; capa: string; colores: string[]; molde?: string; tela: Tela }[];
 export const cuerpo = () => new Cuerpo(bin(indice.cuerpo.archivo), indice.cuerpo);
-export const prenda = (id: string, c: Cuerpo) => new Prenda(bin(indice.piezas[id].archivo), indice.piezas[id], c);
+const RECETAS = new Map(armarCatalogo().filter((f) => f.hechura).map((f) => [f.id, f.hechura!]));
+/** Las del taller se cosen con su receta; las demás se leen de `/f3`. */
+export const prenda = (id: string, c: Cuerpo) => { const r = RECETAS.get(id); if (r) { const x = coser(r, c); return new Prenda(x.bin, x.entrada, c); } return new Prenda(bin(indice.piezas[id].archivo), indice.piezas[id], c); };
 /** Seis cuerpos muy distintos: la matriz pedida para probar talles. */
 export const CUERPOS: Record<string, Record<string, number>> = {
   base: {}, caderaAncha: { cadera: 1, gluteos: 1, muslos: 1, cintura: -0.6 }, bustoGrande: { busto: 1, alturaBusto: 0.5, cintura: -0.8 },
