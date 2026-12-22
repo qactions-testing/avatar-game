@@ -6,6 +6,7 @@ import { cargarMaterial } from './marcas/material.ts';
 import { autoguardar } from './nucleo/juego.ts';
 import textos from './textos.json';
 import '@fontsource-variable/fredoka';
+import './letras.css';
 import './estilos.css';
 const raiz = document.getElementById('root')!;
 // El material propio va primero: el personaje guardado puede tenerlo puesto

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Cuerpo, NB } from '../cuerpo/cuerpo.ts';
 import { cambiar, DIRECTAS, geometria, igual, valor, type Directa, type Forma } from '../cuerpo/controles.ts';
 import type { Indice } from '../nucleo/binario.ts';
-import { MARCAS, type Personaje, type Tatuaje } from '../nucleo/estado.ts';
+import { type Personaje, type Tatuaje } from '../nucleo/estado.ts';
 import { bajoSombrero } from '../pelo/sombrero.ts';
 import { lineaDe, obstaculoDe, Pelo, type Obstaculo } from '../pelo/pelo.ts';
 import { mismaForma, SECTORES, type Corte, type Peinado } from '../pelo/peinado.ts';
@@ -22,6 +22,7 @@ import { soltarEstampas } from '../render/estampas.ts';
 import { Relieve } from '../render/relieve.ts';
 import { fragmento, fragmentoFinal, fragmentoPiso, vertice, verticeFinal } from '../render/shaders.ts';
 import { claveDetalles, entonar, ponerOjos, ponerPiel, unirRasgos } from '../render/rasgos.ts';
+import { Dibujos } from '../render/dibujos.ts';
 import { Tinta } from '../render/tinta.ts';
 import { atraer, separada, Silueta, type Guia } from './guia.ts';
 
@@ -35,14 +36,14 @@ interface Pieza { prenda: Prenda; malla: THREE.Mesh<THREE.BufferGeometry, THREE.
 /** Lo que cambia la forma de una prenda, además de su lugar. */
 const hechura = (q: Puesta) => { const a = arreglo(q); return `${a.calce}|${a.arremangue}|${a.tela}|${seVe(a)}`; };
 const RADIO = 0.62, LEJOS = 0.5;
-export interface Avisos { seleccion(s: Seleccion): void; logo(id: string, n: number, l: Partial<Logo>): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; joya(n: number, j: Partial<Joya>): void; quitarJoya(n: number): void; quitar(id: string): void; forma(f: Forma): void; zona(z: string | null): void; alto(m: number): void; /** Línea que se está dibujando con la tijera. */ tijera(l: { x0: number; y0: number; x1: number; y1: number } | null): void; corte(c: Omit<Corte, 'libres'>): void; mechon(raiz: [number, number, number] | null): void; /** Referencias mientras se acomoda una prenda. */ guia(g: Guia | null): void }
+export interface Avisos { seleccion(s: Seleccion): void; logo(id: string, n: number, l: Partial<Logo>): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; joya(n: number, j: Partial<Joya>): void; quitarJoya(n: number): void; quitarTatuaje(n: number): void; quitar(id: string): void; forma(f: Forma): void; zona(z: string | null): void; alto(m: number): void; /** Línea que se está dibujando con la tijera. */ tijera(l: { x0: number; y0: number; x1: number; y1: number } | null): void; corte(c: Omit<Corte, 'libres'>): void; mechon(raiz: [number, number, number] | null): void; /** Referencias mientras se acomoda una prenda. */ guia(g: Guia | null): void }
 
 export class Escena {
   private render: THREE.WebGLRenderer; private escena = new THREE.Scene(); private grupo = new THREE.Group();
   private camara = new THREE.PerspectiveCamera(24, 1, 0.1, 20); private destino: THREE.WebGLRenderTarget; private final: THREE.ShaderMaterial;
   private cuadro = new THREE.Scene(); private camaraCuadro = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private observador: ResizeObserver;
   private pedido = 0; private antes = 0; private sucio = { cuerpo: true, ropa: true, pelo: true, tinta: true, tinte: false, joyas: true };
-  cuerpo!: Cuerpo; private capas = new Capas(); private pelo!: Pelo; private tinta!: Tinta; private piezas = new Map<string, Pieza>(); private piel!: Pieza['malla']; private melena!: Pieza['malla']; private joyero!: Joyero;
+  cuerpo!: Cuerpo; private capas = new Capas(); private pelo!: Pelo; private tinta!: Tinta; private dibujos!: Dibujos; private piezas = new Map<string, Pieza>(); private piel!: Pieza['malla']; private melena!: Pieza['malla']; private joyero!: Joyero;
   private texturas = new Map<string, THREE.Texture>(); private indice!: Indice; private piso!: THREE.Mesh; private pj: Personaje | null = null; private pendientes = new Set<string>();
   // Cámara: giro de plataforma, altura (-90° nadir, 90° cenital), distancia y punto de mira
   private cam = { giro: 0, alto: 0, dist: 5, y: 0.9, x: 0 }; private meta = { ...this.cam }; private vel = 0; private animando = false; private vista_: Vista = 'frente';
@@ -65,9 +66,9 @@ export class Escena {
   async cargar(ruta: string): Promise<void> {
     this.ruta = ruta; const bin = async (n: string) => { const r = await fetch(`${ruta}/${n}`); if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.arrayBuffer(); }; this.bin = bin;
     this.indice = JSON.parse(new TextDecoder().decode(await bin('indice.json'))) as Indice;
-    const [datos] = await Promise.all([bin(this.indice.cuerpo.archivo), ...['piel', 'pelo', 'tatuaje_flor', ...MARCAS.map((m) => `tatuaje_${m}`)].map((n) => this.textura(n))]);
+    const [datos] = await Promise.all([bin(this.indice.cuerpo.archivo), ...['piel', 'pelo'].map((n) => this.textura(n))]);
     this.cuerpo = new Cuerpo(datos, this.indice.cuerpo); const c = this.cuerpo;
-    this.pelo = new Pelo(c); this.tinta = new Tinta(c, Object.fromEntries(['flor', ...MARCAS].map((m) => [m, this.texturas.get(`tatuaje_${m}`)!])));
+    this.pelo = new Pelo(c); this.dibujos = new Dibujos(ruta, () => { this.sucio.tinta = true; this.pedir(); }); this.tinta = new Tinta(c, this.dibujos);
     const n = c.mapa.length, col = new Uint8Array(n * 4), canon = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const v = c.mapa[i]; for (let k = 0; k < 4; k++) col[i * 4 + k] = c.color[v * 4 + k]; for (let k = 0; k < 3; k++) canon[i * 3 + k] = c.base[v * 3 + k]; if (c.pesos[v * 6] + c.pesos[v * 6 + 1] + c.pesos[v * 6 + 2] + c.pesos[v * 6 + 3] > 100) canon[i * 3 + 2] = 3; /* los brazos no llevan segunda piel */ }
     const g = this.geometria(n, c.uv, c.tri); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('canon', new THREE.BufferAttribute(canon, 3));
@@ -90,7 +91,7 @@ export class Escena {
   private anclaPelo: [number, number] = [0, 0];
   private ruta = ''; private bin!: (n: string) => Promise<ArrayBuffer>;
   private async textura(n: string): Promise<THREE.Texture> {
-    const t = await new THREE.TextureLoader().loadAsync(`${this.ruta}/${n}.webp`); t.flipY = n.startsWith('tatuaje'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; this.texturas.set(n, t); return t;
+    const t = await new THREE.TextureLoader().loadAsync(`${this.ruta}/${n}.webp`); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; this.texturas.set(n, t); return t;
   }
   private geometria(n: number, uv: Float32Array, tri: Uint16Array): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry(); for (const [k, m] of [['position', 3], ['normal', 3], ['canon', 3]] as const) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * m), m));
@@ -209,7 +210,7 @@ export class Escena {
     const p = this.pj; if (!p) return; const s = this.sucio, c = this.cuerpo, crono = (k: 'cuerpo' | 'ropa' | 'pelo' | 'tinta' | 'joyas', f: () => void) => { const t = performance.now(); f(); this.tiempos[k] = performance.now() - t; };
     if (s.cuerpo) crono('cuerpo', () => {
       const m: Record<string, number> = {}; for (const q of p.puestas) { const f = FICHAS.get(q.id); if (f?.molde && this.enSuLugar(q)) m[f.molde] = 1; }
-      c.calcular(conForma(p.cuerpo, p.puestas.filter((q) => this.enSuLugar(q))), m, this.borrador, pieDe(p.puestas)); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) if (id in FIJAS) q.prenda.ajustar(c); else q.hechura = undefined; s.ropa = true; if (!this.borrador) { s.pelo = s.tinta = true; this.avisos.alto(c.alto); }
+      c.calcular(conForma(p.cuerpo, p.puestas.filter((q) => this.enSuLugar(q))), m, this.borrador, pieDe(p.puestas)); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) if (id in FIJAS) q.prenda.ajustar(c); else q.hechura = undefined; s.ropa = true; if (!this.borrador) { s.pelo = s.tinta = true; this.tinta.soltarPiel(); this.avisos.alto(c.alto); }
     });
     if (s.ropa) crono('ropa', () => {
       const abajo: Prenda[] = [], puestas: { p: Prenda; t: Tela }[] = [], hecho = this.hecho; let n = 0, igual = !s.cuerpo, movido = false; if (s.cuerpo) hecho.length = 0;
@@ -306,8 +307,7 @@ export class Escena {
     const joya = this.joyaBajo(x, y, 5); if (joya >= 0) return { s: { tipo: 'joya', n: joya } };
     const ms = [this.piel, ...this.pj!.puestas.map((q) => this.piezas.get(q.id)?.malla).filter((m) => !!m)]; for (const m of ms) { m.geometry.boundingSphere = null; }
     const h = this.rayo(x, y).intersectObjects(ms, false)[0]; if (!h) return { s: null }; if (h.object !== this.piel) { const id = h.object.name, n = this.logoEn(id, h); return { s: n >= 0 ? { tipo: 'logo', id, n } : { tipo: 'prenda', id } }; }
-    const ancla = this.comoAncla(h); let n = -1, md = 1e9; const p = new THREE.Vector3(); const l = this.grupo.worldToLocal(h.point.clone());
-    this.pj!.tatuajes.forEach((t, i) => { const d = this.punto(t.ancla, p).distanceTo(l); if (d < t.tam * 0.45 && d < md) { md = d; n = i; } });
+    const ancla = this.comoAncla(h), n = this.tinta.enPunto(this.pj!.tatuajes, ancla);
     return { s: n >= 0 ? { tipo: 'tatuaje', n } : null, ancla };
   }
   /** Logo dibujado justo en el punto tocado, o -1. */
@@ -332,6 +332,16 @@ export class Escena {
   anclaEn(x: number, y: number): Ancla | null { this.piel.geometry.boundingSphere = null; const h = this.rayo(x, y).intersectObject(this.piel, false)[0]; return h ? this.comoAncla(h) : null; }
 
   tatuajeEnPantalla(t: Tatuaje): { x: number; y: number } { this.ubicar(); const b = this.lienzo.getBoundingClientRect(), v = this.grupo.localToWorld(this.punto(t.ancla, new THREE.Vector3())).project(this.camara); return { x: b.left + ((v.x + 1) / 2) * b.width, y: b.top + ((1 - v.y) / 2) * b.height }; }
+  soltarTatuaje(n: number, x: number, y: number, px = x, py = y): void { const t = this.leer().tatuajes[n]; if (!t) return; const c = this.tatuajeEnPantalla(t); if (this.afuera(px, py) || (!this.anclaEn(x, y) && Math.hypot(c.x - x, c.y - y) > Math.max(60, 0.16 / this.porPixel(this.cam.dist)))) this.avisos.quitarTatuaje(n); }
+  /** Piel en el medio de la vista si la cámara está cerca; si no, el primer lugar amplio que no tape la ropa: muslo, brazo, panza o pantorrilla. */
+  anclaALaVista(): Ancla {
+    const b = this.lienzo.getBoundingClientRect(), ropa = this.pj!.puestas.map((q) => this.piezas.get(q.id)?.malla).filter((m) => !!m); this.asentar(); if (this.cam.dist < 2) { const a = this.anclaEn(b.left + b.width * (0.5 - this.cam.x), b.top + b.height / 2); if (a) return a; }
+    const v = new THREE.Vector3(), H = this.cuerpo.alto || 1.75; for (const m of [this.piel, ...ropa]) m.geometry.boundingSphere = null;
+    for (const [x, y] of [[0.1, 0.4], [0.24, 0.72], [-0.1, 0.4], [0, 0.66], [0.11, 0.19]]) { this.grupo.localToWorld(v.set(x, y * H, 0)).project(this.camara); const h = this.rayo(b.left + ((v.x + 1) / 2) * b.width, b.top + ((1 - v.y) / 2) * b.height).intersectObjects([this.piel, ...ropa], false)[0]; if (h?.object === this.piel) return this.comoAncla(h); }
+    return this.anclaInicial();
+  }
+  /** El mismo punto del otro lado del cuerpo. */
+  anclaEspejo(a: Ancla): Ancla { const c = this.cuerpo, B = c.base, T = c.triForma, m = (t: number, w: number[], k: number) => w.reduce((s, q, j) => s + q * B[T[t * 3 + j] * 3 + k], 0), w = [1 - a.a - a.b, a.a, a.b], M = [0, 1, 2].map((k) => m(a.tri, w, k) * (k ? 1 : -1)), P = new THREE.Vector3(...(M as [number, number, number])), tr = new THREE.Triangle(), q = new THREE.Vector3(); let mejor = a, md = 1e9; for (let t = 0; t < T.length / 3; t++) { const [i, j, h] = [T[t * 3] * 3, T[t * 3 + 1] * 3, T[t * 3 + 2] * 3]; if (Math.abs(B[i] - M[0]) + Math.abs(B[i + 1] - M[1]) + Math.abs(B[i + 2] - M[2]) > 0.12) continue; tr.a.fromArray(B, i); tr.b.fromArray(B, j); tr.c.fromArray(B, h); const d = tr.closestPointToPoint(P, q).distanceToSquared(P); if (d < md) { md = d; const v = tr.getBarycoord(q, new THREE.Vector3()); if (v) mejor = { tri: t, a: v.y, b: v.z }; } } return mejor; }
   /** Lugar de arranque de una marca de piel: la mejilla. */
   anclaCara(): Ancla { const c = this.cuerpo, B = c.base; let m = 0, md = 1e9; for (let t = 0; t < c.triForma.length; t += 3) { const v = c.triForma[t] * 3, d = Math.hypot(B[v] - 0.043, B[v + 1] - 1.618, B[v + 2] - 0.13); if (d < md) { md = d; m = t / 3; } } return { tri: m, a: 1 / 3, b: 1 / 3 }; }
   /** Lugar de arranque de un tatuaje: la cara externa del brazo que se ve. */
@@ -424,7 +434,7 @@ export class Escena {
     if (this.punteros.size === 2) { this.avisos.tijera(null); this.terminar(this.gesto); this.gesto = null; this.pinza = this.separacion(); this.pinzaY = this.medio(); return; }
     if (this.herramienta) { this.gesto = { modo: this.herramienta, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, movio: false, t: e.timeStamp }; this.vel = 0; return; }
     // Solo se arrastra lo que ya está seleccionado; todo lo demás gira la plataforma
-    const s = this.seleccion, t = s?.tipo === 'tatuaje' || s?.tipo === 'logo' ? this.tocar(e.clientX, e.clientY).s : null, igual = s?.tipo === 'prenda' ? this.agarra(s.id, e.clientX, e.clientY, e.pointerType === 'mouse' ? 4 : 14) : s?.tipo === 'joya' ? this.joyaBajo(e.clientX, e.clientY, e.pointerType === 'mouse' ? 6 : 16, s.n) >= 0 : s?.tipo === 'logo' ? t?.tipo === 'logo' && t.id === s.id && t.n === s.n : s && t?.tipo === 'tatuaje' && t.n === s.n, c = !igual ? null : s?.tipo === 'prenda' ? this.enPantalla(s.id) : s?.tipo === 'joya' ? this.joyaEnPantalla(this.pj.joyas[s.n]) : null;
+    const s = this.seleccion, t = s?.tipo === 'tatuaje' || s?.tipo === 'logo' ? this.tocar(e.clientX, e.clientY).s : null, igual = s?.tipo === 'prenda' ? this.agarra(s.id, e.clientX, e.clientY, e.pointerType === 'mouse' ? 4 : 14) : s?.tipo === 'joya' ? this.joyaBajo(e.clientX, e.clientY, e.pointerType === 'mouse' ? 6 : 16, s.n) >= 0 : s?.tipo === 'logo' ? t?.tipo === 'logo' && t.id === s.id && t.n === s.n : s && t?.tipo === 'tatuaje' && t.n === s.n, c = !igual ? null : s?.tipo === 'prenda' ? this.enPantalla(s.id) : s?.tipo === 'joya' ? this.joyaEnPantalla(this.pj.joyas[s.n]) : s?.tipo === 'tatuaje' ? this.tatuajeEnPantalla(this.pj.tatuajes[s.n]) : null;
     this.gesto = { modo: igual ? 'mover' : 'girar', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, movio: false, t: e.timeStamp, ...(c && { ox: c.x - e.clientX, oy: c.y - e.clientY }) }; this.vel = 0;
     if (this.moldeo.activo) { const z = this.zonaEn(e.clientX, e.clientY); this.iluminar(z); if (z) { const b = this.lienzo.getBoundingClientRect(); Object.assign(this.gesto, { modo: 'moldear', f0: this.pj.cuerpo, signo: e.clientX < b.left + b.width / 2 ? -1 : 1 }); } }
   };
@@ -440,7 +450,7 @@ export class Escena {
     const s = this.seleccion; if (s?.tipo === 'prenda') { const q = this.pj!.puestas.find((k) => k.id === s.id); if (q) this.llevar(q, g.x + (g.ox ?? 0), g.y + (g.oy ?? 0), g.x, g.y); }
     if (s?.tipo === 'joya') this.llevarJoya(s.n, g.x + (g.ox ?? 0), g.y + (g.oy ?? 0), g.x, g.y);
     if (s?.tipo === 'logo') { const a = this.telaEn(s.id, e.clientX, e.clientY); if (a) this.avisos.logo(s.id, s.n, a); }
-    if (s?.tipo === 'tatuaje') { const a = this.anclaEn(e.clientX, e.clientY); if (a) this.avisos.tatuaje(s.n, { ancla: a }); }
+    if (s?.tipo === 'tatuaje') { const a = this.anclaEn(g.x + (g.ox ?? 0), g.y + (g.oy ?? 0)); if (a) this.avisos.tatuaje(s.n, { ancla: a }); }
   };
   private arriba = (e: PointerEvent) => {
     if (!this.punteros.delete(e.pointerId)) return; const g = this.gesto; this.gesto = null; if (this.bajo && e.pointerType !== 'mouse') this.iluminar(null); if (!g || !this.pj) return;
@@ -452,7 +462,10 @@ export class Escena {
   };
   /** Fin de un arrastre. Si el sistema lo cortó, la prenda queda en el último lugar conocido. */
   private terminar(g: Escena['gesto'], e?: PointerEvent): void {
-    if (g?.modo !== 'mover' || !g.movio) return; const s = this.seleccion, x = e?.clientX ?? g.x, y = e?.clientY ?? g.y; if (s?.tipo === 'joya') { if (e) this.soltarJoya(s.n, x + (g.ox ?? 0), y + (g.oy ?? 0), x, y); else this.soltarJoya(s.n); return; } if (s?.tipo !== 'prenda') return;
+    if (g?.modo !== 'mover' || !g.movio) return; const s = this.seleccion, x = e?.clientX ?? g.x, y = e?.clientY ?? g.y; if (s?.tipo === 'joya') { if (e) this.soltarJoya(s.n, x + (g.ox ?? 0), y + (g.oy ?? 0), x, y); else this.soltarJoya(s.n); return; }
+    // Soltado lejos del cuerpo, vuelve al catálogo; cerca del borde queda en el último punto de piel
+    if (s?.tipo === 'tatuaje') { if (e) this.soltarTatuaje(s.n, x + (g.ox ?? 0), y + (g.oy ?? 0), x, y); return; }
+    if (s?.tipo !== 'prenda') return;
     void this.soltar(s.id, () => this.leer().puestas.find((k) => k.id === s.id), x + (g.ox ?? 0), y + (g.oy ?? 0), x, y);
   }
   private salir = () => { cancelAnimationFrame(this.buscar); if (!this.gesto) this.iluminar(null); };

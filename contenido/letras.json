@@ -1,0 +1,8 @@
+[
+  {"id": "gotica", "nombre": "Gótica", "familia": "Pirata One"},
+  {"id": "caligrafia", "nombre": "Caligrafía", "familia": "Pinyon Script"},
+  {"id": "fina", "nombre": "Trazo fino", "familia": "Sacramento"},
+  {"id": "romana", "nombre": "Romana", "familia": "Cinzel"},
+  {"id": "maquina", "nombre": "Máquina de escribir", "familia": "Special Elite"},
+  {"id": "lejanooeste", "nombre": "Lejano oeste", "familia": "Rye"}
+]

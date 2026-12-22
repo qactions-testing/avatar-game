@@ -1,11 +1,15 @@
 import { base, POR_ID, type Forma } from '../cuerpo/controles.ts';
 import type { Ancla } from '../pintura/desplegar.ts';
+import { esImagen, LETRAS, limpiarTexto, TATUAJES } from '../pintura/tatuajes.ts';
 import { PEINADO, validarPeinado, type Peinado } from '../pelo/peinado.ts';
 import type { Puesta } from '../prendas/prenda.ts';
 import { validarPuestas } from '../prendas/vestir.ts';
 import { validarJoyas, type Joya } from '../joyas/joyas.ts';
 
-export interface Tatuaje { id: string; ancla: Ancla; tam: number; giro: number; color: string; opacidad: number }
+export interface Tatuaje {
+  id: string; ancla: Ancla; /** Lado mayor del dibujo, en metros. */ tam: number; giro: number; /** Tinta de la línea. Vacío: la del diseño. */ color: string; opacidad: number;
+  /** Tintas de relleno, en el orden del diseño. Lo que falta o está vacío usa la original. */ tintas?: string[]; espejo?: boolean; /** Texto propio y su letra. */ texto?: string; letra?: string;
+}
 /** Cada ojo por separado. `sector` es la heterocromía parcial; `velo`, la opacidad de un ojo ciego. */
 export interface Ojo { centro: string; borde: string; sector: string; sectorAncho: number; sectorGiro: number; pupila: number; iris: number; brillo: number; esclera: string; velo: number }
 export interface Personaje { version: 4; cuerpo: Forma; candados: string[]; piel: string; ojos: { i: Ojo; d: Ojo }; tonos: { cejas: string; vello: string }; pelo: Peinado; puestas: Puesta[]; /** Aros, anillos, piercings, cinturones y todo lo que se apoya en un punto o da una vuelta. */ joyas: Joya[]; tatuajes: Tatuaje[] }
@@ -34,8 +38,16 @@ function migrar(x: unknown): Personaje | null {
 const num = (v: unknown, min: number, max: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : d);
 export { validarPuestas };
 export const ponerse = (l: unknown): Joya[] => validarJoyas(l, TRIANGULOS);
-function validarTatuajes(l: unknown[]): Tatuaje[] {
-  return l.slice(0, 500).flatMap((x) => { const t = x as Partial<Tatuaje> | null, a = t?.ancla; if (!t || !a || (t.id !== 'flor' && !MARCAS.includes(t.id ?? '')) || !Number.isInteger(a.tri) || a.tri < 0 || a.tri >= TRIANGULOS || !Number.isFinite(a.a + a.b)) return []; return [{ id: t.id!, ancla: { tri: a.tri, a: a.a, b: a.b }, tam: num(t.tam, 0.003, 0.4, 0.1), giro: num(t.giro, -1e4, 1e4, 0), color: t.color === '' || COLOR.test(String(t.color)) ? t.color! : '#1d2430', opacidad: num(t.opacidad, 0, 1, 0.9) }]; });
+/** Nada en el juego limita la cantidad: este tope solo protege de un archivo dañado. */
+const TOPE = 5000;
+export function validarTatuajes(l: unknown): Tatuaje[] {
+  const color = (v: unknown, d: string) => (v === '' || COLOR.test(String(v)) ? String(v) : d);
+  return (Array.isArray(l) ? l : []).slice(0, TOPE).flatMap((x: unknown) => {
+    const t = x as Partial<Tatuaje> | null, a = t?.ancla; if (!t || !a || !(TATUAJES.has(t.id ?? '') || MARCAS.includes(t.id ?? '') || esImagen(t.id)) || !Number.isInteger(a.tri) || a.tri < 0 || a.tri >= TRIANGULOS || !Number.isFinite(a.a + a.b)) return [];
+    const texto = typeof t.texto === 'string' ? limpiarTexto(t.texto) : '';
+    return [{ id: t.id!, ancla: { tri: a.tri, a: num(a.a, 0, 1, 1 / 3), b: num(a.b, 0, 1, 1 / 3) }, tam: num(t.tam, 0.003, 0.6, 0.1), giro: num(t.giro, -1e4, 1e4, 0), color: color(t.color, '#1d2430'), opacidad: num(t.opacidad, 0, 1, 0.9),
+      ...(Array.isArray(t.tintas) && t.tintas.length ? { tintas: t.tintas.slice(0, 3).map((c) => color(c, '')) } : {}), ...(t.espejo === true ? { espejo: true } : {}), ...(texto ? { texto } : {}), ...(LETRAS.has(t.letra ?? '') ? { letra: t.letra! } : {}) }];
+  });
 }
 /** Personaje de cualquier origen (navegador o archivo), revisado campo por campo. */
 export function validar(x: unknown): Personaje | null {

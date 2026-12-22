@@ -399,11 +399,16 @@ void main() {
 export const verticeUV = /* glsl */ `
 out vec2 vD; in vec2 plano; void main() { vD = plano; gl_Position = vec4(uv.x * 2.0 - 1.0, uv.y * 2.0 - 1.0, 0.0, 1.0); }`;
 export const fragmentoTatuaje = /* glsl */ `
-precision highp float; in vec2 vD; out vec4 o; uniform sampler2D dibujo; uniform vec2 eje; uniform float tam; uniform vec3 color, piel; uniform float opacidad;
+precision highp float; in vec2 vD; out vec4 o; uniform sampler2D dibujo; uniform vec2 eje, medio; uniform vec3 tintas[4], piel; uniform float opacidad, espejo; uniform int modo;
 void main() {
-  vec2 p = vec2(vD.x * eje.x + vD.y * eje.y, -vD.x * eje.y + vD.y * eje.x) / tam + .5;
+  vec2 p = vec2((vD.x * eje.x + vD.y * eje.y) * espejo, -vD.x * eje.y + vD.y * eje.x) / medio * .5 + .5;
   if (min(p.x, p.y) < 0.0 || max(p.x, p.y) > 1.0) discard;
-  float a = texture(dibujo, p).a * opacidad; o = vec4(color * mix(vec3(1.0), piel * 1.25, .35) * a, a);
+  vec4 t = texture(dibujo, p); if (t.a < .004) discard; vec3 w = t.rgb / t.a, c = w; float a = t.a;
+  if (modo == 0) c = tintas[0] * max(0.0, 1.0 - w.r - w.g - w.b) + mat3(tintas[1], tintas[2], tintas[3]) * w;
+  // Una imagen en una sola tinta: lo claro queda como piel
+  else if (modo == 2) { a *= 1.0 - dot(w, vec3(.30, .59, .11)) * .92; c = tintas[0]; }
+  // La tinta va debajo de la piel: toma parte de su tono
+  a *= opacidad; o = vec4(c * mix(vec3(1.0), min(piel * 1.25, 1.0), .35) * a, a);
 }`;
 /** Rellena el borde de las islas UV para que las costuras no se vean. */
 export const fragmentoDilatar = /* glsl */ `

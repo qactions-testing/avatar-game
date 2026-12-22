@@ -1,0 +1,7 @@
+/* Letras para tatuajes: el navegador baja cada una recién cuando se usa. */
+@font-face { font-family: 'Pirata One'; font-display: swap; src: url('@fontsource/pirata-one/files/pirata-one-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Pinyon Script'; font-display: swap; src: url('@fontsource/pinyon-script/files/pinyon-script-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Sacramento'; font-display: swap; src: url('@fontsource/sacramento/files/sacramento-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-display: swap; src: url('@fontsource/cinzel/files/cinzel-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Special Elite'; font-display: swap; src: url('@fontsource/special-elite/files/special-elite-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rye'; font-display: swap; src: url('@fontsource/rye/files/rye-latin-400-normal.woff2') format('woff2'); }
