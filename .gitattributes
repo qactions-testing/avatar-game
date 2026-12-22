@@ -2,3 +2,7 @@
 *.glb filter=lfs diff=lfs merge=lfs -text
 *.ktx2 filter=lfs diff=lfs merge=lfs -text
 *.exr filter=lfs diff=lfs merge=lfs -text
+# Lo que publica Vercel va por Git normal: Vercel no descarga LFS por defecto
+public/** -filter -diff -merge
+public/**/*.glb binary
+public/**/*.webp binary
