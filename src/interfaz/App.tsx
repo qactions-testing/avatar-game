@@ -20,12 +20,16 @@ import { Color, Colores } from './Color.tsx';
 import { Dialogo } from './Dialogo.tsx';
 import { Gotero } from './Gotero.tsx';
 import { Guardados } from './Guardados.tsx';
+import { Guias, useGuia } from './Guias.tsx';
+import { useGustos } from '../nucleo/gustos.ts';
 import { Icono } from './Iconos.tsx';
 import { validarPuestas } from '../prendas/vestir.ts';
 import { Ropero } from './Ropero.tsx';
 import { ojosAlAzar, peloAlAzar, pielAlAzar, velloAlAzar } from '../nucleo/azar.ts';
 import { colorMarca } from '../render/rasgos.ts';
 
+/** Grado, en radianes. */
+const GRADO = Math.PI / 180, TECLAS: Record<string, string> = { q: 'girarI', Q: 'girarI', e: 'girarD', E: 'girarD', '+': 'agrandar', '-': 'achicar' };
 const TINTAS = ['#1d2430', '#8c2230', '#1f5a4a'];
 const SOLAPAS = ['cuerpo', 'cara', 'piel', 'ojos', 'pelo', 'ropa', 'tatuaje', 'guardados'] as const; type Solapa = (typeof SOLAPAS)[number];
 declare global { interface Window { juego?: { escena: Escena; leer: () => Personaje; poner: (p: Partial<Personaje>) => void; azar: (n: number) => Forma; azarCara: (n: number) => Rasgos; peinado: (e: unknown) => Peinado } } }
@@ -48,9 +52,10 @@ const chica = () => matchMedia('(max-height: 520px), (max-width: 700px)').matche
 export function App() {
   const lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null);
   const { p, antes, despues, editar: setP, fijar, deshacer, rehacer } = useJuego(), { gotero, aviso } = useAvisos(), [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando');
-  const [sel, setSel] = useState<Seleccion>(null), [solapa, setSolapa] = useState<Solapa>('cuerpo'), [iman, setIman] = useState(false), [ayuda, setAyuda] = useState(true), [medicion, setMedicion] = useState(''), [simetria, setSimetria] = useState(true), [moldear, setMoldear] = useState(true), [alto, setAlto] = useState(0), [zona, setZona] = useState<string | null>(null), [panel, setPanel] = useState(true), [mando, setMando] = useState(true);
+  const [sel, setSel] = useState<Seleccion>(null), [solapa, setSolapa] = useState<Solapa>('cuerpo'), [ayuda, setAyuda] = useState(true), [medicion, setMedicion] = useState(''), [simetria, setSimetria] = useState(true), [moldear, setMoldear] = useState(true), [alto, setAlto] = useState(0), [zona, setZona] = useState<string | null>(null), [panel, setPanel] = useState(true), [mando, setMando] = useState(true);
    const traida = useRef<{ id: string; x: number; y: number; activa: boolean; /** Con el dedo: se mantuvo apretada y ya se puede llevar en cualquier dirección. */ lista: boolean; reloj: number } | null>(null);
 
+  const { iman, guia } = useGustos(), llevando = useGuia((s) => !!s.g?.llevando);
   const herramienta = useSalon((s) => s.herramienta), [linea, setLinea] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const corte = useCallback((c: Parameters<Avisos['corte']>[0]) => { const { partes } = useSalon.getState(), a = actual.current.pelo; if (!escena.current?.cruza({ ...c, libres: SECTORES.filter((s) => !partes.includes(s)) })) { avisar(textos.pelo.sinCorte); return; } setP({ pelo: { ...a, cortes: [...a.cortes, { ...c, libres: SECTORES.filter((s) => !partes.includes(s)) }].slice(-CORTES_MAX) } }); }, []);
   const mechon = useCallback((raiz: [number, number, number] | null) => { if (!raiz) { avisar(textos.pelo.sinMechon); return; } const { color, radio } = useSalon.getState(), a = actual.current.pelo; setP({ pelo: { ...a, mechones: [...a.mechones, { raiz, radio, color }].slice(-MECHONES_MAX) } }); }, []);
@@ -61,7 +66,7 @@ export function App() {
   const rasgos = useCallback((r: Partial<Rasgos>) => setP(r), []), forma = useCallback((cuerpo: Forma) => setP({ cuerpo }), []);
   useEffect(() => {
     let vivo = true; let e: Escena | null = null; const fallo = (err: unknown) => { console.error(err); if (vivo) setEstado('error'); };
-    try { e = new Escena(lienzo.current!, { seleccion: (s) => { setSel(s); setMando(true); }, puesta, quitar, tatuaje, forma, zona: setZona, alto: setAlto, tijera: setLinea, corte, mechon }); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => fijar(q), azarCara: (n) => otraCara({ ...actual.current, cuerpo: {}, candados: [] }, semilla(n)), azar: (n) => alAzar(semilla(n)), peinado: (x) => ponerEstilo(actual.current.pelo, x) }; } catch (err) { fallo(err); }
+    try { e = new Escena(lienzo.current!, { seleccion: (s) => { setSel(s); setMando(true); }, puesta, quitar, tatuaje, forma, zona: setZona, alto: setAlto, tijera: setLinea, corte, mechon, guia: (g) => useGuia.setState({ g }) }, () => actual.current); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => fijar(q), azarCara: (n) => otraCara({ ...actual.current, cuerpo: {}, candados: [] }, semilla(n)), azar: (n) => alAzar(semilla(n)), peinado: (x) => ponerEstilo(actual.current.pelo, x) }; } catch (err) { fallo(err); }
     return () => { vivo = false; e?.liberar(); escena.current = null; };
   }, [puesta, quitar, tatuaje, forma, corte, mechon]);
   useEffect(() => { if (estado !== 'listo') return; escena.current?.aplicar(p).catch((e: unknown) => { console.error(e); setEstado('error'); }); }, [p, estado]);
@@ -71,7 +76,7 @@ export function App() {
   useEffect(() => { escena.current?.elegir(sel); }, [sel]);
   // Si el mando pisa al personaje, el personaje se corre al lugar libre
   useEffect(() => { const m = document.querySelector('.mando')?.getBoundingClientRect(), c = lienzo.current!.getBoundingClientRect(); escena.current?.correrVista(m && m.left < c.left + c.width / 2 + 70 ? m.left - c.left : undefined); }, [sel, mando, gotero, panel, estado]);
-  useEffect(() => { if (escena.current) escena.current.iman = iman; }, [iman]);
+  useEffect(() => { if (escena.current) Object.assign(escena.current, { iman, guiar: guia }); }, [iman, guia, estado]);
   useEffect(() => { escena.current?.modelar(moldear && (solapa === 'cuerpo' || solapa === 'cara') && !sel, simetria, solapa === 'cara' ? 'cara' : 'cuerpo'); }, [moldear, solapa, simetria, sel, estado]);
 
   // Tijera y pincel solo mientras se está en la solapa de pelo
@@ -84,9 +89,9 @@ export function App() {
   useEffect(() => {
     const mover = (e: PointerEvent) => {
       const t = traida.current, x = escena.current; if (!t || !x) return; if (!t.activa) { const dx = Math.abs(e.clientX - t.x), dy = Math.abs(e.clientY - t.y); if (Math.hypot(dx, dy) < 6) return; if (!t.lista && dy >= dx) { clearTimeout(t.reloj); traida.current = null; return; } /* vertical y sin esperar: es la lista que se desliza */ clearTimeout(t.reloj); t.activa = true; poner(t.id); setSel({ tipo: 'prenda', id: t.id }); setMando(!chica()); }
-      const q = actual.current.puestas.find((k) => k.id === t.id), c = x.enPantalla(t.id); if (q && c) puesta(t.id, x.correr(q, e.clientX - c.x, e.clientY - c.y));
+      const q = actual.current.puestas.find((k) => k.id === t.id); if (q) x.llevar(q, e.clientX, e.clientY);
     };
-    const soltar = () => { const t = traida.current; traida.current = null; clearTimeout(t?.reloj); if (!t?.activa) return; const q = actual.current.puestas.find((k) => k.id === t.id); if (q) escena.current?.soltar(q); };
+    const soltar = (e: PointerEvent) => { const t = traida.current; traida.current = null; clearTimeout(t?.reloj); if (!t?.activa) return; const fin = e.type === 'pointerup' ? [e.clientX, e.clientY] : []; void escena.current?.soltar(t.id, () => actual.current.puestas.find((k) => k.id === t.id), ...fin); };
     // Prenda en la mano: el panel no se desliza
     const quieto = (e: TouchEvent) => { if (traida.current?.lista && e.cancelable) e.preventDefault(); };
     window.addEventListener('touchmove', quieto, { passive: false }); window.addEventListener('pointermove', mover); window.addEventListener('pointerup', soltar); window.addEventListener('pointercancel', soltar);
@@ -96,20 +101,20 @@ export function App() {
   // ---------- Mando: lo mismo para prendas y tatuajes ----------
   const correr = useCallback((x: number, y: number) => {
     const e = escena.current, a = actual.current; if (!e || !sel) return;
-    if (sel.tipo === 'prenda') { const q = a.puestas.find((k) => k.id === sel.id); if (q) puesta(sel.id, e.correr(q, x, y)); } else { const t = a.tatuajes[sel.n], c = t && e.tatuajeEnPantalla(t); const n = c && e.anclaEn(c.x + x, c.y + y); if (n) tatuaje(sel.n, { ancla: n }); }
+    if (sel.tipo === 'prenda') { const q = a.puestas.find((k) => k.id === sel.id); if (q) { puesta(sel.id, e.correr(q, x, y)); e.guiarRato(sel.id); } } else { const t = a.tatuajes[sel.n], c = t && e.tatuajeEnPantalla(t); const n = c && e.anclaEn(c.x + x, c.y + y); if (n) tatuaje(sel.n, { ancla: n }); }
   }, [sel, puesta, tatuaje]);
-  const accion = useCallback((k: string) => {
+  const accion = useCallback((k: string, f = 1) => {
     const e = escena.current, a = actual.current; if (!e || !sel) return;
     if (k === 'cerrar') { setSel(null); return; }
-    if (sel.tipo === 'tatuaje') { const t = a.tatuajes[sel.n]; if (!t) return; if (k === 'quitar') { setP({ ...a, tatuajes: a.tatuajes.filter((_, i) => i !== sel.n) }); setSel(null); } else if (k === 'centro') tatuaje(sel.n, { giro: 0, tam: 0.12 }); else if (k === 'girarI' || k === 'girarD') tatuaje(sel.n, { giro: t.giro + (k === 'girarI' ? 1 : -1) * 0.0524 }); else if (k === 'agrandar' || k === 'achicar') tatuaje(sel.n, { tam: Math.max(0.03, Math.min(0.4, t.tam * (k === 'agrandar' ? 1.04 : 0.96))) }); else mudar('tatuajes', sel.n, k === 'adelante' ? 1 : -1); return; }
+    if (sel.tipo === 'tatuaje') { const t = a.tatuajes[sel.n]; if (!t) return; if (k === 'quitar') { setP({ ...a, tatuajes: a.tatuajes.filter((_, i) => i !== sel.n) }); setSel(null); } else if (k === 'centro') tatuaje(sel.n, { giro: 0, tam: 0.12 }); else if (k === 'girarI' || k === 'girarD') tatuaje(sel.n, { giro: t.giro + (k === 'girarI' ? 1 : -1) * f * GRADO }); else if (k === 'agrandar' || k === 'achicar') tatuaje(sel.n, { tam: Math.max(0.03, Math.min(0.4, t.tam * (k === 'agrandar' ? 1 + f * 0.02 : 1 - f * 0.02))) }); else mudar('tatuajes', sel.n, k === 'adelante' ? 1 : -1); return; }
     const i = a.puestas.findIndex((q) => q.id === sel.id), q = a.puestas[i]; if (!q) return;
-    if (k === 'quitar') quitar(sel.id); else if (k === 'centro') puesta(sel.id, { ...q, ...EN_SU_LUGAR }); else if (k === 'girarI' || k === 'girarD') puesta(sel.id, e.girarPrenda(q, k === 'girarI' ? 3 : -3)); else if (k === 'agrandar' || k === 'achicar') puesta(sel.id, { ...q, escala: Math.max(0.6, Math.min(1.6, q.escala * (k === 'agrandar' ? 1.02 : 0.98))) }); else mudar('puestas', i, k === 'adelante' ? 1 : -1);
+    e.guiarRato(sel.id); if (k === 'quitar') quitar(sel.id); else if (k === 'centro') puesta(sel.id, { ...q, ...EN_SU_LUGAR }); else if (k === 'girarI' || k === 'girarD') puesta(sel.id, e.girarPrenda(q, k === 'girarI' ? f : -f)); else if (k === 'agrandar' || k === 'achicar') puesta(sel.id, { ...q, escala: Math.max(0.6, Math.min(1.6, q.escala + (k === 'agrandar' ? f : -f) * 0.01)) }); else mudar('puestas', i, k === 'adelante' ? 1 : -1);
     function mudar(c: 'puestas' | 'tatuajes', de: number, d: number) { const n = de + d; setP((b) => { const l = [...b[c]] as unknown[]; if (n < 0 || n >= l.length) return b; [l[de], l[n]] = [l[n], l[de]]; return { ...b, [c]: l }; }); if (c === 'tatuajes' && n >= 0 && n < a.tatuajes.length) setSel({ tipo: 'tatuaje', n }); }
   }, [sel, puesta, tatuaje, quitar]);
   useEffect(() => {
     const t = (e: KeyboardEvent) => { const o = e.target as HTMLElement; if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !o.matches('input:not([type=range], [type=checkbox])')) { const l = e.key.toLowerCase(); if (l === 'z' || l === 'y') { e.preventDefault(); if (l === 'y' || e.shiftKey) rehacer(); else deshacer(); return; } }
-      if (!sel || o.matches('input')) return; const k = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key]; if (k) { e.preventDefault(); const f = e.shiftKey ? 10 : 1; correr(k[0] * f, k[1] * f); } else if (e.key === 'Escape') setSel(null); else if (e.key === 'Delete') accion('quitar'); };
+      if (!sel || o.matches('input')) return; const k = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, [number, number]>)[e.key]; if (k) { e.preventDefault(); const f = e.shiftKey ? 10 : 1; correr(k[0] * f, k[1] * f); } else if (e.key in TECLAS) { e.preventDefault(); accion(TECLAS[e.key], e.shiftKey ? 5 : 1); } else if (e.key === 'Escape') setSel(null); else if (e.key === 'Delete') accion('quitar'); };
     window.addEventListener('keydown', t); return () => window.removeEventListener('keydown', t);
   }, [sel, correr, accion, deshacer, rehacer]);
 
@@ -127,7 +132,7 @@ export function App() {
     <Colores nombre={nombreTat(n)} lista={marca(t.id) ? [] : TINTAS} valor={t.color || colorMarca(t.id, p.piel)} alCambiar={(color) => tatuaje(n, { color })} opacidad={t.opacidad} alOpacidad={(opacidad) => tatuaje(n, { opacidad })} /></section>);
 
   return (
-    <main data-estado={estado} data-panel={panel ? 'abierto' : 'cerrado'}>
+    <main data-estado={estado} data-panel={panel ? 'abierto' : 'cerrado'} data-llevando={llevando || undefined}>
       <aside inert={estado !== 'listo'}>
         <h1>{textos.titulo}</h1>
         <div className="solapas" role="tablist" aria-label={textos.panel.secciones} onKeyDown={flechas}>{SOLAPAS.map((s) => <button key={s} id={`solapa-${s}`} role="tab" aria-selected={solapa === s} aria-controls="panel" tabIndex={solapa === s ? 0 : -1} onClick={() => irA(s)}><Icono de={s} /><span>{textos.solapas[s]}</span></button>)}</div>
@@ -141,7 +146,7 @@ export function App() {
             <Color nombre={textos.piel.vello} valor={p.tonos.vello} alCambiar={(vello) => rasgos({ tonos: { ...p.tonos, vello } })} />
             <h2>{textos.piel.marcas}</h2><p>{textos.piel.marcasAyuda}</p><div className="zonas" role="group" aria-label={textos.piel.marcas}>{MARCAS.map((m) => <button key={m} onClick={() => agregarMarca(m)}>{nombres[m]}</button>)}</div>{listaDe(marca)}</PanelForma>}
           {solapa === 'ojos' && <PanelOjos ojos={p.ojos} candado={p.candados.includes('ojos')} alCandado={() => alCandado('ojos')} alCambiar={(ojos) => rasgos({ ojos })} azar={() => rasgos({ ojos: ojosAlAzar(Math.random, Math.random(), true) })} />}
-          {solapa === 'ropa' && <Ropero puestas={p.puestas} elegida={sel?.tipo === 'prenda' ? sel.id : null} iman={iman} alIman={setIman} tomar={tomar} tocar={(id) => { if (!p.puestas.some((k) => k.id === id)) poner(id); setSel({ tipo: 'prenda', id }); setMando(!chica()); }}
+          {solapa === 'ropa' && <Ropero puestas={p.puestas} elegida={sel?.tipo === 'prenda' ? sel.id : null} tomar={tomar} tocar={(id) => { if (!p.puestas.some((k) => k.id === id)) poner(id); setSel({ tipo: 'prenda', id }); setMando(!chica()); }}
             cambiar={(id, x) => { const q = p.puestas.find((k) => k.id === id); if (q) puesta(id, { ...q, ...x }); }} mudar={(id, paso) => setP((b) => { const l = [...b.puestas], de = l.findIndex((k) => k.id === id), n = de + paso; if (de < 0 || n < 0 || n >= l.length) return b; [l[de], l[n]] = [l[n], l[de]]; return { ...b, puestas: l }; })} quitar={quitar} sacarTodo={() => { setP({ puestas: [] }); setSel(null); }} cerrar={() => setSel(null)} />}
           {solapa === 'pelo' && <PanelPelo pelo={p.pelo} alCambiar={(f) => setP((a) => ({ ...a, pelo: f(a.pelo) }))} azar={() => setP({ pelo: peloAlAzar(Math.random, estilos) })} />}
           {solapa === 'guardados' && <Guardados foto={() => escena.current?.miniatura(120, 200) ?? ''} />}
@@ -157,9 +162,10 @@ export function App() {
         <nav aria-label={textos.panel.vistas}>{(Object.keys(textos.vistas) as Exclude<Vista, 'pelo'>[]).map((v) => <button key={v} onClick={() => escena.current?.vista(v)}>{textos.vistas[v]}</button>)}</nav>
         {estado !== 'listo' ? <p className="aviso" role="status">{(estado === 'cargando' && medicion) || textos[estado]}</p> : herramienta && solapa === 'pelo' ? <p className="pista">{herramienta === 'cortar' ? textos.pelo.tijeraPista : textos.pelo.pintarAyuda}</p> : zona ? <p className="pista">{pistaZona(zona)}</p> : !sel && ayuda && <p className="pista">{solapa === 'cuerpo' && moldear ? textos.cuerpo.ayuda : solapa === 'cara' && moldear ? textos.cuerpo.ayudaCara : textos.ayuda}</p>}
         <div className="pasos" role="group" aria-label={textos.panel.herramientas}>{([['panel', () => setPanel(!panel), true, panel ? textos.panel.ocultar : textos.panel.mostrar], ['deshacer', deshacer, antes.length > 0, textos.cuerpo.deshacer], ['rehacer', rehacer, despues.length > 0, textos.cuerpo.rehacer]] as const).map(([k, f, si, n]) => <button key={k} className={`redondo b-${k}`} aria-label={n} title={n} disabled={!si || estado !== 'listo'} onClick={f}><Icono de={k} /></button>)}</div>
+        <Guias />
         {linea && <svg className="tijera" aria-hidden="true"><line {...{ x1: linea.x0, y1: linea.y0, x2: linea.x1, y2: linea.y1 }} /></svg>}
         {gotero && imagen && <Gotero imagen={imagen} responder={gotero} />}
-        {sel && estado === 'listo' && !gotero && (mando ? <Mando nombre={nombreSel ?? ''} correr={correr} accion={accion} /> : <button className="abrir-mando" onClick={() => setMando(true)}><Icono de="moldear" />{textos.mando.abrir}</button>)}
+        {sel && estado === 'listo' && !gotero && (mando ? <Mando nombre={nombreSel ?? ''} ayudas={sel.tipo === 'prenda'} correr={correr} accion={accion} /> : <button className="abrir-mando" onClick={() => setMando(true)}><Icono de="moldear" />{textos.mando.abrir}</button>)}
       </div>
       <Dialogo /><p className="globo" role="status">{aviso}</p>
     </main>

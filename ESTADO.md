@@ -44,7 +44,7 @@ Flojo de la Fase 8:
 - El calzado solo cambia de color.
 - Con busto grande y tapado se ven huecos oscuros en el cinto. La camisa puede asomar en punta por el dobladillo del sweater.
 
-**Fase 9 (ropa interior y relieve): cerrada, espera OK.** Muestra: `docs/fase9/muestra.jpg`.
+**Fase 9 (ropa interior y relieve): aprobada.** Muestra: `docs/fase9/muestra.jpg`.
 
 Hecho y probado (81 pruebas automáticas, 12 modos de uso real en navegador):
 - 6 corpiños (realce, relleno, deportivo, reductor, strapless, triángulo), faja, bombacha, slip y bóxer, con tela, estampado y elásticos a elección.
@@ -61,7 +61,23 @@ Flojo de la Fase 9:
 - Falta la bombacha alta (la faja cubre esa altura). Sin tanga ni relieve de pezón, por la regla de segunda piel lisa.
 - El dibujo de la faja se deforma en panzas muy grandes.
 
-Próximo paso: Fase 9, en curso.
+**Fase 10 (encastre): cerrada, espera OK.** Muestra: `docs/fase10/muestra.jpg`.
+
+Hecho y probado (86 pruebas automáticas, 15 modos de uso real en navegador):
+- **Criterio de salida: 1 píxel exacto con mouse, dedo y cruceta** en 17 combinaciones de ángulo y zoom, en PC, celular parado y acostado (`encastre`, `encastre-celular`, `encastre-acostado`; con `PARTE=1..4` se corren en paralelo). Se mide el centro de la prenda y, aparte, lo pintado en la imagen. Es píxel de pantalla (CSS), no físico.
+- La prenda sigue al puntero aunque se mueva la cámara. Lo elegido se arrastra aunque esté tapado.
+- Guía: silueta punteada de su lugar, líneas al alinear y píxeles que faltan. Imán apagado de entrada; ambos se recuerdan.
+- Mando: un toque es 1 px, 1° o 1 %; al mantener, acelera. Teclas: flechas, Mayús + flechas (10 px), Q/E y +/-.
+- Soltar sobre el ropero, o a más de 50 cm de su lugar, devuelve la prenda; se puede deshacer.
+- Prenda corrida: la tela metida en el cuerpo sale hacia su lado, el frente adelante y la espalda atrás.
+- Rendimiento igual al de la Fase 9, medido alternando las dos versiones en la nube: arrastre 19 a 22 ms (19 a 20 en la 9); 85 a 101 ms con el procesador 4 veces más lento (82 a 89). Sin medir en equipos reales.
+
+Flojo de la Fase 10:
+- **Una prenda corrida 10 cm o más queda con bordes dentados**, sobre todo el jean en la entrepierna y las piernas. Puede quedar un hueco chico de piel en la axila, más en cuerpos grandes.
+- En el jean corrido, hasta 3,5 % de los puntos de frente y espalda quedan a más de 12 mm dentro del cuerpo (la prueba admite 5 %; en remera y vestido, 2 %).
+- En celular acostado los controles tapan buena parte de la prenda en los primeros planos: hay que acercar para agarrarla.
+
+Próximo paso: Fase 11 (importador de Marcas), después del OK.
 
 ## Fase 6: detalle
 

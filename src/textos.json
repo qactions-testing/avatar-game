@@ -10,6 +10,7 @@
   "capas": {"interior": "Interior", "exterior": "Exterior", "calzado": "Calzado"},
   "puesta": "puesta",
   "iman": "Imán: acomodar al soltar",
+  "guia": {"opcion": "Guía: silueta de su lugar", "imanCorto": "Imán", "guiaCorta": "Guía", "enLugar": "En su lugar", "alineada": "Alineada desde acá", "fuera": "Soltala y vuelve al ropero"},
   "tatuajeAyuda": "Agregalo y arrastralo por la piel. Sigue la forma del cuerpo.",
   "agregar": "Agregar tatuaje",
   "tatuajeN": "Tatuaje",

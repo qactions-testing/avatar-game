@@ -11,6 +11,8 @@ export interface Parte { color: string; tela: string; estampa: Estampa | null }
 export interface Arreglo { tela: string; estampa: Estampa | null; /** Sin valor: igual que el cuerpo de la prenda. */ mangas: Parte | null; detalle: Parte | null; calce: number; arremangue: number; /** 0 a 1; sin valor, lo que traiga la tela. */ transparencia: number | null; brillo: number | null; desgaste: number; arrugas: number }
 /** Dónde y cómo está puesta una prenda, respecto de su lugar ideal en el cuerpo. */
 export type Puesta = { id: string; dx: number; dy: number; dz: number; giro: [number, number, number, number]; escala: number; color: string } & Partial<Arreglo>
+/** Corrida menos que esto, la prenda sigue centrada en el cuerpo y no cambia de golpe la forma de apoyarse. */
+const EN_EJE = 0.03;
 export const EN_SU_LUGAR = { dx: 0, dy: 0, dz: 0, giro: [0, 0, 0, 1] as [number, number, number, number], escala: 1 };
 /** `asentar`: pasadas que emparejan el cambio de talle; las telas sueltas necesitan más. */
 export interface Tela { separacion: number; grosor: number; hundir: number; asentar?: number }
@@ -78,7 +80,7 @@ export class Prenda {
   readonly anillo: Uint8Array;
   readonly centro = new Float64Array(3);
   private ref: Uint16Array; private w: Float32Array; private d: Float32Array; private pesos: Float32Array;
-  private ajustada: Float32Array; private vec: Vecinos; private tmp: Float32Array; private empuje: Float32Array;
+  readonly ajustada: Float32Array; private vec: Vecinos; private tmp: Float32Array; private empuje: Float32Array;
 
   constructor(datos: ArrayBuffer, private indice: IndicePieza, cuerpo: Cuerpo) {
     const l = <T,>(n: string) => leer(datos, indice.campos, n) as unknown as T;
@@ -129,7 +131,7 @@ export class Prenda {
 
   /** En rincones como la axila la tela rebota entre dos pieles. Lo que sigue adentro se apoya sobre un punto de piel cercano que quede libre. */
   /** Puesta en su lugar, la mitad izquierda de la tela no pasa a la derecha: si pasara, se daría vuelta y se abriría un tajo. */
-  private sinCruzar(): void { const a = this.ajustada, p = this.pos; for (let j = 0; j < a.length; j += 3) if (Math.abs(a[j]) < 0.05) { const s = a[j] < -1e-4 ? -1 : a[j] > 1e-4 ? 1 : 0, m = Math.min(Math.abs(a[j]) * 0.3, 0.004); if (p[j] * s < m) p[j] = s * m; } }
+  private sinCruzar(dx: number): void { const a = this.ajustada, p = this.pos; for (let j = 0; j < a.length; j += 3) if (Math.abs(a[j]) < 0.05) { const s = a[j] < -1e-4 ? -1 : a[j] > 1e-4 ? 1 : 0, m = Math.min(Math.abs(a[j]) * 0.3, 0.004); if ((p[j] - dx) * s < m) p[j] = dx + s * m; } }
   private destrabar(c: Cuerpo, capas: Capas, t: Tela, enEje: boolean): void {
     const p = this.pos, n = c.normal, { ini, lista } = c.vec;
     const hondo = (x: number, y: number, z: number, pista: number) => { const b = c.grilla.cercano(x, y, z, 0.12, pista); return b < 0 ? 0 : -((x - c.pos[b * 3]) * n[b * 3] + (y - c.pos[b * 3 + 1]) * n[b * 3 + 1] + (z - c.pos[b * 3 + 2]) * n[b * 3 + 2]) - capas.hundido[b]; };
@@ -151,10 +153,20 @@ export class Prenda {
   }
 
   /** Con ropa suelta, la manga queda más cerca del torso que del brazo: cada tela se aparta solo de su propia parte del cuerpo. */
-  private holgado = false;
-  private ajena(c: Cuerpo, i: number, b: number): boolean { if (!this.holgado) return false; const w = this.pesosVivos, q = c.pesos, a = i * 6, d = b * 6; return Math.abs(w[a] + w[a + 1] + w[a + 2] + w[a + 3] - q[d] - q[d + 1] - q[d + 2] - q[d + 3]) > 128; }
+  private holgado = false; /** Lejos de su lugar, la manga ya no envuelve el brazo: se apoya en lo que tenga debajo. */ private corrida = false; /** Costados que quedaron dentro del cuerpo: no se ven y no empujan. */ private metida = new Uint8Array(0);
+  /** Prenda corrida: lo que quedó metido en el cuerpo sale hacia el lado que le toca (el frente adelante, la espalda atrás) y no hacia la piel más cercana, que puede ser la del lado contrario. */
+  private asomar(c: Cuerpo, capas: Capas, t: Tela): void {
+    const p = this.pos, g = this.normal, P = c.pos, N = c.normal, PASO = 0.015, m = this.metida.length ? this.metida.fill(0) : (this.metida = new Uint8Array(this.cantidad));
+    let b = -1; const fuera = (x: number, y: number, z: number) => { b = c.grilla.cercano(x, y, z, 0.2, b); if (b < 0) return 1; const k = b * 3; return (x - P[k]) * N[k] + (y - P[k + 1]) * N[k + 1] + (z - P[k + 2]) * N[k + 2] - t.separacion - capas.alto[b]; };
+    for (let i = 0; i < this.cantidad; i++) {
+      const j = i * 3, x = p[j], y = p[j + 1], z = p[j + 2]; b = this.cerca[i]; let a = fuera(x, y, z); if (a > -0.012 || b < 0) continue; const k = b * 3; if (a > -0.05 && N[k] * g[j] + N[k + 1] * g[j + 1] + N[k + 2] * g[j + 2] > 0.5) continue;
+      m[i] = 1; if (Math.abs(g[j + 2]) < 0.2) continue; const s = Math.sign(g[j + 2]) * PASO;
+      for (let n = 1; n <= 20; n++) { const e = fuera(x, y, z + n * s); if (e >= 0) { p[j + 2] = z + (n - e / (e - a)) * s; this.cerca[i] = b; m[i] = 0; break; } a = e; }
+    }
+  }
+  private ajena(c: Cuerpo, i: number, b: number): boolean { if (!this.holgado) return false; const w = this.pesosVivos, q = c.pesos, a = i * 6, d = b * 6, e = w[a] + w[a + 1] + w[a + 2] + w[a + 3] - q[d] - q[d + 1] - q[d + 2] - q[d + 3]; return e < -128 || (e > 128 && !this.corrida); }
   /** Punto de piel que le toca a un vértice: el más cercano, salvo que sea de otra parte del cuerpo. */
-  private propia(c: Cuerpo, i: number, b: number, p: ArrayLike<number> = this.pos, j = i * 3): number { if (b < 0 ? !this.holgado : !this.ajena(c, i, b)) return b; for (let k = 0; k < 3; k++) if (this.ref[i * 3 + k] < NB) { const q = c.caminar(p[j], p[j + 1], p[j + 2], this.ref[i * 3 + k]); if (!this.ajena(c, i, q)) return q; } return -1; }
+  private propia(c: Cuerpo, i: number, b: number, p: ArrayLike<number> = this.pos, j = i * 3): number { if (this.corrida && this.metida[i]) return -1; if (b < 0 ? !this.holgado : !this.ajena(c, i, b)) return b; for (let k = 0; k < 3; k++) if (this.ref[i * 3 + k] < NB) { const q = c.caminar(p[j], p[j + 1], p[j + 2], this.ref[i * 3 + k]); if (!this.ajena(c, i, q)) return q; } return -1; }
   private medir(c: Cuerpo): void { const p = this.pos, n = c.normal; for (let i = 0; i < this.cantidad; i++) { const j = i * 3, b = (this.cerca[i] = this.propia(c, i, c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, this.cerca[i]))), k = b * 3; this.distancia[i] = b < 0 ? 1 : (p[j] - c.pos[k]) * n[k] + (p[j + 1] - c.pos[k + 1]) * n[k + 1] + (p[j + 2] - c.pos[k + 2]) * n[k + 2]; } }
   /** Mitad de cada arista larga y centro de cada triángulo grande: ahí la tela tirante puede cortar la piel aunque sus puntas estén afuera. */
   *medios(c: Cuerpo, solo?: Uint8Array): Generator<[number, number, number, number, number]> {
@@ -202,8 +214,9 @@ export class Prenda {
       p[i] = o[0] + u + w * tx + y * tz - z * ty + q.dx; p[i + 1] = o[1] + v + w * ty + z * tx - x * tz + q.dy; p[i + 2] = o[2] + s + w * tz + x * ty - y * tx + q.dz;
     }
     normales(p, this.triForma, this.normal);
-    const enEje = Math.abs(q.giro[3]) > 0.9999 && Math.abs(q.dx) < 0.001;
-    const f = this.empuje;
+    const enEje = Math.abs(q.giro[3]) > 0.9999 && Math.abs(q.dx) < EN_EJE;
+    const f = this.empuje, lejos = Math.hypot(q.dx, q.dy, q.dz); this.corrida = t.separacion >= 0 && (lejos > 0.09 || Math.abs(q.dz) > 0.045 || Math.abs(q.giro[3]) < 0.985);
+    if (this.corrida) { this.asomar(c, capas, t); normales(p, this.triForma, this.normal); }
     for (let pasada = 0; pasada < pasadas; pasada++) {
       f.fill(0); let hubo = false;
       for (let i = 0; i < this.cantidad; i++) {
@@ -227,7 +240,7 @@ export class Prenda {
       // Las dos primeras pasadas reparten el empuje para que la tela no quede con picos
       if (pasada < 2) suavizar(f, 3, this.vec, this.tmp, 0.35);
       for (let i = 0; i < p.length; i++) p[i] += f[i];
-      if (enEje) this.sinCruzar();
+      if (enEje) this.sinCruzar(q.dx);
     }
     if (!borrador && t.separacion >= 0) this.destrabar(c, capas, t, enEje);
     if (t.separacion >= 0) {
