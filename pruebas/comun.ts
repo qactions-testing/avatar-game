@@ -1,0 +1,15 @@
+import { readFileSync } from 'node:fs';
+import { Cuerpo } from '../src/cuerpo/cuerpo.ts';
+import type { Indice } from '../src/nucleo/binario.ts';
+import { Prenda, type Tela } from '../src/prendas/prenda.ts';
+const R = new URL('../public/f3/', import.meta.url), bin = (n: string) => { const b = readFileSync(new URL(n, R)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; };
+export const indice = JSON.parse(readFileSync(new URL('indice.json', R), 'utf8')) as Indice;
+export const catalogo = JSON.parse(readFileSync(new URL('../contenido/prendas.json', import.meta.url), 'utf8')) as { id: string; capa: string; colores: string[]; molde?: string; tela: Tela }[];
+export const cuerpo = () => new Cuerpo(bin(indice.cuerpo.archivo), indice.cuerpo);
+export const prenda = (id: string, c: Cuerpo) => new Prenda(bin(indice.piezas[id].archivo), indice.piezas[id], c);
+/** Seis cuerpos muy distintos: la matriz pedida para probar talles. */
+export const CUERPOS: Record<string, Record<string, number>> = {
+  base: {}, caderaAncha: { cadera: 1, gluteos: 1, muslos: 1, cintura: -0.6 }, bustoGrande: { busto: 1, alturaBusto: 0.5, cintura: -0.8 },
+  alta: { altura: 1, piernas: 1, peso: -0.7, cuello: 0.6 }, baja: { altura: -1, piernas: -0.6, peso: 0.5 }, grande: { peso: 1, abdomen: 1, brazos: 1, hombros: 0.8, busto: 0.7 },
+};
+export const alto = (c: Cuerpo, n: number) => { let a = -1e9, b = 1e9; for (let i = 1; i < n * 3; i += 3) { a = Math.max(a, c.pos[i]); b = Math.min(b, c.pos[i]); } return a - b; };

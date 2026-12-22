@@ -1,0 +1,247 @@
+import * as THREE from 'three';
+import catalogo from '../../contenido/prendas.json';
+import { Cuerpo, NB } from '../cuerpo/cuerpo.ts';
+import type { Indice } from '../nucleo/binario.ts';
+import type { Personaje, Tatuaje } from '../nucleo/estado.ts';
+import { Pelo, SECTORES } from '../pelo/pelo.ts';
+import type { Ancla } from '../pintura/desplegar.ts';
+import { Capas, EN_SU_LUGAR, Prenda, type Puesta, type Tela } from '../prendas/prenda.ts';
+import { Relieve } from '../render/relieve.ts';
+import { fragmento, fragmentoFinal, fragmentoPiso, vertice, verticeFinal } from '../render/shaders.ts';
+import { Tinta } from '../render/tinta.ts';
+
+// Los colores se eligen y se mezclan tal como se ven en pantalla, como en una ilustración.
+THREE.ColorManagement.enabled = false;
+export type Vista = 'frente' | 'espalda' | 'izquierda' | 'derecha' | 'arriba' | 'abajo' | 'cara' | 'manos' | 'pies';
+export type Seleccion = { tipo: 'prenda'; id: string } | { tipo: 'tatuaje'; n: number } | null;
+export const FICHAS = new Map(catalogo.map((f) => [f.id, f]));
+const FIJAS = { ojos: { modo: 'OJO', zona: 0.88 }, cejas: { modo: 'RECORTE', zona: 0.92 }, pestanas: { modo: 'RECORTE', zona: 0.96 } } as const;
+interface Pieza { prenda: Prenda; malla: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; relieve?: Relieve }
+const RADIO = 0.62, LEJOS = 0.4;
+export interface Avisos { seleccion(s: Seleccion): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; quitar(id: string): void }
+
+export class Escena {
+  private render: THREE.WebGLRenderer; private escena = new THREE.Scene(); private grupo = new THREE.Group();
+  private camara = new THREE.PerspectiveCamera(24, 1, 0.1, 20); private destino: THREE.WebGLRenderTarget; private final: THREE.ShaderMaterial;
+  private cuadro = new THREE.Scene(); private camaraCuadro = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private observador: ResizeObserver;
+  private pedido = 0; private antes = 0; private sucio = { cuerpo: true, ropa: true, pelo: true, tinta: true };
+  cuerpo!: Cuerpo; private capas = new Capas(); private pelo!: Pelo; private tinta!: Tinta; private piezas = new Map<string, Pieza>(); private piel!: Pieza['malla']; private melena!: Pieza['malla'];
+  private texturas = new Map<string, THREE.Texture>(); private indice!: Indice; private piso!: THREE.Mesh; private pj: Personaje | null = null; private pendientes = new Set<string>();
+  // Cámara: giro de plataforma, altura (-90° nadir, 90° cenital), distancia y punto de mira
+  private cam = { giro: 0, alto: 0, dist: 5, y: 0.9, x: 0 }; private meta = { ...this.cam }; private vel = 0; private animando = false; private vista_: Vista = 'frente';
+  seleccion: Seleccion = null; iman = false; readonly tiempos = { cuerpo: 0, ropa: 0, pelo: 0, tinta: 0, dibujo: 0, cuadros: 0 };
+  private punteros = new Map<number, { x: number; y: number }>(); private gesto: { modo: 'girar' | 'mover'; x0: number; y0: number; movio: boolean; x: number; y: number; t: number } | null = null; private pinza = 0;
+  private vivo = true;
+
+  constructor(private lienzo: HTMLCanvasElement, private avisos: Avisos) {
+    this.render = new THREE.WebGLRenderer({ canvas: lienzo, alpha: true, antialias: false, powerPreference: 'high-performance' });
+    this.render.outputColorSpace = THREE.LinearSRGBColorSpace;
+    this.destino = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 4 }); this.destino.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+    this.final = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: verticeFinal, fragmentShader: fragmentoFinal, depthTest: false, blending: THREE.NoBlending,
+      uniforms: { tColor: { value: this.destino.textures[0] }, tLinea: { value: this.destino.textures[1] }, tProf: { value: this.destino.depthTexture }, paso: { value: new THREE.Vector2() }, cerca: { value: this.camara.near }, lejos: { value: this.camara.far } } });
+    this.cuadro.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.final)); this.escena.add(this.grupo);
+    this.observador = new ResizeObserver(this.medir); this.observador.observe(lienzo);
+    lienzo.addEventListener('pointerdown', this.abajo); lienzo.addEventListener('pointermove', this.mover); lienzo.addEventListener('pointerup', this.arriba); lienzo.addEventListener('pointercancel', this.arriba); lienzo.addEventListener('wheel', this.rueda, { passive: false });
+  }
+
+  // ---------- Carga ----------
+  async cargar(ruta: string): Promise<void> {
+    this.ruta = ruta; const bin = async (n: string) => { const r = await fetch(`${ruta}/${n}`); if (!r.ok) throw new Error(`${n}: ${r.status}`); return r.arrayBuffer(); }; this.bin = bin;
+    this.indice = JSON.parse(new TextDecoder().decode(await bin('indice.json'))) as Indice;
+    const [datos] = await Promise.all([bin(this.indice.cuerpo.archivo), ...['piel', 'pelo', 'tatuaje_flor'].map((n) => this.textura(n))]);
+    this.cuerpo = new Cuerpo(datos, this.indice.cuerpo); const c = this.cuerpo;
+    this.pelo = new Pelo(c); this.tinta = new Tinta(c, { flor: this.texturas.get('tatuaje_flor')! });
+    const n = c.mapa.length, col = new Uint8Array(n * 4), casco = new Float32Array(n), canon = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const v = c.mapa[i]; for (let k = 0; k < 4; k++) col[i * 4 + k] = c.color[v * 4 + k]; casco[i] = this.pelo.casco[v]; for (let k = 0; k < 3; k++) canon[i * 3 + k] = c.base[v * 3 + k]; if (c.pesos[v * 6] + c.pesos[v * 6 + 1] + c.pesos[v * 6 + 2] + c.pesos[v * 6 + 3] > 100) canon[i * 3 + 2] = 3; /* los brazos no llevan segunda piel */ }
+    const g = this.geometria(n, c.uv, c.tri); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('cascoV', new THREE.BufferAttribute(casco, 1)); g.setAttribute('canon', new THREE.BufferAttribute(canon, 3));
+    this.piel = new THREE.Mesh(g, this.material('PIEL', 0.2, 'piel', THREE.FrontSide));
+    let by = 0, bz = -9; for (let i = 0; i < NB; i++) { const y = c.base[i * 3 + 1], z = c.base[i * 3 + 2]; if (y > 1.2 && y < 1.4 && Math.abs(c.base[i * 3]) < 0.15 && z > bz) { bz = z; by = y; } }
+    const u = this.piel.material.uniforms; (u.interior.value as THREE.Vector4).set(by - 0.075, by + 0.04, 0.8, 0.99); u.tinta.value = this.tinta.destino.texture;
+    const p = this.pelo, gp = new THREE.BufferGeometry(), nv = p.uv.length / 2, cp = new Float32Array(nv * 4).fill(1); for (let i = 0; i < nv; i++) cp[i * 4] = p.sector[i] / 2;
+    gp.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); gp.setAttribute('normal', new THREE.BufferAttribute(p.normal, 3)); gp.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2)); gp.setAttribute('color', new THREE.BufferAttribute(cp, 4)); gp.setIndex(new THREE.BufferAttribute(p.tri, 1));
+    this.melena = new THREE.Mesh(gp, this.material('PELO', 0.6, 'pelo', THREE.DoubleSide));
+    this.piso = new THREE.Mesh(new THREE.CylinderGeometry(RADIO, RADIO, 0.05, 72, 1).translate(0, -0.0255, 0), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertice, fragmentShader: fragmentoPiso, blending: THREE.NoBlending, side: THREE.DoubleSide, uniforms: { desdeAbajo: { value: 0 }, radio: { value: RADIO }, capa: { value: 0 } } }));
+    for (const m of [this.piel, this.melena, this.piso]) { m.frustumCulled = false; this.grupo.add(m); }
+    await Promise.all(Object.keys(FIJAS).map((id) => this.pieza(id)));
+    this.vista('frente'); Object.assign(this.cam, this.meta);
+  }
+  private ruta = ''; private bin!: (n: string) => Promise<ArrayBuffer>;
+  private async textura(n: string): Promise<THREE.Texture> {
+    const t = await new THREE.TextureLoader().loadAsync(`${this.ruta}/${n}.webp`); t.flipY = n.startsWith('tatuaje'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; this.texturas.set(n, t); return t;
+  }
+  private geometria(n: number, uv: Float32Array, tri: Uint16Array): THREE.BufferGeometry {
+    const g = new THREE.BufferGeometry(); for (const [k, m] of [['position', 3], ['normal', 3], ['canon', 3]] as const) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * m), m));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(tri, 1)); return g;
+  }
+  private material(modo: string, zona: number, mapa: string, lados: THREE.Side): THREE.ShaderMaterial {
+    const C = (c: string) => ({ value: new THREE.Color(c) });
+    return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertice, fragmentShader: fragmento, side: lados, blending: THREE.NoBlending, defines: { [modo]: '' }, uniforms: {
+      mapa: { value: this.texturas.get(mapa) }, tinta: { value: null }, relieve: { value: null }, hayRelieve: { value: 0 }, fuerza: { value: 0 }, difuso: { value: 0 }, base: C('#1c1210'), base2: C('#ffffff'), seleccion: C('#000000'), labios: C('#c4504a'), parpado: C('#4a2a22'),
+      interior: { value: new THREE.Vector4() }, casco: { value: 1 }, pelos: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color()] }, zona: { value: zona }, satinado: { value: 1 }, textura: { value: 1 }, capa: { value: 0 }, giroCuerpo: { value: this.grupo.matrixWorld } } });
+  }
+  /** Las prendas se bajan recién cuando se usan. */
+  private async pieza(id: string): Promise<void> {
+    if (this.piezas.has(id) || this.pendientes.has(id)) return; this.pendientes.add(id);
+    const [d] = await Promise.all([this.bin(this.indice.piezas[id].archivo), this.textura(id)]); if (!this.vivo) return;
+    const prenda = new Prenda(d, this.indice.piezas[id], this.cuerpo), f = FIJAS[id as keyof typeof FIJAS], n = [...FICHAS.keys()].indexOf(id);
+    const malla = new THREE.Mesh(this.geometria(prenda.mapa.length, prenda.uv, prenda.tri), f ? this.material(f.modo, f.zona, id, f.modo === 'OJO' ? THREE.FrontSide : THREE.DoubleSide) : this.material('TELA', 0.3 + n * 0.035, id, THREE.DoubleSide));
+    malla.frustumCulled = false; malla.name = id; const q: Pieza = { prenda, malla }; const ficha = FICHAS.get(id);
+    if (ficha) { const u = malla.material.uniforms; u.fuerza.value = ficha.relieve; u.difuso.value = ficha.difuso; u.textura.value = ficha.textura; u.satinado.value = ficha.satinado; (u.base2.value as THREE.Color).set(ficha.color2); if (ficha.relieve) { q.relieve = new Relieve(); u.relieve.value = q.relieve.destino.texture; } }
+    this.piezas.set(id, q); this.pendientes.delete(id); this.grupo.add(malla); this.sucio.cuerpo = true; this.pedir();
+  }
+
+  // ---------- Estado ----------
+  async aplicar(p: Personaje): Promise<void> {
+    const a = this.pj; this.pj = p; const cambio = <K extends keyof Personaje>(k: K) => !a || a[k] !== p[k];
+    const moldes = (x: Personaje | null) => x?.puestas.map((q) => (this.enSuLugar(q) ? FICHAS.get(q.id)?.molde ?? '' : '')).join();
+    if (cambio('cuerpo') || moldes(a) !== moldes(p)) this.sucio.cuerpo = true;
+    if (cambio('puestas')) this.sucio.ropa = true;
+    if (cambio('pelo')) this.sucio.pelo = true;
+    if (cambio('tatuajes')) this.sucio.tinta = true;
+    const u = this.piel.material.uniforms; (u.base.value as THREE.Color).set(p.piel); (u.parpado.value as THREE.Color).set(p.piel).multiplyScalar(0.42);
+    for (const m of [this.piel, this.melena]) SECTORES.forEach((s, i) => (m.material.uniforms.pelos.value as THREE.Color[])[i].set(p.pelo[s].color));
+    this.pedir(); await Promise.all(p.puestas.map((q) => this.pieza(q.id)));
+  }
+  private enSuLugar(q: Puesta): boolean { return Math.hypot(q.dx, q.dy, q.dz) < 0.04; }
+  elegir(s: Seleccion): void { this.seleccion = s; this.pedir(); }
+
+  private recalcular(): void {
+    const p = this.pj; if (!p) return; const s = this.sucio, c = this.cuerpo, crono = (k: 'cuerpo' | 'ropa' | 'pelo' | 'tinta', f: () => void) => { const t = performance.now(); f(); this.tiempos[k] = performance.now() - t; };
+    if (s.cuerpo) crono('cuerpo', () => {
+      const m: Record<string, number> = {}; for (const q of p.puestas) { const f = FICHAS.get(q.id); if (f?.molde && this.enSuLugar(q)) m[f.molde] = 1; }
+      c.calcular(p.cuerpo, m); for (const [id, q] of this.piezas) q.prenda.ajustar(c, (FICHAS.get(id)?.tela as Tela | undefined)?.asentar); s.ropa = s.pelo = s.tinta = true;
+    });
+    if (s.ropa) crono('ropa', () => {
+      this.capas.limpiar(); const abajo: Prenda[] = []; let n = 0;
+      for (const [id, q] of this.piezas) if (id in FIJAS) { if (s.cuerpo) { q.prenda.colocar(c, this.capas, { id, ...EN_SU_LUGAR, color: '' }, { separacion: -1, grosor: 0, hundir: 0 }); this.subir(q); } } else q.malla.visible = false;
+      for (const q of p.puestas) {
+        const z = this.piezas.get(q.id), f = FICHAS.get(q.id); if (!z || !f) continue;
+        z.prenda.colocar(c, this.capas, q, f.tela); this.capas.sumar(z.prenda, c, f.tela); z.malla.visible = true; this.subir(z);
+        const u = z.malla.material.uniforms; (u.base.value as THREE.Color).set(q.color); u.capa.value = ++n;
+        if (z.relieve) u.hayRelieve.value = abajo.length && z.relieve.dibujar(this.render, abajo) ? 1 : 0;
+        abajo.push(z.prenda);
+      }
+      // La piel tapada se hunde unos milímetros
+      const g = this.piel.geometry, P = g.getAttribute('position') as THREE.BufferAttribute, N = g.getAttribute('normal') as THREE.BufferAttribute, pa = P.array, na = N.array, h = this.capas.hundido;
+      for (let i = 0; i < c.mapa.length; i++) { const v = c.mapa[i]; for (let k = 0; k < 3; k++) { na[i * 3 + k] = c.normal[v * 3 + k]; pa[i * 3 + k] = c.pos[v * 3 + k] - c.normal[v * 3 + k] * h[v]; } }
+      P.needsUpdate = N.needsUpdate = true;
+      const arriba = p.puestas.some((q) => ['corpino', 'remera', 'vestido'].includes(q.id) && this.enSuLugar(q)); const it = this.piel.material.uniforms.interior.value as THREE.Vector4; it.y = arriba ? it.x - 1 : it.x + 0.115; it.w = p.puestas.some((q) => ['faja', 'jean'].includes(q.id) && this.enSuLugar(q)) ? 0 : 0.99;
+    });
+    // Durante un arrastre el pelo espera a que se suelte la prenda
+    if (s.pelo || (s.ropa && this.gesto?.modo !== 'mover')) crono('pelo', () => { this.pelo.generar(c, this.capas, p.pelo); for (const k of ['position', 'normal']) (this.melena.geometry.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true; });
+    if (s.tinta) crono('tinta', () => this.tinta.dibujar(this.render, p.tatuajes));
+    this.sucio = { cuerpo: false, ropa: false, pelo: false, tinta: false };
+  }
+  private subir(z: Pieza): void {
+    const q = z.prenda, g = z.malla.geometry, A = (n: string) => g.getAttribute(n) as THREE.BufferAttribute, P = A('position'), N = A('normal'), K = A('canon'), C = A('color'), col = this.cuerpo.color;
+    for (let i = 0; i < q.mapa.length; i++) { const v = q.mapa[i]; for (let k = 0; k < 3; k++) { P.array[i * 3 + k] = q.pos[v * 3 + k]; N.array[i * 3 + k] = q.normal[v * 3 + k]; K.array[i * 3 + k] = q.canon[v * 3 + k]; } const b = q.cerca[v]; C.array[i * 4 + 3] = b < 0 ? 1 : 0.35 + (0.65 * col[b * 4 + 3]) / 255; }
+    P.needsUpdate = N.needsUpdate = K.needsUpdate = C.needsUpdate = true;
+  }
+
+  // ---------- Cámara ----------
+  vista(v: Vista): void {
+    this.vista_ = v; const c = this.cuerpo; if (!c) return; let tope = 0, my = 0; for (let i = 1; i < NB * 3; i += 3) tope = Math.max(tope, c.pos[i] || c.base[i]);
+    const tan = Math.tan((this.camara.fov * Math.PI) / 360), asp = this.camara.aspect, d = (alto: number, ancho: number) => Math.max(alto, ancho / asp) / 2 / tan; my = tope / 2;
+    // Aire arriba para los botones de vista y abajo para la plataforma
+    const alto = Math.max(200, this.lienzo.clientHeight), F = (alto / (alto - 84)) * 1.1, ent = d(tope * F, 1.1), ym = my + (16 / alto) * tope * F;
+    const G: Record<Vista, [number, number, number, number]> = { frente: [0, 0, ym, ent], espalda: [180, 0, ym, ent], izquierda: [90, 0, ym, ent], derecha: [-90, 0, ym, ent], arriba: [0, 90, my, d(1.5, 1.4) + my], abajo: [0, -90, my, d(1.5, 1.4) + my], cara: [0, 0, tope - 0.16, d(0.46, 0.42)], manos: [0, 5, tope * 0.46, d(0.5, 1.05)], pies: [25, 18, 0.12, d(0.42, 0.6)] };
+    const [g, a, y, r] = G[v]; const vuelta = Math.round((this.meta.giro - g) / 360) * 360; Object.assign(this.meta, { giro: g + vuelta, alto: a, y, dist: r }); this.vel = 0; this.animando = true; this.pedir();
+  }
+  /** Coloca la cámara sin animación, para capturas y pruebas. */
+  fijar(giro: number, alto: number): void { this.meta.giro = giro; this.meta.alto = alto; Object.assign(this.cam, this.meta); this.pedir(); }
+  asentar(): void { Object.assign(this.cam, this.meta); this.vel = 0; this.pedir(); }
+  private ubicar(): void {
+    const c = this.cam, a = (c.alto * Math.PI) / 180, r = c.dist; this.grupo.rotation.y = (-c.giro * Math.PI) / 180;
+    this.camara.up.set(0, Math.cos(a), -Math.sin(a)); this.camara.position.set(0, c.y + Math.sin(a) * r, Math.cos(a) * r); this.camara.lookAt(0, c.y, 0); this.grupo.updateMatrixWorld(); this.camara.updateMatrixWorld();
+    if (this.piso) (this.piso.material as THREE.ShaderMaterial).uniforms.desdeAbajo.value = this.camara.position.y < 0 ? 1 : 0;
+  }
+  private medir = () => {
+    const w = this.lienzo.clientWidth, h = this.lienzo.clientHeight; if (!w || !h) return; const dpr = Math.min(window.devicePixelRatio, 2);
+    this.render.setPixelRatio(dpr); this.render.setSize(w, h, false); this.destino.setSize(Math.round(w * dpr), Math.round(h * dpr)); this.camara.aspect = w / h; this.camara.updateProjectionMatrix(); this.vista(this.vista_); this.asentar();
+  };
+
+  // ---------- Punteros ----------
+  private rayo(x: number, y: number): THREE.Raycaster {
+    const b = this.lienzo.getBoundingClientRect(), r = new THREE.Raycaster(); this.ubicar(); r.setFromCamera(new THREE.Vector2(((x - b.left) / b.width) * 2 - 1, 1 - ((y - b.top) / b.height) * 2), this.camara); return r;
+  }
+  private tocar(x: number, y: number): { s: Seleccion; ancla?: Ancla } {
+    const ms = [this.piel, ...this.pj!.puestas.map((q) => this.piezas.get(q.id)?.malla).filter((m) => !!m)]; for (const m of ms) { m.geometry.boundingSphere = null; }
+    const h = this.rayo(x, y).intersectObjects(ms, false)[0]; if (!h) return { s: null }; if (h.object !== this.piel) return { s: { tipo: 'prenda', id: h.object.name } };
+    const ancla = this.comoAncla(h); let n = -1, md = 1e9; const p = new THREE.Vector3(); const l = this.grupo.worldToLocal(h.point.clone());
+    this.pj!.tatuajes.forEach((t, i) => { const d = this.punto(t.ancla, p).distanceTo(l); if (d < t.tam * 0.45 && d < md) { md = d; n = i; } });
+    return { s: n >= 0 ? { tipo: 'tatuaje', n } : null, ancla };
+  }
+  private comoAncla(h: THREE.Intersection): Ancla {
+    const c = this.cuerpo, t = h.faceIndex! , v = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(this.piel.geometry.getAttribute('position') as THREE.BufferAttribute, c.tri[t * 3 + k]));
+    const b = new THREE.Triangle(v[0], v[1], v[2]).getBarycoord(this.grupo.worldToLocal(h.point.clone()), new THREE.Vector3())!; return { tri: t, a: b.y, b: b.z };
+  }
+  private punto(a: Ancla, s: THREE.Vector3): THREE.Vector3 { const t = this.cuerpo.triForma, P = this.cuerpo.pos, w = [1 - a.a - a.b, a.a, a.b]; s.set(0, 0, 0); for (let k = 0; k < 3; k++) { const v = t[a.tri * 3 + k] * 3; s.x += w[k] * P[v]; s.y += w[k] * P[v + 1]; s.z += w[k] * P[v + 2]; } return s; }
+  /** Ancla de la piel bajo un punto de pantalla, si lo hay. */
+  anclaEn(x: number, y: number): Ancla | null { this.piel.geometry.boundingSphere = null; const h = this.rayo(x, y).intersectObject(this.piel, false)[0]; return h ? this.comoAncla(h) : null; }
+
+  tatuajeEnPantalla(t: Tatuaje): { x: number; y: number } { this.ubicar(); const b = this.lienzo.getBoundingClientRect(), v = this.grupo.localToWorld(this.punto(t.ancla, new THREE.Vector3())).project(this.camara); return { x: b.left + ((v.x + 1) / 2) * b.width, y: b.top + ((1 - v.y) / 2) * b.height }; }
+  /** Lugar de arranque de un tatuaje: la cara externa del brazo que se ve. */
+  anclaInicial(): Ancla { const c = this.cuerpo, P = c.pos; let m = 0, md = 1e9, tope = 0; for (let i = 1; i < NB * 3; i += 3) tope = Math.max(tope, P[i]); for (let t = 0; t < c.triForma.length; t += 3) { const v = c.triForma[t] * 3, d = Math.hypot(P[v] - 0.42, P[v + 1] - tope * 0.67, (P[v + 2] - 0.03) * 0.5); if (d < md) { md = d; m = t / 3; } } return { tri: m, a: 1 / 3, b: 1 / 3 }; }
+
+  private centroDe(q: Puesta): THREE.Vector3 { const o = this.piezas.get(q.id)!.prenda.centro; return new THREE.Vector3(o[0] + q.dx, o[1] + q.dy, o[2] + q.dz); }
+  /** Centro de la prenda en píxeles de pantalla. */
+  enPantalla(id: string): { x: number; y: number } | null {
+    const q = this.pj?.puestas.find((k) => k.id === id); if (!q || !this.piezas.has(id)) return null; this.ubicar(); const b = this.lienzo.getBoundingClientRect(), v = this.grupo.localToWorld(this.centroDe(q)).project(this.camara);
+    return { x: b.left + ((v.x + 1) / 2) * b.width, y: b.top + ((1 - v.y) / 2) * b.height };
+  }
+  /** Desplaza la prenda exactamente (px, py) píxeles en el plano de la pantalla. */
+  correr(q: Puesta, px: number, py: number): Puesta {
+    this.ubicar(); const b = this.lienzo.getBoundingClientRect(), v = this.grupo.localToWorld(this.centroDe(q)).project(this.camara); v.x += (px * 2) / b.width; v.y -= (py * 2) / b.height;
+    const n = this.grupo.worldToLocal(v.unproject(this.camara)), o = this.piezas.get(q.id)!.prenda.centro; return { ...q, dx: n.x - o[0], dy: n.y - o[1], dz: n.z - o[2] };
+  }
+  lejos(q: Puesta): boolean { return Math.hypot(q.dx, q.dy, q.dz) > LEJOS; }
+  /** Gira alrededor del eje que apunta a la cámara. */
+  girarPrenda(q: Puesta, grados: number): Puesta { this.ubicar(); const e = this.camara.getWorldDirection(new THREE.Vector3()).negate().transformDirection(this.grupo.matrixWorld.clone().invert()); const r = new THREE.Quaternion().setFromAxisAngle(e, (grados * Math.PI) / 180).multiply(new THREE.Quaternion(...q.giro)); return { ...q, giro: [r.x, r.y, r.z, r.w] }; }
+
+  private abajo = (e: PointerEvent) => {
+    if (!this.pj) return; this.lienzo.setPointerCapture(e.pointerId); this.punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.punteros.size === 2) { this.gesto = null; this.pinza = this.separacion(); return; }
+    // Solo se arrastra lo que ya está seleccionado; todo lo demás gira la plataforma
+    const s = this.seleccion, t = s ? this.tocar(e.clientX, e.clientY).s : null, igual = s && t && (s.tipo === 'prenda' ? t.tipo === 'prenda' && t.id === s.id : t.tipo === 'tatuaje' && t.n === s.n);
+    this.gesto = { modo: igual ? 'mover' : 'girar', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, movio: false, t: e.timeStamp }; this.vel = 0;
+  };
+  private mover = (e: PointerEvent) => {
+    if (!this.punteros.has(e.pointerId)) return; this.punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (this.punteros.size === 2) { const d = this.separacion(); this.acercar(this.pinza / d); this.pinza = d; return; }
+    const g = this.gesto; if (!g) return; if (!g.movio && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 4) return; g.movio = true;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY;
+    if (g.modo === 'girar') { const k = 0.35 * Math.min(1, this.cam.dist / 3); this.meta.giro -= dx * k; this.meta.alto = Math.max(-90, Math.min(90, this.meta.alto + dy * k)); this.vel = (-dx * k) / Math.max(1, e.timeStamp - g.t); g.t = e.timeStamp; this.cam.giro = this.meta.giro; this.cam.alto = this.meta.alto; this.pedir(); return; }
+    const s = this.seleccion; if (s?.tipo === 'prenda') { const q = this.pj!.puestas.find((k) => k.id === s.id); if (q) this.avisos.puesta(s.id, this.correr(q, dx, dy)); }
+    if (s?.tipo === 'tatuaje') { const a = this.anclaEn(e.clientX, e.clientY); if (a) this.avisos.tatuaje(s.n, { ancla: a }); }
+  };
+  private arriba = (e: PointerEvent) => {
+    if (!this.punteros.delete(e.pointerId)) return; const g = this.gesto; this.gesto = null; if (!g || !this.pj) return;
+    if (!g.movio) { this.avisos.seleccion(this.tocar(e.clientX, e.clientY).s); return; }
+    if (g.modo === 'mover') { const s = this.seleccion, q = s?.tipo === 'prenda' && this.pj.puestas.find((k) => k.id === s.id); if (q) this.soltar(q); this.sucio.ropa = true; } else if (e.timeStamp - g.t > 80) this.vel = 0;
+    this.pedir();
+  };
+  /** Al soltar: lejos del cuerpo vuelve al ropero; con imán, a su lugar. */
+  soltar(q: Puesta): void { if (this.lejos(q)) this.avisos.quitar(q.id); else if (this.iman) this.avisos.puesta(q.id, { ...q, ...EN_SU_LUGAR }); }
+  private separacion(): number { const [a, b] = [...this.punteros.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
+  private rueda = (e: WheelEvent) => { e.preventDefault(); this.acercar(Math.exp(e.deltaY * 0.0012)); };
+  acercar(f: number): void { this.meta.dist = Math.max(0.7, Math.min(9, this.meta.dist * f)); this.animando = true; this.pedir(); }
+
+  // ---------- Dibujo: solo cuando algo cambia ----------
+  pedir = () => { if (!this.pedido && this.vivo) this.pedido = requestAnimationFrame(this.dibujar); };
+  private dibujar = (t: number) => {
+    this.pedido = 0; if (!this.cuerpo || !this.pj) return; const dt = Math.min(50, t - this.antes || 16); this.antes = t;
+    if (!this.gesto && Math.abs(this.vel) > 0.002) { this.meta.giro += this.vel * dt; this.cam.giro = this.meta.giro; this.vel *= Math.exp(-dt / 260); this.pedir(); }
+    if (this.animando) { const k = 1 - Math.exp(-dt / 90); let q = 0; for (const e of ['giro', 'alto', 'dist', 'y'] as const) { const d = this.meta[e] - this.cam[e]; this.cam[e] += d * k; q = Math.max(q, Math.abs(d)); } if (q > 0.002) this.pedir(); else { Object.assign(this.cam, this.meta); this.animando = false; } }
+    this.recalcular(); this.ubicar();
+    const s = this.seleccion; for (const [id, z] of this.piezas) (z.malla.material.uniforms.seleccion.value as THREE.Color).set(s?.tipo === 'prenda' && s.id === id ? '#ff4f93' : '#000000');
+    const ini = performance.now(), g = 0.75 * Math.max(1, this.destino.height / 900) * THREE.MathUtils.clamp(2.4 / this.cam.dist, 0.55, 1.1);
+    (this.final.uniforms.paso.value as THREE.Vector2).set(g / this.destino.width, g / this.destino.height); this.render.setClearColor(0, 0);
+    this.render.setRenderTarget(this.destino); this.render.clear(); this.render.render(this.escena, this.camara); this.render.setRenderTarget(null); this.render.render(this.cuadro, this.camaraCuadro); this.tiempos.dibujo = performance.now() - ini; this.tiempos.cuadros++;
+  };
+  liberar(): void {
+    this.vivo = false; cancelAnimationFrame(this.pedido); this.observador.disconnect(); const l = this.lienzo;
+    l.removeEventListener('pointerdown', this.abajo); l.removeEventListener('pointermove', this.mover); l.removeEventListener('pointerup', this.arriba); l.removeEventListener('pointercancel', this.arriba); l.removeEventListener('wheel', this.rueda);
+    this.grupo.traverse((o) => { if (o instanceof THREE.Mesh) { (o.geometry as THREE.BufferGeometry).dispose(); (o.material as THREE.Material).dispose(); } }); for (const z of this.piezas.values()) z.relieve?.liberar();
+    this.tinta?.liberar(); for (const t of this.texturas.values()) t.dispose(); this.destino.dispose(); this.final.dispose(); this.render.dispose();
+  }
+}

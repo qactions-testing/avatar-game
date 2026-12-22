@@ -1,0 +1,8 @@
+[
+  { "id": "corpino", "nombre": "Corpiño con realce", "capa": "interior", "colores": ["#f3e9e2", "#1f1b22", "#c24a63"], "color2": "#ffffff", "molde": "realce", "tela": { "separacion": 0.0012, "grosor": 0.0022, "hundir": 0.005 }, "relieve": 0, "difuso": 0, "textura": 0.7, "satinado": 0.35 },
+  { "id": "faja", "nombre": "Faja alta", "capa": "interior", "colores": ["#e4c3ae", "#1f1b22", "#8a3a55"], "color2": "#1f1b22", "molde": "faja", "tela": { "separacion": 0.001, "grosor": 0.0012, "hundir": 0.005 }, "relieve": 0, "difuso": 0, "textura": 0.35, "satinado": 0.3 },
+  { "id": "zapatillas", "nombre": "Zapatillas sin cordones", "capa": "calzado", "colores": ["#3a3f52", "#b3202f", "#efe9e0"], "color2": "#f6f2ec", "tela": { "separacion": 0.001, "grosor": 0.002, "hundir": 0.014 }, "relieve": 0, "difuso": 0, "textura": 0.8, "satinado": 0.1 },
+  { "id": "jean", "nombre": "Jean ajustado", "capa": "exterior", "colores": ["#4a6a96", "#23262f", "#d9d6cf"], "color2": "#c99a4a", "tela": { "separacion": 0.003, "grosor": 0.0015, "hundir": 0.008 }, "relieve": 0.1, "difuso": 3.5, "textura": 0.9, "satinado": 0.05 },
+  { "id": "remera", "nombre": "Remera de algodón", "capa": "exterior", "colores": ["#f4f1ec", "#c2255c", "#2b4fa8"], "color2": "#ffffff", "tela": { "separacion": 0.004, "grosor": 0.001, "hundir": 0.008 }, "relieve": 0.5, "difuso": 3.6, "textura": 0.3, "satinado": 0.08 },
+  { "id": "vestido", "nombre": "Vestido de satén", "capa": "exterior", "colores": ["#2f9a3a", "#b3202f", "#2b4fa8"], "color2": "#ffffff", "tela": { "separacion": 0.003, "grosor": 0.001, "hundir": 0.008, "asentar": 14 }, "relieve": 0.7, "difuso": 3.3, "textura": 0.25, "satinado": 1 }
+]

@@ -1,13 +1,14 @@
 {
   "name": "avatar-game",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node pruebas/capturas_fase2.cjs"
+    "test": "node --experimental-transform-types --no-warnings --test pruebas/*.test.ts",
+    "assets": "bash herramientas/assets.sh"
   },
   "dependencies": {
     "react": "^19.3.1",
