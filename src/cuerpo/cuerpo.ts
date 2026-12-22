@@ -128,6 +128,14 @@ export class Cuerpo {
     if (cambio) { p.set(r); this.posar(p, this.pesos, r.length / 3); }
   }
 
+  /** Hombros, codos y caderas en reposo (izquierda y derecha, xyz). `base`: los del cuerpo sin cambios. */
+  articulaciones(base = false): Float64Array { if (!base) return this.art; const a = new Float64Array(18); this.indice.articulaciones.forEach((vs, i) => { for (let k = 0; k < 3; k++) { let s = 0; for (const v of vs) s += this.base[v * 3 + k]; a[i * 3 + k] = s / vs.length; } }); return a; }
+  private lejos: { mano: [number[], number[]]; pie: [number[], number[]] } | null = null;
+  private puntas(): { mano: [number[], number[]]; pie: [number[], number[]] } { if (this.lejos) return this.lejos; const r: { mano: [number[], number[]]; pie: [number[], number[]] } = { mano: [[], []], pie: [[], []] }, B = this.base; let y0 = 9; for (let i = 1; i < NB * 3; i += 3) y0 = Math.min(y0, B[i]); for (let i = 0; i < NB; i++) for (let l = 0; l < 2; l++) { if (this.pesos[i * 6 + 2 + l] > 250) r.mano[l].push(i); if (this.pesos[i * 6 + 4 + l] > 250 && Math.abs(B[i * 3 + 1] - y0 - 0.1) < 0.025) r.pie[l].push(i); } return (this.lejos = r); }
+  private centro(vs: number[]): number[] { const s = [0, 0, 0]; for (const v of vs) for (let k = 0; k < 3; k++) s[k] += this.reposo[v * 3 + k] / vs.length; return s; }
+  /** Centro del antebrazo y la mano, en reposo. */ mano0(l: number): number[] { return this.centro(this.puntas().mano[l]); }
+  /** Lugar del tobillo (x, z), en reposo. */ tobillo(l: number): [number, number] { const c = this.centro(this.puntas().pie[l]); return [c[0], c[2]]; }
+
   /** Vértice de piel más cercano caminando por la malla desde uno conocido. Aproximado y muy barato: solo para borradores. */
   caminar(x: number, y: number, z: number, desde: number): number {
     const p = this.pos, { ini, lista } = this.vec; let m = desde, a = p[m * 3] - x, b = p[m * 3 + 1] - y, c = p[m * 3 + 2] - z, md = a * a + b * b + c * c;

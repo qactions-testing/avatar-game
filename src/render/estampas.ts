@@ -1,0 +1,70 @@
+import * as THREE from 'three';
+import { semilla } from '../cuerpo/controles.ts';
+import { ESTAMPAS, type FichaEstampa } from '../prendas/vestir.ts';
+
+/* Cada estampado es un cuadrado que se repite sin costura. Rojo, verde y azul dicen cuánto hay de cada tinta: el color se elige después. */
+const N = 512, TINTA = ['#000', '#f00', '#0f0', '#00f'], T = Math.PI * 2;
+type P = CanvasRenderingContext2D;
+/** Repite un dibujo en los bordes para que el cuadrado empalme. */
+function pegar(g: P, x: number, y: number, r: number, f: () => void): void { for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) { const a = x + i * N, b = y + j * N; if (a < -r || b < -r || a > N + r || b > N + r) continue; g.save(); g.translate(a, b); f(); g.restore(); } }
+/** Lugares repartidos al azar sin pisarse. */
+function lugares(n: number, sep: number, z: () => number): [number, number][] { const l: [number, number][] = []; for (let k = 0; k < 4000 && l.length < n; k++) { const x = z() * N, y = z() * N; if (l.every(([a, b]) => Math.hypot(Math.min(Math.abs(a - x), N - Math.abs(a - x)), Math.min(Math.abs(b - y), N - Math.abs(b - y))) > sep)) l.push([x, y]); } return l; }
+/** Manchas suaves que empalman, de 0 a 1. */
+function nubes(z: () => number, celdas: number, octavas = 3): (x: number, y: number) => number {
+  const G = Array.from({ length: octavas }, (_, o) => Float32Array.from({ length: (celdas << o) ** 2 }, () => z())), s = (t: number) => t * t * (3 - 2 * t);
+  return (x, y) => { let v = 0, w = 0; G.forEach((g, o) => { const c = celdas << o, a = (((x % 1) + 1) % 1) * c, b = (((y % 1) + 1) % 1) * c, i = Math.floor(a), j = Math.floor(b), u = s(a - i), t = s(b - j), q = (m: number, n: number) => g[(n % c) * c + (m % c)], p = 0.5 ** o; v += p * ((1 - t) * ((1 - u) * q(i, j) + u * q(i + 1, j)) + t * ((1 - u) * q(i, j + 1) + u * q(i + 1, j + 1))); w += p; }); return v / w; };
+}
+function porPunto(g: P, f: (x: number, y: number) => [number, number, number]): void { const d = g.createImageData(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = f(x / N, y / N), i = (y * N + x) * 4; for (let k = 0; k < 3; k++) d.data[i + k] = Math.max(0, Math.min(1, c[k])) * 255; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }
+const rampa = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function estrella(g: P, r: number, puntas = 5, k = 0.45): void { g.beginPath(); for (let i = 0; i < puntas * 2; i++) { const a = (i / (puntas * 2)) * T - T / 4, q = i % 2 ? r * k : r; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.fill(); }
+function corazon(g: P, r: number): void { g.beginPath(); g.moveTo(0, r * 0.9); g.bezierCurveTo(-r * 1.5, -r * 0.1, -r * 0.75, -r * 1.15, 0, -r * 0.4); g.bezierCurveTo(r * 0.75, -r * 1.15, r * 1.5, -r * 0.1, 0, r * 0.9); g.fill(); }
+function hoja(g: P, l: number, a: number): void { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.45, -a, l, 0); g.quadraticCurveTo(l * 0.45, a, 0, 0); g.fill(); }
+
+const DIBUJOS: Record<string, (g: P, f: FichaEstampa, z: () => number) => void> = {
+  rayas(g, f) { for (const [a, b, t] of f.franjas!) { g.fillStyle = TINTA[t]; if (f.vertical) g.fillRect(a * N, 0, (b - a) * N, N); else g.fillRect(0, a * N, N, (b - a) * N); } },
+  // Trama y urdimbre: donde no se cruzan, la tinta entra a medias
+  cuadros(g, f) { const m = (v: number, t: number) => f.franjas!.some(([a, b, k]) => k === t && v >= a && v < b); porPunto(g, (x, y) => { const c = [1, 2, 3].map((t) => { const a = m(x, t) ? 1 : 0, b = m(y, t) ? 1 : 0; return f.lleno ? Math.max(a, b) : (a + b) / 2; }) as [number, number, number], s = c[0] + c[1] + c[2]; return s > 1 ? (c.map((v) => v / s) as [number, number, number]) : c; }); },
+  damero(g) { g.fillStyle = TINTA[1]; g.fillRect(0, 0, N / 2, N / 2); g.fillRect(N / 2, N / 2, N / 2, N / 2); },
+  pata(g) { const u = N / 4; g.fillStyle = TINTA[1]; g.fillRect(0, 0, 2 * u, 2 * u); for (const [x, y] of [[2, 0], [0, 2]]) for (let k = 0; k < 2; k++) { const a = (x + (x ? k : 0)) * u, b = (y + (y ? k : 0)) * u; if (x) { g.beginPath(); g.moveTo(a, 0); g.lineTo(a + u / 2, 0); g.lineTo(a, u / 2); g.fill(); g.beginPath(); g.moveTo(a + u, 0); g.lineTo(a + u, u / 2); g.lineTo(a, u * 1.5); g.lineTo(a, u); g.fill(); g.beginPath(); g.moveTo(a + u, u); g.lineTo(a + u, u * 1.5); g.lineTo(a + u / 2, 2 * u); g.lineTo(a, 2 * u); g.fill(); } else { g.beginPath(); g.moveTo(0, b); g.lineTo(u / 2, b); g.lineTo(0, b + u / 2); g.fill(); g.beginPath(); g.moveTo(u, b); g.lineTo(u * 1.5, b); g.lineTo(u / 2, b + u); g.lineTo(0, b + u); g.fill(); g.beginPath(); g.moveTo(2 * u, b); g.lineTo(2 * u, b + u / 2); g.lineTo(u * 1.5, b + u); g.lineTo(u, b + u); g.fill(); } } },
+  rombos(g) { const r = (x: number, y: number, t: number) => pegar(g, x, y, N, () => { g.fillStyle = TINTA[t]; g.beginPath(); g.moveTo(0, -N / 2); g.lineTo(N / 4, 0); g.lineTo(0, N / 2); g.lineTo(-N / 4, 0); g.fill(); }); r(N / 4, N / 2, 1); r((3 * N) / 4, N / 2, 2); g.strokeStyle = TINTA[3]; g.lineWidth = 6; g.setLineDash([16, 12]); for (const d of [-1, 0, 1, 2]) for (const s of [1, -1]) { g.beginPath(); g.moveTo((d * N) / 2, s > 0 ? 0 : N); g.lineTo(((d + 1) * N) / 2, s > 0 ? N : 0); g.stroke(); } },
+  lunares(g, f) { g.fillStyle = TINTA[1]; for (const [x, y] of [[N / 4, N / 4], [(3 * N) / 4, (3 * N) / 4]]) { g.beginPath(); g.arc(x, y, f.radio! * N, 0, T); g.fill(); } },
+  confeti(g, _f, z) { lugares(46, 52, z).forEach(([x, y], i) => pegar(g, x, y, 40, () => { g.fillStyle = TINTA[1 + (i % 3)]; g.rotate(i * 2.4); if (i % 2) g.fillRect(-15, -5, 30, 10); else { g.beginPath(); g.arc(0, 0, 9, 0, T); g.fill(); } })); },
+  estrellas(g, _f, z) { lugares(9, 130, z).forEach(([x, y], i) => pegar(g, x, y, 70, () => { g.fillStyle = TINTA[1 + (i % 2)]; g.rotate((i % 5) * 0.25 - 0.5); estrella(g, i % 3 ? 34 : 56); })); },
+  corazones(g) { ([[0.25, 0.25, 1], [0.75, 0.75, 1], [0.75, 0.25, 2], [0.25, 0.75, 2]] as const).forEach(([x, y, t]) => pegar(g, x * N, y * N, 80, () => { g.fillStyle = TINTA[t]; corazon(g, t === 1 ? 62 : 34); })); },
+  zigzag(g) { const h = N / 4; for (let k = -2; k < 6; k++) { if (((k % 4) + 4) % 4 === 3) continue; g.strokeStyle = TINTA[1 + (((k % 4) + 4) % 4)]; g.lineWidth = h * 0.62; g.beginPath(); for (let i = -1; i <= 9; i++) g.lineTo((i * N) / 8, k * h + (i % 2 ? h : 0)); g.stroke(); } },
+  triangulos(g, _f, z) { const c = N / 4; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (const s of [0, 1]) { const t = Math.floor(z() * 4); g.fillStyle = TINTA[t]; g.beginPath(); if (s) { g.moveTo(i * c, j * c); g.lineTo((i + 1) * c, j * c); g.lineTo((i + 0.5) * c, (j + 1) * c); } else { g.moveTo((i + 0.5) * c, (j + 1) * c); g.lineTo((i + 1) * c, j * c); g.lineTo((i + 1.5) * c, (j + 1) * c); } g.fill(); if (!s && i === 3) { g.beginPath(); g.moveTo(-0.5 * c, (j + 1) * c); g.lineTo(0, j * c); g.lineTo(0.5 * c, (j + 1) * c); g.fill(); } } },
+  ondas(g) { porPunto(g, (x, y) => { const v = (y * 4 + 0.32 * Math.sin(x * T) + 0.1 * Math.sin(x * T * 2) + 8) % 4, k = Math.floor(v), b = rampa(0, 0.03, v - k); return [k === 0 ? b : k === 1 ? 1 - b : 0, k === 1 ? b : k === 2 ? 1 - b : 0, k === 2 ? b : k === 3 ? 1 - b : 0]; }); },
+  flores(g, f, z) {
+    const R = f.tamano! * N, l = lugares(f.cantidad!, R * 2.15, z), n = f.petalos ?? 5;
+    l.forEach(([x, y], i) => pegar(g, x, y, R * 2.4, () => { g.rotate(i * 1.7); g.fillStyle = TINTA[3]; for (const a of [0.6, 2.5, 4.4].slice(0, 2 + (i % 2))) { g.save(); g.rotate(a); g.translate(R * 0.75, 0); hoja(g, R * 0.95, R * 0.32); g.restore(); } }));
+    l.forEach(([x, y], i) => pegar(g, x, y, R * 1.2, () => {
+      g.rotate(i * 1.1); const r = R * (0.8 + 0.2 * ((i * 7) % 3) / 2);
+      for (let k = 0; k < n; k++) { g.save(); g.rotate((k / n) * T); g.fillStyle = TINTA[1]; g.beginPath(); g.ellipse(r * 0.55, 0, r * 0.47, f.fino ? r * 0.13 : r * 0.36, 0, 0, T); g.fill(); if (!f.fino) { g.strokeStyle = '#7f0000'; g.lineWidth = Math.max(2, r * 0.045); g.beginPath(); g.moveTo(r * 0.25, 0); g.lineTo(r * 0.72, 0); g.stroke(); } g.restore(); }
+      g.fillStyle = TINTA[2]; g.beginPath(); g.arc(0, 0, r * 0.24, 0, T); g.fill();
+    }));
+  },
+  hojas(g, _f, z) { lugares(11, 112, z).forEach(([x, y], i) => pegar(g, x, y, 190, () => { const t = 1 + ((i * 2) % 3), l = 165; g.rotate(i * 2.1); g.translate(-l / 2, 0); g.fillStyle = TINTA[t]; for (let k = 0; k < 8; k++) for (const s of [1, -1]) { g.save(); g.translate(l * (0.08 + k * 0.105), 0); g.rotate(s * (1.05 - k * 0.07)); hoja(g, 66 * Math.sin(0.75 + k * 0.27), 10); g.restore(); } hoja(g, l, 7); })); },
+  paisley(g, _f, z) {
+    ([[0.27, 0.27, 0.3], [0.77, 0.77, 3.4]] as const).forEach(([x, y, a]) => pegar(g, x * N, y * N, 200, () => { g.rotate(a); const gota = (k: number) => { g.beginPath(); g.moveTo(0, 62 * k); g.bezierCurveTo(-88 * k, 62 * k, -80 * k, -44 * k, -8 * k, -62 * k); g.bezierCurveTo(26 * k, -72 * k, 60 * k, -108 * k, 42 * k, -134 * k); g.bezierCurveTo(98 * k, -86 * k, 96 * k, 62 * k, 0, 62 * k); g.fill(); }; ([[1, 1], [0.8, 0], [0.66, 2], [0.42, 1], [0.22, 3]] as const).forEach(([k, t]) => { g.fillStyle = TINTA[t]; g.save(); g.translate(0, (1 - k) * -4); gota(k); g.restore(); }); g.fillStyle = TINTA[3]; for (let i = 0; i < 15; i++) { const q = (i / 15) * T; g.beginPath(); g.arc(Math.cos(q) * 98, Math.sin(q) * 88 - 12, 6, 0, T); g.fill(); } }));
+    lugares(18, 75, z).filter(([x, y]) => Math.hypot(x - 0.77 * N, y - 0.23 * N) < 110 || Math.hypot(x - 0.23 * N, y - 0.77 * N) < 110).forEach(([x, y], i) => pegar(g, x, y, 30, () => { g.fillStyle = TINTA[1 + (i % 2)]; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(Math.cos((k / 5) * T) * 13, Math.sin((k / 5) * T) * 13, 8, 0, T); g.fill(); } }));
+  },
+  leopardo(g, _f, z) { lugares(34, 66, z).forEach(([x, y], i) => pegar(g, x, y, 60, () => { const r = 25 + z() * 0 + ((i * 13) % 9), a0 = i * 2.3; g.rotate(a0); g.scale(1, 0.8); g.fillStyle = TINTA[2]; g.beginPath(); g.arc(0, 0, r * 0.72, 0, T); g.fill(); g.strokeStyle = TINTA[1]; g.lineCap = 'round'; const m = 2 + (i % 2); for (let k = 0; k < m; k++) { g.lineWidth = 11 + ((i + k) % 3) * 3; g.beginPath(); g.arc(0, 0, r * 0.85, (k / m) * T + 0.35, ((k + 1) / m) * T - 0.45); g.stroke(); } })); lugares(26, 90, z).forEach(([x, y]) => pegar(g, x, y, 12, () => { g.fillStyle = TINTA[1]; g.beginPath(); g.ellipse(0, 0, 8, 5, x, 0, T); g.fill(); })); },
+  cebra(g, _f, z) { const a = nubes(z, 3, 2), b = nubes(z, 4, 2); porPunto(g, (x, y) => { const v = Math.sin((y * 7 + (a(x, y) - 0.5) * 3.4 + 0.35 * Math.sin(x * T)) * T); return [rampa(-0.08, 0.08, v - 0.1 + (b(x, y) - 0.5) * 1.3), 0, 0]; }); },
+  manchas(g, f, z) { const l = f.niveles!.map((_, i) => nubes(z, 4 + (i % 2), 3)); porPunto(g, (x, y) => { let c: [number, number, number] = [0, 0, 0]; f.niveles!.forEach((n, i) => { const k = rampa(n - 0.006, n + 0.006, l[i](x, y)); c = c.map((v, q) => v * (1 - k) + (q === i ? k : 0)) as typeof c; }); return c; }); },
+  vibora(g) { porPunto(g, (x, y) => { const u = x * 12, v = y * 12, a = (u + v) / 2, b = (u - v) / 2, fa = Math.abs(a - Math.round(a)), fb = Math.abs(b - Math.round(b)), esc = Math.min(0.5 - fa, 0.5 - fb), ca = Math.round(a), cb = Math.round(b), X = ((ca + cb) / 12) % 1, Y = ((ca - cb + 24) / 12) % 1, d = Math.abs(X - 0.5) + Math.abs(Y - 0.5), t = d < 0.17 ? 2 : d < 0.33 ? 1 : d > 0.86 ? 2 : 0, k = rampa(0.03, 0.09, esc); return [t === 1 ? k : 0, t === 2 ? k : 0, 1 - k]; }); },
+  batik(g, _f, z) { const n = nubes(z, 5, 3); porPunto(g, (x, y) => { const X = x - 0.5, Y = y - 0.5, r = Math.hypot(X, Y), borde = rampa(0.5, 0.36, r), a = Math.atan2(Y, X), v = r * 9 + a / T * 3 + (n(x, y) - 0.5) * 1.6, k = ((v % 3) + 3) % 3, p = (c: number) => Math.max(0, 1 - Math.min(Math.abs(k - c), 3 - Math.abs(k - c)) * 1.15), s = 0.55 + 0.45 * n(y, x); return [Math.max(p(0) * borde, (1 - borde) * n(x, y)) * s, p(1) * borde * s, p(2) * borde * s]; }); },
+  degrade(g) { g.fillStyle = TINTA[1]; g.fillRect(0, 0, N, N); },
+};
+const hechas = new Map<string, HTMLCanvasElement>(), texturas = new Map<string, THREE.CanvasTexture>();
+function lienzo(id: string): HTMLCanvasElement {
+  let c = hechas.get(id); if (c) return c; const f = ESTAMPAS.get(id)!; c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true })!; g.fillStyle = '#000'; g.fillRect(0, 0, N, N); let s = 7; for (const x of id) s = (s * 31 + x.charCodeAt(0)) % 99991; DIBUJOS[f.tipo](g, f, semilla(s)); hechas.set(id, c); return c;
+}
+export function texturaEstampa(id: string): THREE.Texture { let t = texturas.get(id); if (!t) { t = new THREE.CanvasTexture(lienzo(id)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; texturas.set(id, t); } return t; }
+export function soltarEstampas(): void { for (const t of texturas.values()) t.dispose(); texturas.clear(); }
+/** Muestra chica, ya pintada, para el panel. */
+export function muestra(id: string, fondo: string, tintas: string[], lado = 72): string {
+  const f = ESTAMPAS.get(id)!, c = document.createElement('canvas'); c.width = c.height = lado; const g = c.getContext('2d', { willReadFrequently: true })!, rgb = [fondo, ...tintas].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  if (f.tipo === 'degrade') { const d = g.createLinearGradient(0, 0, 0, lado); d.addColorStop(0, fondo); d.addColorStop(1, tintas[0]); g.fillStyle = d; g.fillRect(0, 0, lado, lado); return c.toDataURL(); }
+  const v = f.tam < 0.06 ? 3 : f.tam < 0.12 ? 2 : 1; g.imageSmoothingQuality = 'high'; for (let i = 0; i < v; i++) for (let j = 0; j < v; j++) g.drawImage(lienzo(id), (i * lado) / v, (j * lado) / v, lado / v, lado / v);
+  const d = g.getImageData(0, 0, lado, lado); for (let i = 0; i < d.data.length; i += 4) { const m = [d.data[i] / 255, d.data[i + 1] / 255, d.data[i + 2] / 255], r = Math.max(0, 1 - m[0] - m[1] - m[2]); for (let k = 0; k < 3; k++) d.data[i + k] = rgb[0][k] * r + rgb[1][k] * m[0] + rgb[2][k] * m[1] + rgb[3][k] * m[2]; } g.putImageData(d, 0, 0); return c.toDataURL();
+}

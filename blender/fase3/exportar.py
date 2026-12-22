@@ -5,6 +5,7 @@ import bpy, sys, glob, gzip, json, math, os
 import numpy as np
 SYS, MH, OUT = sys.argv[sys.argv.index('--') + 1:]
 AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI); from piezas import Bin, guardar, LISTA, malla_uv, pieza
 from bl_ext.user_default.mpfb.services.humanservice import HumanService as H
 from bl_ext.user_default.mpfb.services.targetservice import TargetService as T
 from bl_ext.user_default.mpfb.services.locationservice import LocationService as L
@@ -64,15 +65,6 @@ for l in open(f'{D}/3dobjs/base.obj'):
     if l.startswith('vt '): UV.append([float(x) for x in l.split()[1:3]])
     elif l.startswith('g '): gr = l.split()[1]
     elif l.startswith('f ') and gr == 'body': caras.append([tuple(int(x) - 1 for x in p.split('/')[:2]) for p in l.split()[1:]])
-def malla_uv(caras):
-    idx, par_, tri = {}, [], []
-    for c in caras:
-        q = []
-        for k in c:
-            if k not in idx: idx[k] = len(par_); par_.append(k)
-            q.append(idx[k])
-        for i in range(1, len(q) - 1): tri.append((q[0], q[i], q[i + 1]))
-    return np.array(par_), np.array(tri)
 pu, tri = malla_uv(caras); uv = np.array(UV)[pu[:, 1]]
 E = np.array(sorted({tuple(sorted((c[i][0], c[(i + 1) % len(c)][0]))) for c in caras for i in range(len(c))}))
 NB = 13380; gra = np.bincount(E.ravel(), minlength=NV)[:, None].clip(1)
@@ -205,31 +197,10 @@ HUESOS = [f'joint-{l}-{n}' for n in ('shoulder', 'elbow', 'upper-leg') for l in 
 # --- Colores por vértice: labios, párpado, rubor, oclusión
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-def pieza(ruta):
-    f = glob.glob(ruta, recursive=True); assert f, ruta
-    R = {'esc': {}, 'v': []}; modo = 0; 
-    for l in open(f[0], errors='replace'):
-        p = l.split()
-        if not p or p[0].startswith('#'): continue
-        if p[0].endswith('_scale') and len(p) == 4: R['esc'][p[0][0]] = [int(p[1]), int(p[2]), float(p[3])]
-        elif p[0] == 'obj_file': R['obj'] = os.path.join(os.path.dirname(f[0]), ' '.join(p[1:]))
-        elif p[0] == 'verts': modo = 1
-        elif modo and (p[0].lstrip('-').isdigit()):
-            if modo == 1:
-                if len(p) == 1: R['v'].append([int(p[0])] * 3 + [1, 0, 0, 0, 0, 0])
-                elif len(p) >= 9: R['v'].append([int(x) for x in p[:3]] + [float(x) for x in p[3:9]])
-        else: modo = 0
-    V, uv, c = 0, [], []
-    for l in open(R['obj'], errors='replace'):
-        if l.startswith('v '): V += 1
-        elif l.startswith('vt '): uv.append([float(x) for x in l.split()[1:3]])
-        elif l.startswith('f '): c.append([tuple(int(x) - 1 for x in (p.split('/') if p.count('/') else [p, p])[:2]) for p in l.split()[1:]])
-    assert V == len(R['v']), (ruta, V, len(R['v']))
-    R['a'] = np.array(R['v']); R['uv'] = np.array(uv); R['c'] = c; return R
 def ajustar(R, X):
     a = R['a']; i = a[:, :3].astype(int); w = a[:, 3:6]; e = [abs(X[R['esc'][k][0], j] - X[R['esc'][k][1], j]) / R['esc'][k][2] if k in R['esc'] else .1 for j, k in enumerate('xyz')]
     return (X[i] * w[..., None]).sum(1) + a[:, 6:9] * e
-PIEZAS = {p['id']: p for p in json.load(open(f'{AQUI}/../../contenido/piezas.json'))}
+PIEZAS = {p['id']: p for p in LISTA}
 RUTA = lambda p: (f'{SYS}/{p["ruta"]}' if p['origen'] == 'sistema' else f'{MH}/**/{p["ruta"]}') + '/*.mhclo'
 Z = {k: pieza(RUTA(p)) for k, p in PIEZAS.items()}
 ojos = ajustar(Z['ojos'], B); ojy, ojz, ojx = ojos[:, 1].mean(), ojos[:, 2].max(), np.abs(ojos[:, 0]).mean(); pes = ajustar(Z['pestanas'], B)
@@ -282,12 +253,6 @@ q_ = hd & (B[:, 1] > 1.6715) & (B[:, 1] < 1.692) & (np.abs(B[:, 0]) < .060) & (n
 print('PARTE zonas cara', {n: int((zcara[:NB] == i).sum()) for i, n in enumerate(ZC)})
 print('PARTE zonas', {n: int((zona_[:NB] == i).sum()) for i, n in enumerate(ZD)})
 # --- Archivos: un .bin por pieza y un índice .json
-class Bin:
-    def __init__(s): s.b = bytearray(); s.i = {}
-    def add(s, n, a, t):
-        a = np.ascontiguousarray(a, dtype=t); 
-        while len(s.b) % 4: s.b.append(0)
-        s.i[n] = {'tipo': a.dtype.name, 'desde': len(s.b), 'largo': int(a.size)}; s.b += a.tobytes()
 def u8(x): return (np.clip(x, 0, 1) * 255).round()
 q = Bin(); q.add('base', B, 'f4'); q.add('uv', np.stack([uv[:, 0], 1 - uv[:, 1]], 1), 'f4'); q.add('mapa', pu[:, 0], 'u2'); q.add('tri', tri, 'u2'); q.add('aristas', E, 'u2')
 q.add('color', u8(C[:NB]), 'u1'); q.add('pesos', u8(pesos), 'u1'); q.add('cabeza', u8(cabeza[:NB]), 'u1'); q.add('zona', zona_[:NB], 'u1'); q.add('zonaCara', zcara[:NB], 'u1')
@@ -297,10 +262,8 @@ for k, d in delta.items():
 open(f'{OUT}/cuerpo.bin', 'wb').write(q.b)
 idx = {'cuerpo': {'archivo': 'cuerpo.bin', 'campos': q.i, 'escala': esc, 'controles': [k_['id'] for k_ in CTRL['controles']], 'articulaciones': [verts(h).tolist() for h in HUESOS], 'pose': POSE, 'ojos': [ojx, ojy, ojz]}, 'piezas': {}}
 for k, R in Z.items():
-    pu2, tr2 = malla_uv(R['c']); q = Bin(); a = R['a']; u = R['uv'][pu2[:, 1]] if len(R['uv']) else np.zeros((len(pu2), 2))
-    q.add('ref', a[:, :3], 'u2'); q.add('w', a[:, 3:6], 'f4'); q.add('d', a[:, 6:9], 'f4'); q.add('uv', np.stack([u[:, 0], 1 - u[:, 1]], 1), 'f4'); q.add('mapa', pu2[:, 0], 'u2'); q.add('tri', tr2, 'u2')
-    open(f'{OUT}/{k}.bin', 'wb').write(q.b); idx['piezas'][k] = {'archivo': f'{k}.bin', 'campos': q.i, 'escalas': R['esc']}
-    X = ajustar(R, B); print('PARTE', k, len(a), len(tr2), X.min(0).round(3), X.max(0).round(3))
+    idx['piezas'][k] = guardar(k, R, OUT)
+    X = ajustar(R, B); print('PARTE', k, X.min(0).round(3), X.max(0).round(3))
 json.dump(idx, open(f'{OUT}/indice.json', 'w'), separators=(',', ':'))
 al = lambda X: np.ptp(X[:NB, 1])
 print('PARTE alto', round(al(B), 3), {k: round(al(B + d) , 3) for k, d in delta.items() if np.ptp((B + d)[:NB, 1]) - np.ptp(B[:NB, 1]) not in (0,) and abs(np.ptp((B + d)[:NB, 1]) - np.ptp(B[:NB, 1])) > .01}, {k: round(float(np.abs(d).max()), 4) for k, d in delta.items()}, 'tri', len(tri), 'kB', len(open(f'{OUT}/cuerpo.bin', 'rb').read()) // 1024)

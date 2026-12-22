@@ -1,8 +1,8 @@
-import catalogo from '../../contenido/prendas.json' with { type: 'json' };
 import { base, POR_ID, type Forma } from '../cuerpo/controles.ts';
 import type { Ancla } from '../pintura/desplegar.ts';
 import { PEINADO, validarPeinado, type Peinado } from '../pelo/peinado.ts';
 import type { Puesta } from '../prendas/prenda.ts';
+import { validarPuestas } from '../prendas/vestir.ts';
 
 export interface Tatuaje { id: string; ancla: Ancla; tam: number; giro: number; color: string; opacidad: number }
 /** Cada ojo por separado. `sector` es la heterocromía parcial; `velo`, la opacidad de un ojo ciego. */
@@ -31,14 +31,7 @@ function migrar(x: unknown): Personaje | null {
   return { ...p, version: 4, cuerpo: c, piel: color(p.piel, INICIAL.piel), ojos: { i: ojo(p.ojos?.i), d: ojo(p.ojos?.d) }, tonos: { cejas: color(p.tonos?.cejas, INICIAL.tonos.cejas), vello: color(p.tonos?.vello, INICIAL.tonos.vello) }, candados: Array.isArray(p.candados) ? p.candados.filter((k) => POR_ID.has(k) || EXTRAS.includes(k)) : [] };
 }
 const num = (v: unknown, min: number, max: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : d);
-/** Prendas que existen, una vez cada una y con números sanos. */
-export function validarPuestas(l: unknown[]): Puesta[] {
-  const vistas = new Set<string>(); return l.flatMap((x) => {
-    const q = x as Partial<Puesta> | null, f = catalogo.find((k) => k.id === q?.id); if (!q || !f || vistas.has(f.id)) return []; vistas.add(f.id);
-    const g = Array.isArray(q.giro) && q.giro.length === 4 && q.giro.every((v) => Number.isFinite(v)) ? q.giro : null, m = g ? Math.hypot(...g) : 0;
-    return [{ id: f.id, dx: num(q.dx, -2, 2, 0), dy: num(q.dy, -2, 2, 0), dz: num(q.dz, -2, 2, 0), giro: (m > 0.01 ? g!.map((v) => (Math.abs(m - 1) < 1e-6 ? v : v / m)) : [0, 0, 0, 1]) as Puesta['giro'], escala: num(q.escala, 0.6, 1.6, 1), color: COLOR.test(String(q.color)) ? q.color! : f.colores[0] }];
-  });
-}
+export { validarPuestas };
 function validarTatuajes(l: unknown[]): Tatuaje[] {
   return l.slice(0, 500).flatMap((x) => { const t = x as Partial<Tatuaje> | null, a = t?.ancla; if (!t || !a || (t.id !== 'flor' && !MARCAS.includes(t.id ?? '')) || !Number.isInteger(a.tri) || a.tri < 0 || a.tri >= TRIANGULOS || !Number.isFinite(a.a + a.b)) return []; return [{ id: t.id!, ancla: { tri: a.tri, a: a.a, b: a.b }, tam: num(t.tam, 0.003, 0.4, 0.1), giro: num(t.giro, -1e4, 1e4, 0), color: t.color === '' || COLOR.test(String(t.color)) ? t.color! : '#1d2430', opacidad: num(t.opacidad, 0, 1, 0.9) }]; });
 }

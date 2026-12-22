@@ -3,7 +3,13 @@ export const vertice = /* glsl */ `
 out vec2 vUv; out vec3 vN; out vec3 vV; out vec4 vC; out vec3 vP; out vec3 vK; out float vZona;
 in vec4 color; in vec3 canon; in float zonaV;
 uniform float capa;
+#ifdef TELA
+in vec4 tela; in vec2 costura; out vec4 vT; out vec2 vCos;
+#endif
 void main() {
+#ifdef TELA
+  vT = tela; vCos = costura;
+#endif
   vUv = uv; vC = color; vP = position; vK = canon; vZona = zonaV;
   vN = normalize(normalMatrix * normal);
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
@@ -25,6 +31,11 @@ uniform float zona, satinado; uniform mat4 giroCuerpo;
 // Variante C "Editorial", elegida en la Fase 2
 const float borde = .2, profundo = .9, degradado = .6, sombra = .9, brillo = .8, contraluz = .5;
 uniform float textura;
+#ifdef TELA
+in vec4 vT; in vec2 vCos; // lugar en el paño (cuerpo, manga) · orilla, sisa
+uniform vec3 pColor[3], pTinta[9]; uniform vec4 pTrama[3], pBrillo[3], pMat[3], pLugar[3]; // trama, repeticiones por metro, contraste, transparencia · satinado, dureza, terciopelo, metal · giro y escala · corrimiento, modo
+uniform sampler2D est0, est1, est2; uniform vec4 acabado; uniform vec4 corteP; uniform vec2 alturas; // desgaste, arrugas, holgura, sin uso · ribete, hay mangas, hay detalle, pespunte · abajo y arriba para el degradé
+#endif
 #ifdef PIEL
 // Cejas trazadas sobre la piel: x altura, y grosor, z arco, w inclinación · x largo, y separación, z densidad, w remate
 uniform vec4 cejaA[2], cejaB[2]; uniform vec3 colorCeja; uniform vec4 cara; // rubor, altura del rubor, brillo, ojera (sin uso)
@@ -43,6 +54,25 @@ float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 float alto(vec2 u) { return textureLod(relieve, u, difuso).r; }
 vec2 cilindro(vec3 k) { return vec2(atan(k.x, k.z - .01) / 6.2831853 + .5, (k.y - .7) / .85); }
 
+#ifdef TELA
+/** Dibujo del hilo: tono relativo a 1. h es el hueco: 1 donde no hay tela. q en repeticiones. */
+float trama(int k, vec2 q, float con, vec3 V, vec3 N, out float h) {
+  h = 0.0; vec2 w = fwidth(q); float lej = 1.0 - smoothstep(.22, .55, max(w.x, w.y)), t = 0.0; vec2 f = fract(q), c = f - .5;
+  if (k == 1) { vec2 g = fract(q + vec2(.5 * step(.5, fract(q.y * .5)), 0.0)) - .5; t = .5 - smoothstep(.12, .34, max(abs(g.x), abs(g.y))); }
+  else if (k == 2) t = (ruido(q * vec2(.12, 1.6)) + ruido(q * vec2(1.6, .12)) - 1.0) * 1.1;
+  else if (k == 3) { t = abs(fract(q.x + q.y) - .5) * 2.0 - .5; t += (ruido(q * vec2(.9, .10)) - .5) * .9; }
+  else if (k == 4) { t = (ruido(q * vec2(1.1, .9)) + ruido(q * 2.3 + 7.0) * .6 - .8) * 1.6; }
+  else if (k == 5) { float v = fract(q.y + abs(c.x) * 1.1); t = .55 - smoothstep(.0, .30, abs(v - .5) - .06) * .9 - smoothstep(.38, .5, abs(c.x)) * .7; }
+  else if (k == 6) t = cos(q.x * 6.2832) * .6 - .1;
+  else if (k == 7) { vec2 g = abs(fract(vec2(q.x + q.y, q.x - q.y)) - .5); float d = min(.5 - g.x, .5 - g.y); h = mix(.72, smoothstep(.07, .13, d), lej); return 1.0; }
+  else if (k == 8) { vec2 g = fract(q + vec2(.5 * step(.5, fract(q.y * .5)), 0.0)) - .5; float r = length(g), a = atan(g.y, g.x), pet = .30 + .10 * cos(a * 6.0), flor = 1.0 - smoothstep(-.02, .02, r - pet) , ner = smoothstep(.035, .015, abs(r - pet * .62)) + smoothstep(.05, .02, r - .03);
+    vec2 m = abs(fract(q * 7.0 + .5) - .5); float red = smoothstep(.09, .05, min(.5 - m.x, .5 - m.y)); float fes = smoothstep(.035, .015, abs(r - pet)); h = 1.0 - max(max(flor * .86, red * .75), fes); h = mix(.42, h, lej); t = ner * .5 - .1; }
+  else if (k == 9) { float a = ruido(q), b = ruido(q * 1.9 + 3.0); t = (1.0 - smoothstep(.0, .16, abs(a - b))) * -.8 + (a - .5) * .5; }
+  else if (k == 10) { float o = .5 * step(.5, fract(q.y * .5)); vec2 g = vec2(fract(q.x + o), f.y) - .5, id = floor(vec2(q.x + o, q.y)); float z = azar1(id * .071 + .3), e = 1.0 - smoothstep(.42, .5, length(g)); vec2 gi = floor(V.xy * 7.0 + N.xy * 9.0 + z * 5.0); t = (e - .5) * .5 + (azar1(id * .031 + gi * .17) - .35) * 1.6 * e; }
+  else t = (sin(q.x * 6.2832) * sin(q.y * 6.2832)) * .5;
+  return 1.0 + t * con * mix(k == 10 ? .35 : 0.0, 1.0, lej);
+}
+#endif
 float banda(float x, float c) { return smoothstep(c - borde, c + borde, x); }
 vec3 saturar(vec3 c, float s) { float l = dot(c, vec3(.3, .59, .11)); return max(mix(vec3(l), c, s), 0.0); }
 
@@ -62,6 +92,14 @@ void main() {
     vec3 g = (T * gx + vec3(0, gy, 0)) * fuerza * .0042;
     N = normalize(N - mat3(viewMatrix) * mat3(giroCuerpo) * g * step(vK.x, 5.0)); marca = min(1.0, length(g) * 1.3) * step(vK.x, 5.0);
   }
+#endif
+#ifdef TELA
+  // Qué parte de la prenda es: cuerpo, manga o detalle
+  bool enManga = vCos.y > 0.0; float ori = vCos.x, det2 = texture(mapa, vUv).g; int pa = (corteP.z > .5 && (det2 > .5 || ori < corteP.x)) ? 2 : enManga && corteP.y > .5 ? 1 : 0; vec2 pano = enManga ? vT.zw : vT.xy;
+  // Pliegues: verticales donde la tela cuelga, cruzados donde ajusta
+  { float hol = clamp(acabado.z, 0.0, 1.0); vec2 a = pano * mix(vec2(9.0, 30.0), vec2(26.0, 5.0), hol), b = pano.yx * vec2(17.0, 12.0) + 4.0; const float e = .35;
+    vec2 g = vec2(ruido(a + vec2(e, 0)) - ruido(a - vec2(e, 0)), ruido(a + vec2(0, e)) - ruido(a - vec2(0, e))) + .5 * vec2(ruido(b + vec2(0, e)) - ruido(b - vec2(0, e)), ruido(b + vec2(e, 0)) - ruido(b - vec2(e, 0)));
+    N = normalize(N + vec3(g.x, g.y, 0.0) * acabado.y * 1.15); }
 #endif
   // Luz de estudio fija a la cámara: el dibujo se lee igual desde cualquier ángulo
   vec3 L = normalize(vec3(-.42, .55, .72));
@@ -159,14 +197,28 @@ void main() {
 #else
   float luz = nl * mix(.5, 1.0, ao);
   float s1 = banda(luz, .60), s2 = banda(luz, .42);
-  vec3 b = mix(base, base2, t.g); float lab = 0.0;
+#ifndef TELA
+  vec3 b = base; float lab = 0.0;
+#else
+  float lab = 0.0, hueco = 0.0, alfa = 1.0; vec4 Bri = pBrillo[pa]; vec3 b = pColor[pa];
+  if (pa == 0 && corteP.z < .5) b = mix(b, base2, t.g);
+  if (pLugar[pa].z > 1.5) b = mix(pTinta[pa * 3], b, smoothstep(0.0, 1.0, ((vK.y < 5.0 ? vK.y : 0.0) - alturas.x) / (alturas.y - alturas.x) * pMat[pa].z + pLugar[pa].y * 2.0));
+  else if (pLugar[pa].z > .5) { vec2 q = mat2(pMat[pa].x, pMat[pa].y, -pMat[pa].y, pMat[pa].x) * pano * pMat[pa].z + pLugar[pa].xy; vec3 m = pa == 0 ? texture(est0, q).rgb : pa == 1 ? texture(est1, q).rgb : texture(est2, q).rgb; float s = m.r + m.g + m.b; if (s > 1.0) { m /= s; s = 1.0; } b = b * (1.0 - s) + mat3(pTinta[pa * 3], pTinta[pa * 3 + 1], pTinta[pa * 3 + 2]) * m; }
+  float hilo = trama(int(pTrama[pa].x + .5), pano * pTrama[pa].y, pTrama[pa].z, V, N, hueco);
+  // Uso: aclarado en orillas, muslos y codos
+  if (acabado.x > 0.0) { float u = ruido(pano * 22.0) * .55 + ruido(pano * 70.0) * .3 + ruido(pano * 5.0) * .5, z = smoothstep(.62, 1.15, u + (1.0 - smoothstep(.0, .035, ori)) * .55 + max(0.0, N.z) * .12); b = mix(b, b * .55 + vec3(.42, .41, .39), z * acabado.x * .8); }
+  // Costuras: sisa y pespunte de las orillas
+  float ca = fwidth(vCos.y) + 1e-5, sisa = corteP.y > -.5 ? 1.0 - smoothstep(.0011, .0011 + ca, abs(vCos.y)) : 0.0, orla = corteP.x > .001 ? corteP.x : .014, fo = fwidth(ori) + 1e-5, pun = 1.0 - smoothstep(.0007, .0007 + fo, abs(ori - orla)); if (corteP.x < .001) pun *= step(.35, fract((pano.x + pano.y) * 160.0)) ; float coser = max(sisa * .30, pun * corteP.w);
+  { float n = max(abs(dot(N, V)), .12), T0 = pTrama[pa].w; alfa = T0 > .001 ? 1.0 - pow(T0, .55 / n + .45) : 1.0; alfa *= 1.0 - hueco * .94; alfa = max(alfa, coser * step(.001, alfa) * .9); }
+#endif
   vec3 osc = saturar(b, 1.1) * .60, pro = saturar(b, 1.1) * .34;
 #endif
   vec3 plano = mix(mix(osc, pro, (1.0 - s2) * profundo), b, s1);
   vec3 suave = mix(pro, b * 1.06, smoothstep(.2, .85, luz));
   col = mix(b, mix(plano, suave, degradado), sombra) * det;
 #ifdef TELA
-  if (!gl_FrontFacing) { oColor = vec4(pro * .8, 1.0); oLinea = vec4(N * .5 + .5, id); return; }
+  if (!gl_FrontFacing) { oColor = vec4(pro * .8, 1.0) * alfa; oLinea = vec4((N * .5 + .5) * (acabado.w > .5 ? id : 1.0), id); return; }
+  col *= hilo * (1.0 - coser); col *= mix(1.0, .80 + .20 * smoothstep(0.0, .004, ori), step(ori, .9));
 #endif
   // Brillos pintados
   vec3 M = normalize(L + vec3(0.0, 0.0, 1.0));
@@ -180,18 +232,33 @@ void main() {
 #endif
 #ifdef TELA
   col *= 1.0 - marca * .1;
-  float bs = smoothstep(.93, .93 + borde * .5 + .01, sp);
-  float bs2 = smoothstep(.80, .80 + borde + .02, sp);
-  col = mix(col, b * 1.22 + .03, bs2 * brillo * .55 * satinado);
-  col = mix(col, saturar(b, .75) * 1.5 + .16, bs * brillo * .8 * satinado);
+  float sat = Bri.x, dur = Bri.y, g0 = mix(.93, .955, dur), ab = mix(borde * .5 + .01, .018, dur);
+  float bs = smoothstep(g0, g0 + ab, sp), bs2 = smoothstep(.80, .80 + borde + .02, sp);
+  col = mix(col, b * 1.22 + .03, bs2 * brillo * .55 * sat);
+  col = mix(col, mix(saturar(b, .75) * 1.5 + .16, vec3(1.0), dur * .55), bs * brillo * .8 * sat);
+  // Segundo reflejo, bajo y largo, en telas duras y brillosas
+  float bj = smoothstep(.90, .93, dot(N, normalize(vec3(.75, -.05, .55)))) * dur * sat; col = mix(col, saturar(b, .8) * 1.35 + .22, bj * .55);
+  if (Bri.w > 0.0) { float r = N.y * 5.0 + N.x * 2.2, m = smoothstep(-.35, .75, sin(r * 2.4)) ; vec3 me = mix(b * .38, saturar(b, .85) * 1.45 + .22, m); col = mix(col, me * hilo, Bri.w * .75); }
+  // Terciopelo: oscuro de frente, luminoso al sesgo
+  float ses = 1.0 - max(dot(N, V), 0.0); col = mix(col, col * mix(.72, 1.0, smoothstep(.0, .35, ses)) + saturar(b, 1.1) * .75 * smoothstep(.30, .95, ses) * (.4 + .6 * nl), Bri.z * .8);
 #endif
 #endif
   float fr2 = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-  col += contraluz * fr2 * (base * .6 + .12) * smoothstep(-.1, .6, N.x);
+  #ifdef TELA
+  vec3 colBase = b;
+#else
+  vec3 colBase = base;
+#endif
+  col += contraluz * fr2 * (colBase * .6 + .12) * smoothstep(-.1, .6, N.x);
   col = mix(col, seleccion, step(.01, dot(seleccion, vec3(1.0))) * .8 * smoothstep(.35, .8, fr2));
   col = mix(col, vec3(1.0, .42, .62), smoothstep(.1, .9, vZona) * .34);
+#ifdef TELA
+  // Mezcla con lo de atrás: el color va multiplicado por la opacidad y la línea guarda la zona
+  oColor = vec4(col, 1.0) * alfa; oLinea = vec4((normalize(vN) * .5 + .5) * (acabado.w > .5 ? id : 1.0), id);
+#else
   oColor = vec4(col, 1.0);
   oLinea = vec4(normalize(vN) * .5 + .5, id);
+#endif
 }`;
 
 export const verticeFinal = /* glsl */ `

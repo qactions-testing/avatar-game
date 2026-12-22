@@ -3,7 +3,7 @@ R = detalle relativo (128 = tono plano), G = zona del segundo color, A = recorte
 import sys,glob,json,os
 import numpy as np
 from PIL import Image, ImageFilter, ImageDraw
-SYS,MH,OUT=sys.argv[1:]
+SYS,MH,OUT=sys.argv[1:4]
 def lum(im): return np.asarray(im.convert('RGB')).astype(float)@[.3,.59,.11]
 def gris(L,c=1.0,ref=None):
     r=ref or np.median(L); return np.clip(128*(np.maximum(L,1)/max(r,1))**c,0,255)
@@ -35,10 +35,28 @@ for n,ruta,f,c in (('remera','joepal_crude_t-shirt_female','CrudeFemaleTshirtDif
     im=abrir(ruta,f); a=np.asarray(im).astype(float); L=lum(im); op=a[...,3]>128; G=L*0; sat=a[...,:3].max(-1)-a[...,:3].min(-1)
     print(n,'mediana',np.median(L[op]).round(),'opaco',op.mean().round(2),'p5-95',np.percentile(L[op],[5,95]).round())
     if n=='zapatillas': G=np.clip((L-150)/40,0,1)*255; ref=np.median(L[op&(L<150)]); R=np.where(G>128,np.clip(128*L/235,0,255),gris(L,c,ref))
-    elif n=='jean': G=np.clip((a[...,0]-a[...,2]-25)/40,0,1)*255; R=gris(L,c,np.median(L[op]))
+    elif n=='jean':
+        G=np.clip((a[...,0]-a[...,2]-25)/40,0,1)*255; R=gris(L,c,np.median(L[op]))
+        # El arco del bolsillo trasero se parece a un pespunte registrado: se tapa con denim del mismo bolsillo. El botón queda liso, sin letras
+        for x0 in (662,806): R[112:166,x0:x0+94]=np.concatenate([R[160:180,x0:x0+94],R[160:180,x0:x0+94][::-1],R[160:174,x0:x0+94]]); G[112:166,x0:x0+94]=0
+        yy,xx=np.mgrid[0:1024,0:1024]; r=np.hypot(xx-971,yy-275); R[r<41]=np.where(r[r<41]<16,215,np.where(r[r<41]<20,150,195))
     else: R=gris(L,c,np.median(L[op]))
     if n in ('vestido','remera'): R=np.where(L>100,R,128) if n=='remera' else L*0+128
     guardar(np.clip(R,0,235),G,np.asarray(im)[...,3],n)
+# Moldes de la Fase 8. La tela y el estampado los dibuja el juego: de la textura solo quedan pliegues y costuras propias; G marca vivos, botones y cinto
+def suave_(L,r): return np.asarray(Image.fromarray(np.clip(L,0,255).astype('uint8')).filter(ImageFilter.GaussianBlur(r))).astype(float)
+def moldes():
+    for n,ruta,f in (('musculosa','punkduck_spaghetti_strap_tank_top','spaghetti_top.png'),('camisa','elvs_male_shirt_untucked_bd1','shirttietex1.png'),('sweater','mindfront_knitted_sweater_01','Knitted_Sweater_01.png'),('pollera','punkduck_retro_polka_dot_skirt','polkadotskirt.png'),('tapado','punkduck_winter_coat','coat.png')):
+        im=abrir(ruta,f); a=np.asarray(im).astype(float); L=lum(im); op=a[...,3]>128; G=L*0; y,x=np.mgrid[0:1024,0:1024]/1024.
+        if n=='musculosa': G=((x>.70)&(y>.32)&(y<.43))*255.; R=np.where(G>0,L,gris(suave_(L,2),1.4,np.median(L[op])))
+        elif n=='camisa': G=((x>.72)&(y>.30)&(y<.52)|(x>.72)&(y>.85))*255.; R=L*0+128
+        elif n=='sweater': R=gris(suave_(L,2.5),.8,np.median(L[(y<.45)&(np.abs(x-.5)<.1)&(y>.1)]))
+        elif n=='pollera': R=np.full_like(L,128.); G=((x>.64)&(y>.1)&(y<.55)&(y<.48+.0*x)|(x<.06)&(y>.1)&(y<.5)|(x>.8)&(y>.2)&(y<.55))*255.; m=G>0; R[m]=np.clip(L[m]*.62,40,170)
+        else:
+            s0=np.where(op,a[...,0]-a[...,2],0); sat=suave_(np.clip(s0,0,60)*4,7)/np.maximum(suave_(op*255.,7)/255,.05)/4; G=np.clip((sat-5)/3,0,1)*255; b=op&(G<20); R=np.where(G>128,gris(suave_(L,2),.5,np.median(L[op&(G>200)])),gris(suave_(L,3),.6,np.median(L[b])))
+        print(n,'segundo color',round(float((G>128)[op].mean()),3)); guardar(np.clip(R,0,235),G,np.full_like(L,255.),n)
+moldes()
+if len(sys.argv)>4: sys.exit()
 # Pelo: 4 mechones por columna, hebras al azar que se afinan hacia la punta
 rng=np.random.default_rng(3); W,Hh=512,1024; R=np.zeros((Hh,W)); A=np.zeros((Hh,W)); y=np.arange(Hh)/Hh
 for k in range(4):

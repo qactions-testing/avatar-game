@@ -1,0 +1,23 @@
+[
+  {"id": "algodon", "nombre": "Algodón", "trama": "lisa", "paso": 0.004, "contraste": 0.1, "marca": 0.22, "cuerpo": 0.45, "grosor": 0.001, "satinado": 0.08, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "piquet", "nombre": "Piqué", "trama": "piquet", "paso": 0.007, "contraste": 0.22, "marca": 0.14, "cuerpo": 0.6, "grosor": 0.0014, "satinado": 0.06, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "lino", "nombre": "Lino", "trama": "lino", "paso": 0.0035, "contraste": 0.16, "marca": 0.14, "cuerpo": 0.7, "grosor": 0.0011, "satinado": 0.04, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "denim", "nombre": "Denim", "trama": "sarga", "paso": 0.0055, "contraste": 0.3, "marca": 0.1, "cuerpo": 1, "grosor": 0.0016, "satinado": 0.04, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "gabardina", "nombre": "Gabardina", "trama": "sarga", "paso": 0.004, "contraste": 0.12, "marca": 0.08, "cuerpo": 0.85, "grosor": 0.0014, "satinado": 0.1, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "lana", "nombre": "Paño de lana", "trama": "pelo", "paso": 0.005, "contraste": 0.07, "marca": 0.05, "cuerpo": 1, "grosor": 0.0028, "satinado": 0.0, "dureza": 0, "terciopelo": 0.25, "metal": 0, "transparencia": 0},
+  {"id": "punto", "nombre": "Tejido de punto", "trama": "punto", "paso": 0.013, "contraste": 0.42, "marca": 0.05, "cuerpo": 0.6, "grosor": 0.0026, "satinado": 0.0, "dureza": 0, "terciopelo": 0.15, "metal": 0, "transparencia": 0},
+  {"id": "canale", "nombre": "Canalé", "trama": "canale", "paso": 0.009, "contraste": 0.34, "marca": 0.2, "cuerpo": 0.4, "grosor": 0.0018, "satinado": 0.05, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "corderoy", "nombre": "Corderoy", "trama": "canale", "paso": 0.007, "contraste": 0.4, "marca": 0.05, "cuerpo": 0.9, "grosor": 0.0022, "satinado": 0.05, "dureza": 0, "terciopelo": 0.5, "metal": 0, "transparencia": 0},
+  {"id": "terciopelo", "nombre": "Terciopelo", "trama": "pelo", "paso": 0.003, "contraste": 0.06, "marca": 0.2, "cuerpo": 0.5, "grosor": 0.0018, "satinado": 0.15, "dureza": 0, "terciopelo": 1, "metal": 0, "transparencia": 0},
+  {"id": "peluche", "nombre": "Peluche", "trama": "pelo", "paso": 0.018, "contraste": 0.5, "marca": 0.0, "cuerpo": 0.8, "grosor": 0.0045, "satinado": 0.0, "dureza": 0, "terciopelo": 0.6, "metal": 0, "transparencia": 0},
+  {"id": "lycra", "nombre": "Lycra", "trama": "lisa", "paso": 0.002, "contraste": 0.0, "marca": 0.6, "cuerpo": 0.0, "grosor": 0.0007, "satinado": 0.45, "dureza": 0.35, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "seda", "nombre": "Seda", "trama": "lisa", "paso": 0.002, "contraste": 0.0, "marca": 0.42, "cuerpo": 0.1, "grosor": 0.0006, "satinado": 0.8, "dureza": 0.1, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "saten", "nombre": "Satén", "trama": "lisa", "paso": 0.002, "contraste": 0.0, "marca": 0.4, "cuerpo": 0.15, "grosor": 0.0009, "satinado": 1, "dureza": 0.25, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "gasa", "nombre": "Gasa", "trama": "lisa", "paso": 0.003, "contraste": 0.08, "marca": 0.25, "cuerpo": 0.05, "grosor": 0.0004, "satinado": 0.1, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0.45},
+  {"id": "tul", "nombre": "Tul", "trama": "tul", "paso": 0.0075, "contraste": 0.0, "marca": 0.1, "cuerpo": 0.5, "grosor": 0.0004, "satinado": 0.0, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0.35},
+  {"id": "encaje", "nombre": "Encaje", "trama": "encaje", "paso": 0.045, "contraste": 0.1, "marca": 0.15, "cuerpo": 0.2, "grosor": 0.0008, "satinado": 0.05, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0.05},
+  {"id": "cuero", "nombre": "Cuero", "trama": "cuero", "paso": 0.009, "contraste": 0.2, "marca": 0.1, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.65, "dureza": 0.5, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "charol", "nombre": "Charol", "trama": "lisa", "paso": 0.002, "contraste": 0.0, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 1, "dureza": 1, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "metalizado", "nombre": "Metalizado", "trama": "lisa", "paso": 0.002, "contraste": 0.0, "marca": 0.25, "cuerpo": 0.6, "grosor": 0.001, "satinado": 0.8, "dureza": 0.5, "terciopelo": 0, "metal": 1, "transparencia": 0},
+  {"id": "lentejuelas", "nombre": "Lentejuelas", "trama": "lentejuela", "paso": 0.011, "contraste": 0.6, "marca": 0.1, "cuerpo": 0.7, "grosor": 0.0016, "satinado": 0.4, "dureza": 0.4, "terciopelo": 0, "metal": 0.6, "transparencia": 0}
+]
