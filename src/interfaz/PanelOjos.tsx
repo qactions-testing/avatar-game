@@ -2,8 +2,9 @@ import { useState } from 'react';
 import tonos from '../../contenido/ojos.json';
 import { OJO, type Ojo, type Personaje } from '../nucleo/estado.ts';
 import textos from '../textos.json';
+import { confirmar } from './avisos.ts';
 import { Barra, Candado } from './Barra.tsx';
-import { Color } from './Rueda.tsx';
+import { Color } from './Color.tsx';
 const T = textos.ojos, MEDIDAS = [['pupila', -1], ['iris', -1], ['brillo', 0]] as const;
 type Ojos = Personaje['ojos'];
 export function PanelOjos({ ojos, candado, alCandado, alCambiar, azar }: { ojos: Ojos; candado: boolean; alCandado: () => void; alCambiar: (o: Ojos) => void; azar: () => void }) {
@@ -21,7 +22,7 @@ export function PanelOjos({ ojos, candado, alCandado, alCambiar, azar }: { ojos:
       {MEDIDAS.map(([k, m]) => barra(k, m, T[k]))}
       <h2>{T.parcial}</h2>{barra('sectorAncho', 0, T.sectorAncho)}{o.sectorAncho > 0 && <>{barra('sectorGiro', 0, T.sectorGiro)}<Color key={`s${cual}`} nombre={T.sector} valor={o.sector} alCambiar={(c) => poner({ sector: c })} /></>}
       <h2>{T.ciego}</h2>{barra('velo', 0, T.velo)}
-      <div className="botonera"><button className="ancho" onClick={() => poner(OJO)}>{T.restablecer}</button></div>
+      <div className="botonera"><button className="ancho" onClick={() => void confirmar(T.restablecerP, textos.cuerpo.reiniciar).then((ok) => { if (ok) poner(OJO); })}>{T.restablecer}</button></div>
     </fieldset>
   </>);
 }

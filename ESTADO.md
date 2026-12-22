@@ -6,7 +6,29 @@
 
 **Fase 4 (cuerpo): aprobada.**
 
-**Fase 5 (cara, piel y ojos): entregada, espera el OK.** Muestra: `docs/fase5/muestra.jpg`.
+**Fase 5 (cara, piel y ojos): aprobada.** Barba pintada y boca cerrada quedan así por decisión del usuario. Pelo: a mejorar en la Fase 7.
+
+**Fase 6 (selector de color e interfaz base): entregada, espera el OK.** Muestra: `docs/fase6/muestra.jpg`.
+
+Hecho y probado (49 pruebas automáticas; uso real en navegador en PC, celular parado y acostado, con toques reales en las pruebas `interfaz-*`):
+- Un solo selector de color en todo el juego (`Color.tsx`): anillo de tono, cuadrado de pureza y brillo, HEX, RGB, HSL, opacidad en tatuajes y marcas, favoritos, recientes, cuentagotas y lupa corrida del dedo.
+- Ropero con estantes, miniaturas (`herramientas/hoja_ropero.cjs`), buscador, filtros y favoritas. Con el dedo: deslizar mueve la lista; mantener apretado levanta la prenda.
+- Deshacer y rehacer para todo menos candados, hasta 1000 pasos; un gesto es un paso. Ctrl+Z, Ctrl+Y.
+- Álbum: personajes y looks en IndexedDB, con foto, duplicar, renombrar, borrar, exportar e importar. Lo importado se valida campo por campo. El personaje en curso sigue en localStorage: es lo único que se puede escribir de forma segura al cerrar la página.
+- Reinicios con confirmación. Panel ocultable. En pantallas chicas el mando arranca plegado y, al abrirlo, el personaje se corre.
+- El zoom acerca hacia el dedo o el puntero. Sin fallas automáticas WCAG A/AA (axe) en las 8 secciones.
+- Medido junto a la versión anterior en la misma máquina: sin pérdida de fluidez.
+
+Flojo de la Fase 6:
+- No se probó en un celular real: solo emulado.
+- Celular acostado: el selector ocupa todo el alto y los campos quedan deslizando hacia abajo; el mando ocupa más de la mitad del área del personaje.
+- Lo guardado vive en cada navegador: para pasarlo de un equipo a otro hay que exportar e importar.
+- Falta la PWA (instalar y usar sin conexión): propuesta para la Fase 19.
+- El ropero se ve vacío: 6 prendas, hasta la Fase 15.
+
+Próximo paso: con el OK, Fase 7.
+
+## Fase 5: detalle
 
 Hecho y probado (42 pruebas automáticas; uso real en navegador, PC y celular emulado):
 - 106 controles nuevos en 11 zonas (`contenido/cara.json`), con lados por separado, candados, azar general y por zona, deshacer. 13 zonas de la cara se moldean arrastrando.
@@ -19,14 +41,12 @@ Hecho y probado (42 pruebas automáticas; uso real en navegador, PC y celular em
 
 Flojo de la Fase 5:
 - Barba y bigote son pintados, sin volumen. Barba larga: con el pelo, Fase 7.
-- Boca siempre cerrada: no hay dientes ni controles de dientes (pedidos en el PROMPT). Sin fase asignada.
+- Boca siempre cerrada, sin dientes: el usuario decidió dejarlo así.
 - Al azar se repiten mandíbulas cuadradas y labios gruesos; las caras masculinas conservan pestañas y labios marcados.
 - Todas las caras tienen la misma expresión.
 - El pelo tapa la cara de perfil y está escalonado junto a la sien (Fase 7).
 - `cuerpo.bin`: 5,1 MB (3 MB comprimido).
 - Medido en la nube: control de cuerpo o cara 7 ms al mover y 67 ms al soltar; con procesador 4 veces más lento, 34 ms al mover. Sin medir en equipos reales.
-
-Próximo paso: con el OK, Fase 6.
 
 ## Fase 4: detalle
 

@@ -11,9 +11,11 @@
     "assets": "bash herramientas/assets.sh"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "three": "^0.188.0"
+    "three": "^0.188.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -21,6 +23,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   }

@@ -3,7 +3,7 @@ import catalogo from '../../contenido/prendas.json';
 import { Cuerpo, NB } from '../cuerpo/cuerpo.ts';
 import { cambiar, DIRECTAS, geometria, igual, valor, type Directa, type Forma } from '../cuerpo/controles.ts';
 import type { Indice } from '../nucleo/binario.ts';
-import type { Personaje, Tatuaje } from '../nucleo/estado.ts';
+import { MARCAS, type Personaje, type Tatuaje } from '../nucleo/estado.ts';
 import { Pelo, SECTORES } from '../pelo/pelo.ts';
 import type { Ancla } from '../pintura/desplegar.ts';
 import { Capas, EN_SU_LUGAR, Prenda, type Puesta, type Tela } from '../prendas/prenda.ts';
@@ -16,8 +16,6 @@ import { Tinta } from '../render/tinta.ts';
 THREE.ColorManagement.enabled = false;
 export type Vista = 'frente' | 'espalda' | 'izquierda' | 'derecha' | 'arriba' | 'abajo' | 'cara' | 'manos' | 'pies';
 export type Seleccion = { tipo: 'prenda'; id: string } | { tipo: 'tatuaje'; n: number } | null;
-/** Marcas de piel que se ubican a mano, con el mismo mecanismo que los tatuajes. */
-export const MARCAS = ['cicatriz_fina', 'cicatriz_ancha', 'cicatriz_puntos', 'lunar', 'mancha'];
 export const FICHAS = new Map(catalogo.map((f) => [f.id, f]));
 const FIJAS = { ojos: { modo: 'OJO', zona: 0.88 }, pestanas: { modo: 'RECORTE', zona: 0.96 } } as const;
 interface Pieza { prenda: Prenda; malla: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; relieve?: Relieve; /** Prendas que había debajo al dibujar el relieve. */ sobre?: string; /** Ya tuvo un cálculo completo. */ lista?: boolean }
@@ -34,7 +32,7 @@ export class Escena {
   // Cámara: giro de plataforma, altura (-90° nadir, 90° cenital), distancia y punto de mira
   private cam = { giro: 0, alto: 0, dist: 5, y: 0.9, x: 0 }; private meta = { ...this.cam }; private vel = 0; private animando = false; private vista_: Vista = 'frente';
   seleccion: Seleccion = null; iman = false; readonly tiempos = { cuerpo: 0, ropa: 0, pelo: 0, tinta: 0, dibujo: 0, cuadros: 0 };
-  private punteros = new Map<number, { x: number; y: number }>(); private gesto: { modo: 'girar' | 'mover' | 'moldear'; eje?: 'x' | 'y'; f0?: Forma; signo?: number; x0: number; y0: number; movio: boolean; x: number; y: number; t: number } | null = null; private pinza = 0;
+  private punteros = new Map<number, { x: number; y: number }>(); private gesto: { modo: 'girar' | 'mover' | 'moldear'; eje?: 'x' | 'y'; f0?: Forma; signo?: number; x0: number; y0: number; movio: boolean; x: number; y: number; t: number } | null = null; private pinza = 0; private pinzaY = 0;
   private vivo = true;
 
   constructor(private lienzo: HTMLCanvasElement, private avisos: Avisos) {
@@ -170,6 +168,8 @@ export class Escena {
     const G: Record<Vista, [number, number, number, number]> = { frente: [0, 0, ym, ent], espalda: [180, 0, ym, ent], izquierda: [90, 0, ym, ent], derecha: [-90, 0, ym, ent], arriba: [0, 90, my, d(1.5, 1.4) + my], abajo: [0, -90, my, d(1.5, 1.4) + my], cara: [0, 0, tope - 0.16, d(0.46, 0.42)], manos: [0, 5, tope * 0.46, d(0.5, 1.05)], pies: [25, 18, 0.12, d(0.42, 0.6)] };
     const [g, a, y, r] = G[v]; const vuelta = Math.round((this.meta.giro - g) / 360) * 360; Object.assign(this.meta, { giro: g + vuelta, alto: a, y, dist: r }); this.vel = 0; this.animando = true; this.pedir();
   }
+  /** Lugar libre a la izquierda, en píxeles: el personaje se centra ahí. Sin valor, vuelve al medio. */
+  correrVista(libre?: number): void { const w = this.lienzo.clientWidth || 1, x = libre === undefined ? 0 : Math.max(0, 0.5 - libre / w / 2); if (Math.abs(x - this.meta.x) < 1e-3) return; this.meta.x = x; this.animando = true; this.pedir(); }
   /** Coloca la cámara sin animación, para capturas y pruebas. */
   fijar(giro: number, alto: number): void { this.meta.giro = giro; this.meta.alto = alto; Object.assign(this.cam, this.meta); this.pedir(); }
   /** Placa de video y tamaño de dibujo, para leer las mediciones. */
@@ -177,6 +177,8 @@ export class Escena {
   asentar(): void { Object.assign(this.cam, this.meta); this.vel = 0; this.pedir(); }
   private ubicar(): void {
     const c = this.cam, a = (c.alto * Math.PI) / 180, r = c.dist; this.grupo.rotation.y = (-c.giro * Math.PI) / 180;
+    // Corrimiento lateral para que el mando no tape al personaje, en fracción del ancho
+    const w = this.lienzo.clientWidth || 1, h = this.lienzo.clientHeight || 1; if (Math.abs(c.x) > 1e-4) this.camara.setViewOffset(w, h, c.x * w, 0, w, h); else if (this.camara.view) this.camara.clearViewOffset();
     this.camara.up.set(0, Math.cos(a), -Math.sin(a)); this.camara.position.set(0, c.y + Math.sin(a) * r, Math.cos(a) * r); this.camara.lookAt(0, c.y, 0); this.grupo.updateMatrixWorld(); this.camara.updateMatrixWorld();
     if (this.piso) (this.piso.material as THREE.ShaderMaterial).uniforms.desdeAbajo.value = this.camara.position.y < 0 ? 1 : 0;
   }
@@ -251,7 +253,7 @@ export class Escena {
 
   private abajo = (e: PointerEvent) => {
     if (!this.pj) return; this.lienzo.setPointerCapture(e.pointerId); this.punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (this.punteros.size === 2) { this.gesto = null; this.pinza = this.separacion(); return; }
+    if (this.punteros.size === 2) { this.gesto = null; this.pinza = this.separacion(); this.pinzaY = this.medio(); return; }
     // Solo se arrastra lo que ya está seleccionado; todo lo demás gira la plataforma
     const s = this.seleccion, t = s ? this.tocar(e.clientX, e.clientY).s : null, igual = s && t && (s.tipo === 'prenda' ? t.tipo === 'prenda' && t.id === s.id : t.tipo === 'tatuaje' && t.n === s.n);
     this.gesto = { modo: igual ? 'mover' : 'girar', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, movio: false, t: e.timeStamp }; this.vel = 0;
@@ -260,7 +262,7 @@ export class Escena {
   private mover = (e: PointerEvent) => {
     if (!this.punteros.size && this.moldeo.activo && e.pointerType === 'mouse') { const { clientX: x, clientY: y } = e; cancelAnimationFrame(this.buscar); this.buscar = requestAnimationFrame(() => { if (this.vivo && this.moldeo.activo && !this.gesto) this.iluminar(this.zonaEn(x, y)); }); }
     if (!this.punteros.has(e.pointerId)) return; this.punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (this.punteros.size === 2) { const d = this.separacion(); this.acercar(this.pinza / d); this.pinza = d; return; }
+    if (this.punteros.size === 2) { const d = this.separacion(), m = this.medio(); this.subirMira((m - this.pinzaY) * this.porPixel(this.meta.dist)); this.acercar(this.pinza / d, m); this.pinza = d; this.pinzaY = m; return; }
     const g = this.gesto; if (!g) return; if (!g.movio && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 4) return; g.movio = true;
     const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY;
     if (g.modo === 'moldear') { this.moldear(g, e.clientX, e.clientY); return; }
@@ -278,8 +280,16 @@ export class Escena {
   soltar(q: Puesta): void { if (this.lejos(q)) this.avisos.quitar(q.id); else if (this.iman) this.avisos.puesta(q.id, { ...q, ...EN_SU_LUGAR }); }
   private salir = () => { cancelAnimationFrame(this.buscar); if (!this.gesto) this.iluminar(null); };
   private separacion(): number { const [a, b] = [...this.punteros.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
-  private rueda = (e: WheelEvent) => { e.preventDefault(); this.acercar(Math.exp(e.deltaY * 0.0012)); };
-  acercar(f: number): void { this.meta.dist = Math.max(0.7, Math.min(9, this.meta.dist * f)); this.animando = true; this.pedir(); }
+  private medio(): number { const [a, b] = [...this.punteros.values()]; return (a.y + b.y) / 2; }
+  private rueda = (e: WheelEvent) => { e.preventDefault(); this.acercar(Math.exp(e.deltaY * 0.0012), e.clientY); };
+/** Metros de personaje que entran en un píxel, a la distancia dada. */
+  private porPixel(dist: number): number { return (2 * Math.tan((this.camara.fov * Math.PI) / 360) * dist * Math.cos((this.meta.alto * Math.PI) / 180)) / this.lienzo.clientHeight; }
+  /** Acerca hacia el punto señalado: lo que está bajo el dedo queda bajo el dedo. */
+  acercar(f: number, y?: number): void {
+    const m = this.meta, antes = m.dist, b = this.lienzo.getBoundingClientRect(); m.dist = Math.max(0.35, Math.min(9, antes * f));
+    if (y !== undefined) this.subirMira((b.top + b.height / 2 - y) * (this.porPixel(antes) - this.porPixel(m.dist))); this.animando = true; this.pedir();
+  }
+  private subirMira(d: number): void { this.meta.y = Math.max(0, Math.min(this.cuerpo.alto || 1.9, this.meta.y + d)); }
 
   // ---------- Calidad adaptable ----------
   /** Suavizado y escala mientras algo se mueve. Quieto siempre se dibuja en calidad completa. */
@@ -299,12 +309,33 @@ export class Escena {
   }
   private static lienzoDe(w: number, h: number, samples: number): THREE.WebGLRenderTarget { const r = new THREE.WebGLRenderTarget(w, h, { count: 2, samples }); r.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); return r; }
 
+  // ---------- Capturas ----------
+  /** Dibuja aparte, sin tocar la pantalla, y devuelve los píxeles con transparencia. */
+  private captura(w: number, h: number): ImageData {
+    this.recalcular(); const asp = this.camara.aspect, D = Escena.lienzoDe(w, h, 4), F = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }), u = this.final.uniforms; this.camara.aspect = w / h; this.camara.updateProjectionMatrix(); this.ubicar();
+    const g = 0.75 * Math.max(1, h / 900) * THREE.MathUtils.clamp(2.4 / this.cam.dist, 0.55, 1.1); (u.paso.value as THREE.Vector2).set(g / w, g / h); u.tColor.value = D.textures[0]; u.tLinea.value = D.textures[1]; u.tProf.value = D.depthTexture;
+    const sel = [...this.piezas.values()].map((z) => z.malla.material.uniforms.seleccion.value as THREE.Color), eran = sel.map((c) => c.getHex()); for (const c of sel) c.set(0);
+    this.render.setClearColor(0, 0); this.render.setRenderTarget(D); this.render.clear(); this.render.render(this.escena, this.camara); this.render.setRenderTarget(F); this.render.clear(); this.render.render(this.cuadro, this.camaraCuadro);
+    const crudo = new Uint8Array(w * h * 4); this.render.readRenderTargetPixels(F, 0, 0, w, h, crudo); this.render.setRenderTarget(null); D.dispose(); F.dispose(); sel.forEach((c, i) => c.setHex(eran[i])); this.camara.aspect = asp; this.camara.updateProjectionMatrix(); this.ubicar(); this.pedir();
+    const s = new ImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((h - 1 - y) * w + x) * 4, o = (y * w + x) * 4, a = crudo[i + 3]; for (let k = 0; k < 3; k++) s.data[o + k] = a ? Math.min(255, (crudo[i + k] * 255) / a) : 0; s.data[o + 3] = a; } return s;
+  }
+  /** Lo que se ve ahora, para el cuentagotas. */
+  pixeles(): ImageData { return this.captura(this.lienzo.clientWidth, this.lienzo.clientHeight); }
+  /** Miniatura: cuerpo entero, o solo una prenda sobre fondo vacío. */
+  miniatura(w: number, h: number, solo?: string): string {
+    const antes = { ...this.cam }, meta = { ...this.meta }, P = this.piso.visible, V = new Map<THREE.Object3D, boolean>(), tan = Math.tan((this.camara.fov * Math.PI) / 360); this.recalcular(); this.piso.visible = false; let tope = 0, bajo = 0, ancho = 0.95, z0 = 0;
+    if (solo) { const q = this.piezas.get(solo)!.prenda; tope = -1e9; bajo = 1e9; ancho = 0; for (let i = 0; i < q.cantidad; i++) { tope = Math.max(tope, q.pos[i * 3 + 1]); bajo = Math.min(bajo, q.pos[i * 3 + 1]); ancho = Math.max(ancho, Math.abs(q.pos[i * 3]) * 2); z0 = Math.max(z0, q.pos[i * 3 + 2]); } for (const o of this.grupo.children) { V.set(o, o.visible); o.visible = o === this.piezas.get(solo)!.malla; } } else tope = this.cuerpo.alto;
+    Object.assign(this.cam, { x: 0, giro: solo ? 18 : 12, alto: solo ? 6 : 0, y: (tope + bajo) / 2, dist: (Math.max(tope - bajo, (ancho * h) / w) * 1.08) / 2 / tan + z0 });
+    const d = this.captura(w, h); Object.assign(this.cam, antes); Object.assign(this.meta, meta); this.piso.visible = P; for (const [o, v] of V) o.visible = v; this.pedir();
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d')!.putImageData(d, 0, 0); return c.toDataURL('image/webp', 0.85);
+  }
+
   // ---------- Dibujo: solo cuando algo cambia ----------
   pedir = () => { if (!this.pedido && this.vivo) this.pedido = requestAnimationFrame(this.dibujar); };
   private dibujar = (t: number) => {
     this.pedido = 0; if (!this.cuerpo || !this.pj) return; const dt = Math.min(50, t - this.antes || 16); this.antes = t;
     if (!this.gesto && Math.abs(this.vel) > 0.002) { this.meta.giro += this.vel * dt; this.cam.giro = this.meta.giro; this.vel *= Math.exp(-dt / 260); this.pedir(); }
-    if (this.animando) { const k = 1 - Math.exp(-dt / 90); let q = 0; for (const e of ['giro', 'alto', 'dist', 'y'] as const) { const d = this.meta[e] - this.cam[e]; this.cam[e] += d * k; q = Math.max(q, Math.abs(d)); } if (q > 0.002) this.pedir(); else { Object.assign(this.cam, this.meta); this.animando = false; } }
+    if (this.animando) { const k = 1 - Math.exp(-dt / 90); let q = 0; for (const e of ['giro', 'alto', 'dist', 'y', 'x'] as const) { const d = this.meta[e] - this.cam[e]; this.cam[e] += d * k; q = Math.max(q, Math.abs(d) * (e === 'x' ? 20 : 1)); } if (q > 0.002) this.pedir(); else { Object.assign(this.cam, this.meta); this.animando = false; } }
     const calculo = Object.values(this.sucio).some(Boolean); this.recalcular(); this.ubicar(); const D = this.calidad(calculo); if (this.borrador && !this.reloj) this.reloj = window.setTimeout(this.rematar, 180);
     const s = this.seleccion; for (const [id, z] of this.piezas) (z.malla.material.uniforms.seleccion.value as THREE.Color).set(s?.tipo === 'prenda' && s.id === id ? '#ff4f93' : '#000000');
     const ini = performance.now(), g = 0.75 * Math.max(1, D.height / 900) * THREE.MathUtils.clamp(2.4 / this.cam.dist, 0.55, 1.1);

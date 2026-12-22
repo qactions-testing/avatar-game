@@ -174,7 +174,7 @@ void main() {
 #endif
   float fr2 = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   col += contraluz * fr2 * (base * .6 + .12) * smoothstep(-.1, .6, N.x);
-  col = mix(col, seleccion, .16 * step(.01, dot(seleccion, vec3(1.0))) * (.4 + fr2));
+  col = mix(col, seleccion, step(.01, dot(seleccion, vec3(1.0))) * .8 * smoothstep(.35, .8, fr2));
   col = mix(col, vec3(1.0, .42, .62), smoothstep(.1, .9, vZona) * .34);
   oColor = vec4(col, 1.0);
   oLinea = vec4(normalize(vN) * .5 + .5, id);

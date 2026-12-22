@@ -1,7 +1,7 @@
 import pieles from '../../contenido/pieles.json';
 import textos from '../textos.json';
 import { Candado } from './Barra.tsx';
-import { Color } from './Rueda.tsx';
+import { Color } from './Color.tsx';
 const T = textos.piel;
 /** Selector A: 120 tonos por subtono y profundidad. Selector B: la rueda completa. */
 export function TonosPiel({ piel, candado, alCandado, alCambiar }: { piel: string; candado: boolean; alCandado: () => void; alCambiar: (c: string) => void }) {

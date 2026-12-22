@@ -15,6 +15,8 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | `french_lingerie_bra` (corpiño) | punkduck | CC BY | Textura en gris, realce propio |
 | `shapewear` (faja) | punkduck | CC BY | Textura en gris, efecto modelador propio |
 | `comfortable_sneakers` (zapatillas) | punkduck | CC BY | Textura en gris, suela y tela por separado |
+| Tipografía [Fredoka](https://github.com/hafontia/Fredoka-One), paquete `@fontsource-variable/fredoka` 5.3.1 (22/12/2026) | The Fredoka Project Authors | OFL 1.1 | Sin cambios |
+| Íconos de la interfaz y miniaturas del ropero | Propios | — | Dibujados por código y por el juego |
 | Pelo, tatuaje de flor, cicatrices, lunar, mancha, cejas, iris y vello | Propios | — | Generados por código |
 
 ## MakeHuman: resumen
