@@ -25,3 +25,20 @@ Flojo:
 - Pose rígida, manos abiertas.
 
 Próximo paso: con el OK, Fase 4.
+
+## Fase 3: medición en un equipo real (21/12/2026)
+
+Asus X555QG (AMD A12-9720P, Radeon R7), Chrome, 5 prendas puestas, área de 1030×633. Valores en fps.
+
+| Acción | Antes de optimizar (1 vuelta) | Después (2 vueltas) |
+|---|---|---|
+| Girar | 40 | 37 y 56 |
+| Arrastrar una prenda | 8 | 60 y 55 |
+| Mover un control de cuerpo | 1 | 20 y 13 |
+
+- **No son condiciones idénticas.** Antes: con ventana y 80 % de procesador ocupado por otros programas. Después: sin ventana y 23 a 26 %. Parte de la mejora puede venir de ahí.
+- Al girar sin dibujar al personaje dio 44 fps: hay un costo ajeno al personaje, sin identificar.
+- **No cumple** la meta de 60 fps en computadora: solo el arrastre se acerca. Mover el cuerpo es lo más lento.
+- Sin medir: Xiaomi 11 Lite y Asus E510KA.
+- Siguiente mejora posible: pasar el cálculo a un worker (previsto en `PLAN.md`), para que la pantalla no se trabe mientras calcula.
+- Defecto encontrado: con cadera 1, busto 1 y peso 0,8 asoma un punto de jean a través de la remera, junto al brazo. Es anterior a la optimización.
