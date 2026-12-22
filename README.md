@@ -7,6 +7,7 @@ Abrir en local: `npm install`, `npm run build`, `npm run preview`. Medir fluidez
 - `PLAN.md`: decisiones técnicas y fases.
 - `ESTADO.md`: qué está hecho y qué falta.
 - `ASSETS.md`: recursos candidatos, autores y licencias.
+- `docs/MARCAS.md`: cómo cargar logos y modelos propios, y las dos versiones.
 - `CLAUDE.md`: reglas del proyecto.
 
 `/marcas`, `/referencias` y `/entrada` no se suben: contienen material de terceros.

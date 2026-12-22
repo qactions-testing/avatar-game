@@ -2,12 +2,12 @@ import fichas from '../../contenido/prendas.json' with { type: 'json' };
 import telas from '../../contenido/telas.json' with { type: 'json' };
 import estampados from '../../contenido/estampados.json' with { type: 'json' };
 import type { Corte } from './molde.ts';
-import type { Arreglo, Estampa, Parte, Puesta, Tela } from './prenda.ts';
+import { ACABADOS, LOGOS_MAX, type Arreglo, type Estampa, type Logo, type Parte, type Puesta, type Tela } from './prenda.ts';
 
 export const TRAMAS = ['lisa', 'piquet', 'lino', 'sarga', 'pelo', 'punto', 'canale', 'tul', 'encaje', 'cuero', 'lentejuela'] as const;
 export interface FichaTela { id: string; nombre: string; trama: (typeof TRAMAS)[number]; paso: number; contraste: number; marca: number; cuerpo: number; grosor: number; satinado: number; dureza: number; terciopelo: number; metal: number; transparencia: number }
 export interface FichaEstampa { id: string; nombre: string; tipo: string; grupo: string; tam: number; tintas: string[]; franjas?: number[][]; vertical?: boolean; lleno?: boolean; radio?: number; cantidad?: number; tamano?: number; petalos?: number; fino?: boolean; niveles?: number[] }
-export interface FichaPrenda { id: string; nombre: string; tipo: string; etiquetas: string[]; capa: 'interior' | 'calzado' | 'exterior'; colores: string[]; color2: string; molde?: string; /** Interior: qué reemplaza. */ lugar?: 'busto' | 'cadera'; /** Cuánto mueve cada control del cuerpo mientras está puesta en su lugar. */ forma?: Record<string, number>; tela: Tela; relieve: number; difuso: number; textura: number; satinado: number; material: string; corte?: Corte; /** Ancho del ribete de las orillas, en metros. */ ribete?: number; /** Nombre de lo que se pinta aparte: botones, vivos, ribetes. */ detalle?: string }
+export interface FichaPrenda { id: string; nombre: string; tipo: string; etiquetas: string[]; capa: 'interior' | 'calzado' | 'exterior'; colores: string[]; color2: string; molde?: string; /** Interior: qué reemplaza. */ lugar?: 'busto' | 'cadera'; /** Cuánto mueve cada control del cuerpo mientras está puesta en su lugar. */ forma?: Record<string, number>; tela: Tela; relieve: number; difuso: number; textura: number; satinado: number; material: string; corte?: Corte; /** Ancho del ribete de las orillas, en metros. */ ribete?: number; /** Nombre de lo que se pinta aparte: botones, vivos, ribetes. */ detalle?: string; /** Marca ficticia (por id) o, en lo cargado, su nombre. */ marca?: string; anio?: number; modelo?: string; /** La cargó quien juega: trae sus propios colores. */ propia?: boolean }
 export const PRENDAS = new Map((fichas as FichaPrenda[]).map((f) => [f.id, f]));
 export const TELAS = new Map((telas as FichaTela[]).map((f) => [f.id, f]));
 export const ESTAMPAS = new Map((estampados as FichaEstampa[]).map((f) => [f.id, f]));
@@ -19,10 +19,18 @@ export function validarEstampa(x: unknown): Estampa | null {
   return { id: f.id, tintas: f.tintas.map((c, i) => color(t[i], c)) as Estampa['tintas'], escala: num(e.escala, 0.25, 4, 1), giro: num(e.giro, -180, 180, 0), x: num(e.x, -1, 1, 0), y: num(e.y, -1, 1, 0) };
 }
 const parte = (x: unknown, c: string, t: string): Parte | null => { const p = x as Partial<Parte> | null; return p && typeof p === 'object' ? { color: color(p.color, c), tela: TELAS.has(p.tela ?? '') ? p.tela! : t, estampa: validarEstampa(p.estampa) } : null; };
+/** Se conservan los logos de material que no está en este equipo: vuelven a verse al cargarlo. */
+export const ID_LOGO = /^(fic|propio|priv):[\w-]{1,80}$/;
+const COPIAS = new WeakMap<object, Logo[]>();
+function validarLogos(x: unknown): Logo[] {
+  if (!Array.isArray(x) || !x.length) return NINGUNO; const ya = COPIAS.get(x); if (ya) return ya;
+  const r = x.slice(0, LOGOS_MAX).flatMap((y): Logo[] => { const l = y as Partial<Logo> | null; if (!l || !ID_LOGO.test(String(l.id)) || !Number.isInteger(l.tri) || l.tri! < 0 || l.tri! > 65535 || !Number.isFinite(l.a! + l.b!)) return []; return [{ id: l.id!, tri: l.tri!, a: num(l.a, 0, 1, 0.3), b: num(l.b, 0, 1, 0.3), tam: num(l.tam, 0.01, 0.6, 0.1), giro: num(l.giro, -1e4, 1e4, 0), acabado: ACABADOS.includes(l.acabado!) ? l.acabado! : 'estampado', tinta: l.tinta ? color(l.tinta, '#1f1b22') : null, fondo: color(l.fondo, '#ffffff'), repite: l.repite === true }]; }); COPIAS.set(x, r); return r;
+}
+const NINGUNO: Logo[] = [];
 /** Arreglo completo de una prenda: lo elegido y, donde falte, lo de su ficha. */
 export function arreglo(q: Puesta): Arreglo {
   const f = PRENDAS.get(q.id), tela = TELAS.has(q.tela ?? '') ? q.tela! : f?.material ?? 'algodon', o = (v: unknown) => (v === null || v === undefined ? null : num(v, 0, 1, 0));
-  return { tela, estampa: validarEstampa(q.estampa), mangas: parte(q.mangas, q.color, tela), detalle: parte(q.detalle, f?.color2 ?? '#ffffff', tela), calce: num(q.calce, -1, 1, 0), arremangue: num(q.arremangue, 0, 1, 0), transparencia: o(q.transparencia), brillo: o(q.brillo), desgaste: num(q.desgaste, 0, 1, 0), arrugas: num(q.arrugas, 0, 1, 0.3) };
+  return { tela, estampa: validarEstampa(q.estampa), mangas: parte(q.mangas, q.color, tela), detalle: parte(q.detalle, f?.color2 ?? '#ffffff', tela), calce: num(q.calce, -1, 1, 0), arremangue: num(q.arremangue, 0, 1, 0), transparencia: o(q.transparencia), brillo: o(q.brillo), desgaste: num(q.desgaste, 0, 1, 0), arrugas: num(q.arrugas, 0, 1, 0.3), logos: validarLogos(q.logos) };
 }
 /** Prendas con tela y estampado a elección. El calzado, por ahora, solo cambia de color. */
 export const conTela = (f: FichaPrenda): boolean => !!f.corte || f.capa === 'interior';

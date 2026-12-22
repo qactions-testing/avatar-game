@@ -1,3 +1,4 @@
+import { con } from './base.ts';
 import { validar, validarPuestas, type Personaje } from './estado.ts';
 import type { Puesta } from '../prendas/prenda.ts';
 
@@ -22,11 +23,6 @@ export function importar(texto: string): { buenos: Guardado[]; malos: number } {
 }
 
 // ---------- IndexedDB: sin límite fijo de guardados ----------
-let base: Promise<IDBDatabase> | null = null;
-const abrir = () => (base ??= new Promise<IDBDatabase>((si, no) => { const r = indexedDB.open('avatar-game', 1); r.onupgradeneeded = () => r.result.createObjectStore('guardados', { keyPath: 'id' }); r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); base = null; }; si(r.result); }; r.onerror = () => { base = null; no(r.error); }; }));
-async function con<T>(modo: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
-  const db = await abrir(); return new Promise((si, no) => { const t = db.transaction('guardados', modo), r = f(t.objectStore('guardados')); t.oncomplete = () => si(r ? r.result : undefined); t.onerror = t.onabort = () => no(t.error); });
-}
-export const listar = async (): Promise<Guardado[]> => ((await con('readonly', (s) => s.getAll())) as Guardado[]).sort((a, b) => b.fecha - a.fecha);
-export const anotar = async (l: Guardado[]): Promise<void> => { await con('readwrite', (s) => { for (const g of l) s.put(g); }); void navigator.storage?.persist?.().catch(() => false); };
-export const borrar = async (id: string): Promise<void> => { await con('readwrite', (s) => { s.delete(id); }); };
+export const listar = async (): Promise<Guardado[]> => ((await con('guardados', 'readonly', (s) => s.getAll())) as Guardado[]).sort((a, b) => b.fecha - a.fecha);
+export const anotar = async (l: Guardado[]): Promise<void> => { await con('guardados', 'readwrite', (s) => { for (const g of l) s.put(g); }); void navigator.storage?.persist?.().catch(() => false); };
+export const borrar = async (id: string): Promise<void> => { await con('guardados', 'readwrite', (s) => { s.delete(id); }); };

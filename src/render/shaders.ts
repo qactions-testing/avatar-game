@@ -5,10 +5,16 @@ in vec4 color; in vec3 canon; in float zonaV;
 uniform float capa;
 #ifdef TELA
 in vec4 tela; in vec2 costura; out vec4 vT; out vec2 vCos;
+#ifdef LOGOS
+in vec4 calco0, calco1, calcoSi; out vec4 vL0, vL1, vLs;
+#endif
 #endif
 void main() {
 #ifdef TELA
   vT = tela; vCos = costura;
+#ifdef LOGOS
+  vL0 = calco0; vL1 = calco1; vLs = calcoSi;
+#endif
 #endif
   vUv = uv; vC = color; vP = position; vK = canon; vZona = zonaV;
   vN = normalize(normalMatrix * normal);
@@ -55,6 +61,33 @@ float alto(vec2 u) { return textureLod(relieve, u, difuso).r; }
 vec2 cilindro(vec3 k) { return vec2(atan(k.x, k.z - .01) / 6.2831853 + .5, (k.y - .7) / .85); }
 
 #ifdef TELA
+#ifdef LOGOS
+in vec4 vL0, vL1, vLs; // metros desde el centro de cada logo · dónde sirve
+uniform sampler2D logo0, logo1, logo2, logo3; uniform vec4 lgMat[4], lgDato[4]; uniform vec3 lgTinta[4], lgFondo[4]; // giro y tamaño · acabado (0 nada), repite, usa tinta, paso del hilo
+vec3 lgCol = vec3(0.0); vec4 lgBri = vec4(0.0); float lgTapa = 0.0, lgTono = 1.0, lgCosido = 0.0; // color ya multiplicado · brillo, dureza, sin uso, metal · cuánto tapa la tela
+void sello(sampler2D tx, int i, vec2 d, float sirve, vec2 pano, vec3 V, inout vec3 N) {
+  vec4 M = lgMat[i], F = lgDato[i]; if (F.x < .5) return; bool rep = F.y > .5; if (rep) d = pano;
+  vec2 q = vec2(M.x * d.x + M.y * d.y, -M.y * d.x + M.x * d.y), g = q * M.zw, gx = dFdx(g), gy = dFdy(g), u = g; vec3 px = dFdx(-V), py = dFdy(-V); float hx = dot(abs(dFdx(q)) + abs(dFdy(q)), vec2(1.0)) * F.w;
+  if (rep && F.y < 1.5) { u *= .8; gx *= .8; gy *= .8; u.x += .5 * step(.5, fract(u.y * .5 + .25)); u = fract(u + .5) - .5; } else if (!rep && (sirve < .999 || abs(u.x) > .5 || abs(u.y) > .5)) return;
+  u += .5; vec4 c = textureGrad(tx, u, gx, gy); if (F.z > .5) c.rgb = lgTinta[i] * c.a; int k = int(F.x + .5);
+  float m = 1.0 / 512.0, suav = k == 3 ? 4.0 : 3.0; vec2 e = vec2(m * exp2(suav), 0.0);
+  // Relieve: el borde del dibujo, suavizado, inclina la luz
+  vec2 dh = vec2(textureLod(tx, u + e.xy, suav).a - textureLod(tx, u - e.xy, suav).a, textureLod(tx, u + e.yx, suav).a - textureLod(tx, u - e.yx, suav).a);
+  float a = c.a, base = a; vec3 col = c.rgb; vec4 B = vec4(.08, 0.0, 0.0, 0.0); float tono = 1.0, alto = 0.0, tapa = .55;
+  if (k == 2) { // Bordado: puntadas al sesgo, con brillo de hilo
+    float s = (q.x * .8 + q.y) * F.w, l = 1.0 - smoothstep(.3, .9, hx); tono = 1.0 + (abs(fract(s) - .5) * 1.5 - .42) * l * .55; float r = fract(q.x * F.w * .11 + floor(s) * .37); tono *= 1.0 - smoothstep(.06, .0, r) * l * .18; B = vec4(.42, .1, 0.0, 0.0); alto = .55; tapa = 1.0;
+  } else if (k == 3) { // Parche: base que sigue el contorno, con orla cosida
+    float b = textureLod(tx, u, 4.6).a, w = .012 + (length(gx) + length(gy)) * 1.2; base = smoothstep(.055 - w, .055 + w, b); float orla = base * (1.0 - smoothstep(.17, .17 + w * 1.5, b)); vec3 f = mix(lgFondo[i], lgFondo[i] * .62, orla);
+    float s = (q.x - q.y) * F.w * .55, l = 1.0 - smoothstep(.3, .9, hx * .55); tono = 1.0 + orla * (abs(fract(s) - .5) - .25) * l * .9; col = c.rgb + f * (base - a * base); a = base; dh = vec2(textureLod(tx, u + e.xy, 4.6).a - textureLod(tx, u - e.xy, 4.6).a, textureLod(tx, u + e.yx, 4.6).a - textureLod(tx, u - e.yx, 4.6).a) * (1.0 - smoothstep(.1, .3, b)) * 5.0; B = vec4(.15, .1, 0.0, 0.0); alto = .8; tapa = 1.0; lgCosido = max(lgCosido, base);
+  } else if (k == 4) { a = 0.0; col = vec3(0.0); alto = 1.15; tono = mix(1.0, .93, base); } // Relieve: misma tela, apretada
+  else if (k == 5) { B = vec4(1.0, .9, 0.0, 1.0); alto = 1.0; tapa = 1.0; }
+  if (alto > 0.0 && dot(dh, dh) > 1e-6) { // Marco tangente a partir de las derivadas (Mikkelsen)
+    vec3 r1 = cross(py, N), r2 = cross(N, px), T = r1 * gx.x + r2 * gy.x, U = r1 * gx.y + r2 * gy.y; float n = inversesqrt(max(dot(T, T), dot(U, U)) + 1e-20);
+    float lejos = 1.0 - smoothstep(.012, .05, max(length(gx), length(gy))); N = normalize(N - (T * dh.x + U * dh.y) * n * alto * 1.5 * lejos);
+  }
+  lgCol = lgCol * (1.0 - a) + col * tono; lgBri = mix(lgBri, B, a); lgTapa = max(lgTapa * (1.0 - a), 0.0) + a; if (k == 4) lgTono *= tono; lgCosido = max(lgCosido, a * tapa);
+}
+#endif
 /** Dibujo del hilo: tono relativo a 1. h es el hueco: 1 donde no hay tela. q en repeticiones. */
 float trama(int k, vec2 q, float con, vec3 V, vec3 N, out float h) {
   h = 0.0; vec2 w = fwidth(q); float lej = 1.0 - smoothstep(.22, .55, max(w.x, w.y)), t = 0.0; vec2 f = fract(q), c = f - .5;
@@ -95,11 +128,20 @@ void main() {
 #endif
 #ifdef TELA
   // Qué parte de la prenda es: cuerpo, manga o detalle
-  bool enManga = vCos.y > 0.0; float ori = vCos.x, det2 = texture(mapa, vUv).g; int pa = (corteP.z > .5 && (det2 > .5 || ori < corteP.x)) ? 2 : enManga && corteP.y > .5 ? 1 : 0; vec2 pano = enManga ? vT.zw : vT.xy;
+  bool enManga = vCos.y > 0.0; float ori = vCos.x;
+#ifdef PROPIA
+  float det2 = 0.0;
+#else
+  float det2 = texture(mapa, vUv).g;
+#endif
+  int pa = (corteP.z > .5 && (det2 > .5 || ori < corteP.x)) ? 2 : enManga && corteP.y > .5 ? 1 : 0; vec2 pano = enManga ? vT.zw : vT.xy;
   // Pliegues: verticales donde la tela cuelga, cruzados donde ajusta
   { float hol = clamp(acabado.z, 0.0, 1.0); vec2 a = pano * mix(vec2(9.0, 30.0), vec2(26.0, 5.0), hol), b = pano.yx * vec2(17.0, 12.0) + 4.0; const float e = .35;
     vec2 g = vec2(ruido(a + vec2(e, 0)) - ruido(a - vec2(e, 0)), ruido(a + vec2(0, e)) - ruido(a - vec2(0, e))) + .5 * vec2(ruido(b + vec2(0, e)) - ruido(b - vec2(0, e)), ruido(b + vec2(e, 0)) - ruido(b - vec2(e, 0)));
     N = normalize(N + vec3(g.x, g.y, 0.0) * acabado.y * 1.15); }
+#ifdef LOGOS
+  if (gl_FrontFacing) { sello(logo0, 0, vL0.xy, vLs.x, pano, vV, N); sello(logo1, 1, vL0.zw, vLs.y, pano, vV, N); sello(logo2, 2, vL1.xy, vLs.z, pano, vV, N); sello(logo3, 3, vL1.zw, vLs.w, pano, vV, N); }
+#endif
 #endif
   // Luz de estudio fija a la cámara: el dibujo se lee igual desde cualquier ángulo
   vec3 L = normalize(vec3(-.42, .55, .72));
@@ -201,7 +243,12 @@ void main() {
   vec3 b = base; float lab = 0.0;
 #else
   float lab = 0.0, hueco = 0.0, alfa = 1.0; vec4 Bri = pBrillo[pa]; vec3 b = pColor[pa];
+#ifdef PROPIA
+  // Dibujo propio del modelo: el color elegido lo tiñe, y blanco lo deja como vino
+  if (t.a < .4) discard; b *= t.rgb;
+#else
   if (pa == 0 && corteP.z < .5) b = mix(b, base2, t.g);
+#endif
   if (pLugar[pa].z > 1.5) b = mix(pTinta[pa * 3], b, smoothstep(0.0, 1.0, ((vK.y < 5.0 ? vK.y : 0.0) - alturas.x) / (alturas.y - alturas.x) * pMat[pa].z + pLugar[pa].y * 2.0));
   else if (pLugar[pa].z > .5) { vec2 q = mat2(pMat[pa].x, pMat[pa].y, -pMat[pa].y, pMat[pa].x) * pano * pMat[pa].z + pLugar[pa].xy; vec3 m = pa == 0 ? texture(est0, q).rgb : pa == 1 ? texture(est1, q).rgb : texture(est2, q).rgb; float s = m.r + m.g + m.b; if (s > 1.0) { m /= s; s = 1.0; } b = b * (1.0 - s) + mat3(pTinta[pa * 3], pTinta[pa * 3 + 1], pTinta[pa * 3 + 2]) * m; }
   float hilo = trama(int(pTrama[pa].x + .5), pano * pTrama[pa].y, pTrama[pa].z, V, N, hueco);
@@ -210,6 +257,9 @@ void main() {
   // Costuras: sisa y pespunte de las orillas
   float ca = fwidth(vCos.y) + 1e-5, sisa = corteP.y > -.5 ? 1.0 - smoothstep(.0011, .0011 + ca, abs(vCos.y)) : 0.0, orla = corteP.x > .001 ? corteP.x : .014, fo = fwidth(ori) + 1e-5, pun = 1.0 - smoothstep(.0007, .0007 + fo, abs(ori - orla)); if (corteP.x < .001) pun *= step(.35, fract((pano.x + pano.y) * 160.0)) ; float coser = max(sisa * .30, pun * corteP.w);
   { float n = max(abs(dot(N, V)), .12), T0 = pTrama[pa].w; alfa = T0 > .001 ? 1.0 - pow(T0, .55 / n + .45) : 1.0; alfa *= 1.0 - hueco * .94; alfa = max(alfa, coser * step(.001, alfa) * .9); }
+#ifdef LOGOS
+  b = b * lgTono * (1.0 - lgTapa) + lgCol; Bri = mix(Bri, lgBri, lgTapa); hilo = mix(hilo, 1.0, lgCosido); coser *= 1.0 - lgTapa; alfa = max(alfa, lgTapa * step(.001, alfa));
+#endif
 #endif
   vec3 osc = saturar(b, 1.1) * .60, pro = saturar(b, 1.1) * .34;
 #endif

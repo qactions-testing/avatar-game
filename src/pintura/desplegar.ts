@@ -1,4 +1,7 @@
 import { NB, type Cuerpo } from '../cuerpo/cuerpo.ts';
+import type { Vecinos } from '../nucleo/malla.ts';
+/** Cualquier superficie: la piel o una prenda. */
+export interface Superficie { pos: Float32Array; normal: Float32Array; vec: Vecinos; triForma: Uint16Array }
 /** Punto de la piel guardado por triángulo: sigue al cuerpo cuando cambia de forma. */
 export interface Ancla { tri: number; a: number; b: number }
 
@@ -6,8 +9,8 @@ export interface Ancla { tri: number; a: number; b: number }
  * Despliega la piel alrededor de un punto sobre un plano (mapa exponencial discreto, Schmidt 2006).
  * Devuelve coordenadas en metros por vértice de forma; NaN donde no llega.
  */
-export function desplegar(c: Cuerpo, ancla: Ancla, radio: number): Float32Array {
-  const sal = new Float32Array(NB * 2).fill(NaN), dist = new Float32Array(NB).fill(1e9), fijo = new Uint8Array(NB);
+export function desplegar(c: Superficie, ancla: Ancla, radio: number, cantidad = NB): Float32Array {
+  const sal = new Float32Array(cantidad * 2).fill(NaN), dist = new Float32Array(cantidad).fill(1e9), fijo = new Uint8Array(cantidad);
   const t = c.triForma, v = [t[ancla.tri * 3], t[ancla.tri * 3 + 1], t[ancla.tri * 3 + 2]], w = [1 - ancla.a - ancla.b, ancla.a, ancla.b], P = c.pos, N = c.normal;
   const o = [0, 0, 0], n = [0, 0, 0];
   for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) { o[k] += w[j] * P[v[j] * 3 + k]; n[k] += w[j] * N[v[j] * 3 + k]; }

@@ -42,7 +42,11 @@ def pieza(ruta):
     R['a'] = np.array(R['v']); R['uv'] = np.array(uv); R['c'] = c; return R
 def guardar(k, R, salida):
     """Escribe <id>.bin y devuelve su entrada del índice."""
-    pu, tr = malla_uv(R['c']); q = Bin(); a = R['a']; u = R['uv'][pu[:, 1]] if len(R['uv']) else np.zeros((len(pu), 2))
+    # `sacar`: rectángulo [x0, y0, x1, y1] del dibujo (de arriba a abajo) cuyas caras no se usan: capas repetidas que se atraviesan
+    for x0, y0, x1, y1 in next((p.get('sacar', []) for p in LISTA if p['id'] == k), []): R['c'] = [c for c in R['c'] if not all(x0 <= R['uv'][q[1]][0] <= x1 and y0 <= 1 - R['uv'][q[1]][1] <= y1 for q in c)]
+    pu, tr = malla_uv(R['c']); q = Bin(); a = R['a']
+    if len(set(pu[:, 0])) < len(a): usa = np.unique(pu[:, 0]); n = np.zeros(len(a), int); n[usa] = np.arange(len(usa)); pu[:, 0] = n[pu[:, 0]]; a = a[usa]
+    u = R['uv'][pu[:, 1]] if len(R['uv']) else np.zeros((len(pu), 2))
     q.add('ref', a[:, :3], 'u2'); q.add('w', a[:, 3:6], 'f4'); q.add('d', a[:, 6:9], 'f4'); q.add('uv', np.stack([u[:, 0], 1 - u[:, 1]], 1), 'f4'); q.add('mapa', pu[:, 0], 'u2'); q.add('tri', tr, 'u2')
     open(f'{salida}/{k}.bin', 'wb').write(q.b); print('PARTE', k, len(a), len(tr)); return {'archivo': f'{k}.bin', 'campos': q.i, 'escalas': R['esc']}
 if __name__ == '__main__':

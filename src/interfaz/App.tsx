@@ -7,7 +7,7 @@ import { CORTES_MAX, MECHONES_MAX, ponerEstilo, SECTORES, type Peinado } from '.
 import estilos from '../../contenido/pelos.json';
 import { escucharGestos, useJuego } from '../nucleo/juego.ts';
 import { MARCAS, type Personaje, type Tatuaje } from '../nucleo/estado.ts';
-import { EN_SU_LUGAR, type Puesta } from '../prendas/prenda.ts';
+import { EN_SU_LUGAR, LOGOS_MAX, type Logo, type Puesta } from '../prendas/prenda.ts';
 import textos from '../textos.json';
 import { Barra } from './Barra.tsx';
 import { Mando } from './Mando.tsx';
@@ -23,7 +23,11 @@ import { Guardados } from './Guardados.tsx';
 import { Guias, useGuia } from './Guias.tsx';
 import { useGustos } from '../nucleo/gustos.ts';
 import { Icono } from './Iconos.tsx';
-import { validarPuestas } from '../prendas/vestir.ts';
+import { arreglo, validarPuestas } from '../prendas/vestir.ts';
+import { buscarLugar, lugaresDe } from '../marcas/calco.ts';
+import { LOGOS } from '../marcas/marcas.ts';
+import { AJENAS, guardarMaterial, MATERIAL, registrar } from '../marcas/material.ts';
+import type { Probador } from './Importador.tsx';
 import { Ropero } from './Ropero.tsx';
 import { ojosAlAzar, peloAlAzar, pielAlAzar, velloAlAzar } from '../nucleo/azar.ts';
 import { colorMarca } from '../render/rasgos.ts';
@@ -42,6 +46,9 @@ function otraCara(a: Personaje, r: () => number = Math.random): Rasgos { const c
 interface Cara { nombre: string; valores: Record<string, number | undefined>; piel: string; ojos: Personaje['ojos']['i']; tonos: Personaje['tonos'] }
 /** Cara predefinida: rasgos, piel, ojos y vello, salvo lo que tenga candado. */
 function ponerCara(a: Personaje, c0: unknown): Rasgos { const c = c0 as Cara, k = a.candados, f = c.valores as Forma; return { cuerpo: reemplazar(reemplazar(a.cuerpo, f, k, 'cara'), f, k, 'piel'), piel: k.includes('piel') ? a.piel : c.piel, ojos: k.includes('ojos') ? a.ojos : { i: c.ojos, d: c.ojos }, tonos: c.tonos }; }
+
+/** Las prendas que llegaron de la carpeta o de un paquete todavía no tienen foto para el ropero. */
+async function completarFotos(e: Escena): Promise<void> { for (const m of [...MATERIAL.values()]) if (m.modelo && !m.foto && AJENAS.has(m.id)) try { const x = { ...m, foto: await e.fotoDe(m.id) }; e.soltarPieza(m.id); await registrar(x); await guardarMaterial(x); } catch (err) { console.warn(err); } await e.aplicar(actual.current); }
 
 /** Qué cambia al arrastrar sobre una zona: «id» o «id|perfil». */
 function pistaZona(z: string): string { const [id, perfil] = z.split('|'), d = [...DIRECTAS.cuerpo, ...DIRECTAS.cara].find((k) => k.id === id); if (!d) return ''; const n = (k: string) => POR_ID.get(k.replace('-', ''))!.nombre.toLowerCase(); return `${d.nombre}: ↔ ${n((perfil && d.perfil) || d.x)} · ↕ ${n(d.y)}`; }
@@ -63,16 +70,18 @@ export function App() {
   const quitar = useCallback((id: string) => { setP((a) => ({ ...a, puestas: a.puestas.filter((k) => k.id !== id) })); setSel(null); }, []);
   const tatuaje = useCallback((n: number, t: Partial<Tatuaje>) => setP((a) => ({ ...a, tatuajes: a.tatuajes.map((k, i) => (i === n ? { ...k, ...t } : k)) })), []);
 
+  const logo = useCallback((id: string, n: number, l: Partial<Logo>) => setP((a) => ({ ...a, puestas: a.puestas.map((q) => (q.id === id ? { ...q, logos: arreglo(q).logos.map((k, i) => (i === n ? { ...k, ...l } : k)) } : q)) })), []);
+
   const rasgos = useCallback((r: Partial<Rasgos>) => setP(r), []), forma = useCallback((cuerpo: Forma) => setP({ cuerpo }), []);
   useEffect(() => {
     let vivo = true; let e: Escena | null = null; const fallo = (err: unknown) => { console.error(err); if (vivo) setEstado('error'); };
-    try { e = new Escena(lienzo.current!, { seleccion: (s) => { setSel(s); setMando(true); }, puesta, quitar, tatuaje, forma, zona: setZona, alto: setAlto, tijera: setLinea, corte, mechon, guia: (g) => useGuia.setState({ g }) }, () => actual.current); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => fijar(q), azarCara: (n) => otraCara({ ...actual.current, cuerpo: {}, candados: [] }, semilla(n)), azar: (n) => alAzar(semilla(n)), peinado: (x) => ponerEstilo(actual.current.pelo, x) }; } catch (err) { fallo(err); }
+    try { e = new Escena(lienzo.current!, { seleccion: (s) => { setSel(s); setMando(true); }, puesta, quitar, tatuaje, logo, forma, zona: setZona, alto: setAlto, tijera: setLinea, corte, mechon, guia: (g) => useGuia.setState({ g }) }, () => actual.current); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => completarFotos(x)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => fijar(q), azarCara: (n) => otraCara({ ...actual.current, cuerpo: {}, candados: [] }, semilla(n)), azar: (n) => alAzar(semilla(n)), peinado: (x) => ponerEstilo(actual.current.pelo, x) }; } catch (err) { fallo(err); }
     return () => { vivo = false; e?.liberar(); escena.current = null; };
-  }, [puesta, quitar, tatuaje, forma, corte, mechon]);
+  }, [puesta, quitar, tatuaje, logo, forma, corte, mechon]);
   useEffect(() => { if (estado !== 'listo') return; escena.current?.aplicar(p).catch((e: unknown) => { console.error(e); setEstado('error'); }); }, [p, estado]);
   useEffect(() => escucharGestos(window), []);
   // Deshacer puede sacar lo que estaba elegido
-  useEffect(() => { if (sel && (sel.tipo === 'prenda' ? !p.puestas.some((q) => q.id === sel.id) : !p.tatuajes[sel.n])) setSel(null); }, [p, sel]);
+  useEffect(() => { if (sel && (sel.tipo === 'prenda' ? !p.puestas.some((q) => q.id === sel.id) : sel.tipo === 'logo' ? !p.puestas.some((q) => q.id === sel.id && arreglo(q).logos[sel.n]) : !p.tatuajes[sel.n])) setSel(null); }, [p, sel]);
   useEffect(() => { escena.current?.elegir(sel); }, [sel]);
   // Si el mando pisa al personaje, el personaje se corre al lugar libre
   useEffect(() => { const m = document.querySelector('.mando')?.getBoundingClientRect(), c = lienzo.current!.getBoundingClientRect(); escena.current?.correrVista(m && m.left < c.left + c.width / 2 + 70 ? m.left - c.left : undefined); }, [sel, mando, gotero, panel, estado]);
@@ -98,19 +107,31 @@ export function App() {
     return () => { window.removeEventListener('touchmove', quieto); window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', soltar); window.removeEventListener('pointercancel', soltar); };
   }, [puesta]);
 
-  // ---------- Mando: lo mismo para prendas y tatuajes ----------
+  // ---------- Logos y material propio ----------
+  const lugarDe = (id: string, l: Parameters<typeof buscarLugar>[1]) => { const z = escena.current?.prendaDe(id); return z ? buscarLugar(z, l) : null; };
+  const ponerLogo = (id: string, cual: string) => { const q = actual.current.puestas.find((k) => k.id === id), f = FICHAS.get(id), d = LOGOS.get(cual); if (!q || !f || !d) return; const l = arreglo(q).logos.slice(0, LOGOS_MAX - 1), donde = lugarDe(id, lugaresDe(f.tipo, f.corte)[0]); if (!donde) return; puesta(id, { ...q, logos: [...l, { id: cual, ...donde, tam: f.tipo === 'calzado' ? 0.055 : d.continuo || f.corte?.cuelga === 'hombros' ? 0.2 : 0.11, giro: 0, acabado: 'estampado', tinta: null, fondo: '#ffffff', repite: !!d.continuo }] }); setSel({ tipo: 'logo', id, n: l.length }); };
+  const probador = useMemo<Probador>(() => ({
+    mostrar: async (id) => { const e = escena.current; if (!e) return; e.soltarPieza(id); if (!actual.current.puestas.some((q) => q.id === id)) { const f = FICHAS.get(id)!, [q] = validarPuestas([{ id, ...EN_SU_LUGAR, color: f.colores[0] }]); fijar((a) => ({ ...a, puestas: [...a.puestas, q] })); } setSel(null); await e.aplicar(actual.current); },
+    sacar: (id) => escena.current?.soltarPieza(id), cambiar: (de, a) => { useJuego.getState().reemplazarPrenda(de, a); }, foto: async (id) => (await escena.current?.fotoDe(id)) ?? '', completar: async () => { if (escena.current) await completarFotos(escena.current); },
+  }), []);
+
+  // ---------- Mando: lo mismo para prendas, logos y tatuajes ----------
   const correr = useCallback((x: number, y: number) => {
     const e = escena.current, a = actual.current; if (!e || !sel) return;
-    if (sel.tipo === 'prenda') { const q = a.puestas.find((k) => k.id === sel.id); if (q) { puesta(sel.id, e.correr(q, x, y)); e.guiarRato(sel.id); } } else { const t = a.tatuajes[sel.n], c = t && e.tatuajeEnPantalla(t); const n = c && e.anclaEn(c.x + x, c.y + y); if (n) tatuaje(sel.n, { ancla: n }); }
-  }, [sel, puesta, tatuaje]);
+    if (sel.tipo === 'prenda') { const q = a.puestas.find((k) => k.id === sel.id); if (q) { puesta(sel.id, e.correr(q, x, y)); e.guiarRato(sel.id); } } else if (sel.tipo === 'logo') { const q = a.puestas.find((k) => k.id === sel.id), l = q && arreglo(q).logos[sel.n], c = l && e.logoEnPantalla(sel.id, l), d = c && e.telaEn(sel.id, c.x + x, c.y + y); if (d) logo(sel.id, sel.n, d); } else { const t = a.tatuajes[sel.n], c = t && e.tatuajeEnPantalla(t); const n = c && e.anclaEn(c.x + x, c.y + y); if (n) tatuaje(sel.n, { ancla: n }); }
+  }, [sel, puesta, tatuaje, logo]);
   const accion = useCallback((k: string, f = 1) => {
     const e = escena.current, a = actual.current; if (!e || !sel) return;
     if (k === 'cerrar') { setSel(null); return; }
     if (sel.tipo === 'tatuaje') { const t = a.tatuajes[sel.n]; if (!t) return; if (k === 'quitar') { setP({ ...a, tatuajes: a.tatuajes.filter((_, i) => i !== sel.n) }); setSel(null); } else if (k === 'centro') tatuaje(sel.n, { giro: 0, tam: 0.12 }); else if (k === 'girarI' || k === 'girarD') tatuaje(sel.n, { giro: t.giro + (k === 'girarI' ? 1 : -1) * f * GRADO }); else if (k === 'agrandar' || k === 'achicar') tatuaje(sel.n, { tam: Math.max(0.03, Math.min(0.4, t.tam * (k === 'agrandar' ? 1 + f * 0.02 : 1 - f * 0.02))) }); else mudar('tatuajes', sel.n, k === 'adelante' ? 1 : -1); return; }
     const i = a.puestas.findIndex((q) => q.id === sel.id), q = a.puestas[i]; if (!q) return;
+    if (sel.tipo === 'logo') {
+      const l = arreglo(q).logos, x = l[sel.n], n = sel.n; if (!x) return; if (k === 'quitar') { puesta(q.id, { ...q, logos: l.filter((_, j) => j !== n) }); setSel({ tipo: 'prenda', id: q.id }); } else if (k === 'centro') logo(q.id, n, { giro: 0 }); else if (k === 'girarI' || k === 'girarD') logo(q.id, n, { giro: x.giro + (k === 'girarI' ? f : -f) }); else if (k === 'agrandar' || k === 'achicar') logo(q.id, n, { tam: Math.max(0.01, Math.min(0.6, x.tam * (1 + (k === 'agrandar' ? f : -f) * 0.02))) });
+      else { const m = n + (k === 'adelante' ? 1 : -1); if (m < 0 || m >= l.length) return; const o = [...l]; [o[n], o[m]] = [o[m], o[n]]; puesta(q.id, { ...q, logos: o }); setSel({ tipo: 'logo', id: q.id, n: m }); } return;
+    }
     e.guiarRato(sel.id); if (k === 'quitar') quitar(sel.id); else if (k === 'centro') puesta(sel.id, { ...q, ...EN_SU_LUGAR }); else if (k === 'girarI' || k === 'girarD') puesta(sel.id, e.girarPrenda(q, k === 'girarI' ? f : -f)); else if (k === 'agrandar' || k === 'achicar') puesta(sel.id, { ...q, escala: Math.max(0.6, Math.min(1.6, q.escala + (k === 'agrandar' ? f : -f) * 0.01)) }); else mudar('puestas', i, k === 'adelante' ? 1 : -1);
     function mudar(c: 'puestas' | 'tatuajes', de: number, d: number) { const n = de + d; setP((b) => { const l = [...b[c]] as unknown[]; if (n < 0 || n >= l.length) return b; [l[de], l[n]] = [l[n], l[de]]; return { ...b, [c]: l }; }); if (c === 'tatuajes' && n >= 0 && n < a.tatuajes.length) setSel({ tipo: 'tatuaje', n }); }
-  }, [sel, puesta, tatuaje, quitar]);
+  }, [sel, puesta, tatuaje, quitar, logo]);
   useEffect(() => {
     const t = (e: KeyboardEvent) => { const o = e.target as HTMLElement; if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !o.matches('input:not([type=range], [type=checkbox])')) { const l = e.key.toLowerCase(); if (l === 'z' || l === 'y') { e.preventDefault(); if (l === 'y' || e.shiftKey) rehacer(); else deshacer(); return; } }
@@ -121,7 +142,8 @@ export function App() {
   const agregarTatuaje = () => { const e = escena.current; if (!e) return; const ancla = e.anclaInicial(); setP((a) => ({ ...a, tatuajes: [...a.tatuajes, { id: 'flor', ancla, tam: 0.12, giro: 0, color: TINTAS[0], opacidad: 0.9 }] })); setSel({ tipo: 'tatuaje', n: p.tatuajes.length }); };
   const marca = (id: string) => MARCAS.includes(id), nombres = textos.piel.nombres as Record<string, string>;
   const agregarMarca = (id: string) => { const e = escena.current; if (!e) return; const ancla = e.anclaCara(); setP((a) => ({ ...a, tatuajes: [...a.tatuajes, { id, ancla, tam: id === 'lunar' ? 0.006 : id === 'mancha' ? 0.022 : 0.034, giro: id === 'lunar' ? 0 : 0.5, color: '', opacidad: id === 'mancha' ? 0.7 : 0.85 }] })); setSel({ tipo: 'tatuaje', n: p.tatuajes.length }); e.vista('cara'); };
-  const nombreTat = (n: number) => { const t = p.tatuajes[n]; return !t ? '' : marca(t.id) ? nombres[t.id] : `${textos.tatuajeN} ${n + 1}`; }, nombreSel = sel?.tipo === 'prenda' ? FICHAS.get(sel.id)?.nombre : sel ? nombreTat(sel.n) : '';
+  const nombreLogo = (id: string, n: number) => { const q = p.puestas.find((k) => k.id === id), l = q && arreglo(q).logos[n]; return `${textos.logos.logo}: ${(l && LOGOS.get(l.id)?.nombre) ?? textos.logos.falta}`; };
+  const nombreTat = (n: number) => { const t = p.tatuajes[n]; return !t ? '' : marca(t.id) ? nombres[t.id] : `${textos.tatuajeN} ${n + 1}`; }, nombreSel = sel?.tipo === 'prenda' ? FICHAS.get(sel.id)?.nombre : sel?.tipo === 'logo' ? nombreLogo(sel.id, sel.n) : sel ? nombreTat(sel.n) : '';
   const alCandado = (id: string) => fijar((a) => ({ ...a, candados: a.candados.includes(id) ? a.candados.filter((k) => k !== id) : [...a.candados, id] }));
   const irA = (s: Solapa) => { setSolapa(s); setPanel(true); if (s === solapa) return; if (s === 'cara' || s === 'ojos') escena.current?.vista('cara'); else if (s === 'pelo') escena.current?.vista('pelo'); else if ((s === 'cuerpo' || s === 'ropa') && (solapa === 'pelo' || solapa === 'cara' || solapa === 'ojos' || solapa === 'piel')) escena.current?.vista('frente'); };
   const flechas = (e: KE) => { const d = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0; if (!d) return; e.preventDefault(); const s = SOLAPAS[(SOLAPAS.indexOf(solapa) + d + SOLAPAS.length) % SOLAPAS.length]; irA(s); document.getElementById(`solapa-${s}`)?.focus(); };
@@ -146,7 +168,7 @@ export function App() {
             <Color nombre={textos.piel.vello} valor={p.tonos.vello} alCambiar={(vello) => rasgos({ tonos: { ...p.tonos, vello } })} />
             <h2>{textos.piel.marcas}</h2><p>{textos.piel.marcasAyuda}</p><div className="zonas" role="group" aria-label={textos.piel.marcas}>{MARCAS.map((m) => <button key={m} onClick={() => agregarMarca(m)}>{nombres[m]}</button>)}</div>{listaDe(marca)}</PanelForma>}
           {solapa === 'ojos' && <PanelOjos ojos={p.ojos} candado={p.candados.includes('ojos')} alCandado={() => alCandado('ojos')} alCambiar={(ojos) => rasgos({ ojos })} azar={() => rasgos({ ojos: ojosAlAzar(Math.random, Math.random(), true) })} />}
-          {solapa === 'ropa' && <Ropero puestas={p.puestas} elegida={sel?.tipo === 'prenda' ? sel.id : null} tomar={tomar} tocar={(id) => { if (!p.puestas.some((k) => k.id === id)) poner(id); setSel({ tipo: 'prenda', id }); setMando(!chica()); }}
+          {solapa === 'ropa' && <Ropero puestas={p.puestas} elegida={sel?.tipo === 'prenda' || sel?.tipo === 'logo' ? sel.id : null} probador={probador} ponerLogo={ponerLogo} logos={{ elegido: sel?.tipo === 'logo' ? sel.n : null, elegir: (n) => setSel((s) => (s?.tipo === 'prenda' || s?.tipo === 'logo' ? (n === null ? { tipo: 'prenda', id: s.id } : { tipo: 'logo', id: s.id, n }) : s)), lugar: lugarDe }} tomar={tomar} tocar={(id) => { if (!p.puestas.some((k) => k.id === id)) poner(id); setSel({ tipo: 'prenda', id }); setMando(!chica()); }}
             cambiar={(id, x) => { const q = p.puestas.find((k) => k.id === id); if (q) puesta(id, { ...q, ...x }); }} mudar={(id, paso) => setP((b) => { const l = [...b.puestas], de = l.findIndex((k) => k.id === id), n = de + paso; if (de < 0 || n < 0 || n >= l.length) return b; [l[de], l[n]] = [l[n], l[de]]; return { ...b, puestas: l }; })} quitar={quitar} sacarTodo={() => { setP({ puestas: [] }); setSel(null); }} cerrar={() => setSel(null)} />}
           {solapa === 'pelo' && <PanelPelo pelo={p.pelo} alCambiar={(f) => setP((a) => ({ ...a, pelo: f(a.pelo) }))} azar={() => setP({ pelo: peloAlAzar(Math.random, estilos) })} />}
           {solapa === 'guardados' && <Guardados foto={() => escena.current?.miniatura(120, 200) ?? ''} />}

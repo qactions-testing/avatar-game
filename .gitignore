@@ -9,3 +9,4 @@ dist*/
 /entrada/*
 !/entrada/.gitkeep
 *.blend1
+__pycache__/

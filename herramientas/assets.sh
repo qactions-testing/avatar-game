@@ -6,4 +6,5 @@ cd "$(dirname "$0")/.."
 mkdir -p public/f3
 python3 herramientas/texturas.py "$MH_SISTEMA" "$MH_PAQUETES" public/f3 & t=$!
 "$BLENDER" -b --python-exit-code 1 --python blender/fase3/exportar.py -- "$MH_SISTEMA" "$MH_PAQUETES" public/f3
+node --experimental-transform-types --no-warnings herramientas/reducir.ts public/f3 buzo:arriba,chomba:arriba:0.955
 wait $t; python3 herramientas/marcas.py public/f3

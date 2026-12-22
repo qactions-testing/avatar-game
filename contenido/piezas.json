@@ -19,5 +19,8 @@
   { "id": "slip", "origen": "comunidad", "ruta": "punkduck_sport_briefs" },
   { "id": "boxer", "origen": "comunidad", "ruta": "elvs_crude_bootyshorts" },
   { "id": "faja", "origen": "comunidad", "ruta": "punkduck_shapewear" },
-  { "id": "zapatillas", "origen": "comunidad", "ruta": "punkduck_comfortable_sneakers" }
+  { "id": "zapatillas", "origen": "comunidad", "ruta": "punkduck_comfortable_sneakers" },
+  {"id": "recto", "origen": "comunidad", "ruta": "punkduck_male_classic_jeans"},
+  {"id": "chomba", "origen": "comunidad", "ruta": "namuhekam_male_polo_shirt", "sacar": [[0.888, 0, 1, 1]]},
+  {"id": "buzo", "origen": "comunidad", "ruta": "elvs_hooded_sweat_jacket1"}
 ]

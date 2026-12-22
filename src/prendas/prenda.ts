@@ -6,9 +6,13 @@ import { Molde, type Corte, type Entalle } from './molde.ts';
 
 /** Estampado sobre una parte: tres tintas y su lugar en el paño (metros y grados). */
 export interface Estampa { id: string; tintas: [string, string, string]; escala: number; giro: number; x: number; y: number }
+export const ACABADOS = ['estampado', 'bordado', 'parche', 'relieve', 'metal'] as const;
+/** Logo apoyado en la tela. `tri`, `a` y `b` dicen el punto de la prenda; `tam` es el lado mayor, en metros. */
+export interface Logo { id: string; tri: number; a: number; b: number; tam: number; giro: number; acabado: (typeof ACABADOS)[number]; /** Un solo color, en lugar de los del dibujo. */ tinta: string | null; /** Color de la base del parche. */ fondo: string; /** Se repite por toda la tela. */ repite: boolean }
+export const LOGOS_MAX = 4;
 export interface Parte { color: string; tela: string; estampa: Estampa | null }
 /** Todo lo que se puede cambiar de una prenda además de su lugar. Lo que falta sale de la ficha. */
-export interface Arreglo { tela: string; estampa: Estampa | null; /** Sin valor: igual que el cuerpo de la prenda. */ mangas: Parte | null; detalle: Parte | null; calce: number; arremangue: number; /** 0 a 1; sin valor, lo que traiga la tela. */ transparencia: number | null; brillo: number | null; desgaste: number; arrugas: number }
+export interface Arreglo { tela: string; estampa: Estampa | null; /** Sin valor: igual que el cuerpo de la prenda. */ mangas: Parte | null; detalle: Parte | null; calce: number; arremangue: number; /** 0 a 1; sin valor, lo que traiga la tela. */ transparencia: number | null; brillo: number | null; desgaste: number; arrugas: number; logos: Logo[] }
 /** Dónde y cómo está puesta una prenda, respecto de su lugar ideal en el cuerpo. */
 export type Puesta = { id: string; dx: number; dy: number; dz: number; giro: [number, number, number, number]; escala: number; color: string } & Partial<Arreglo>
 /** Corrida menos que esto, la prenda sigue centrada en el cuerpo y no cambia de golpe la forma de apoyarse. */
@@ -80,7 +84,7 @@ export class Prenda {
   readonly anillo: Uint8Array;
   readonly centro = new Float64Array(3);
   private ref: Uint16Array; private w: Float32Array; private d: Float32Array; private pesos: Float32Array;
-  readonly ajustada: Float32Array; private vec: Vecinos; private tmp: Float32Array; private empuje: Float32Array;
+  readonly ajustada: Float32Array; readonly vec: Vecinos; private tmp: Float32Array; private empuje: Float32Array;
 
   constructor(datos: ArrayBuffer, private indice: IndicePieza, cuerpo: Cuerpo) {
     const l = <T,>(n: string) => leer(datos, indice.campos, n) as unknown as T;
@@ -92,7 +96,7 @@ export class Prenda {
     const { aristas, borde } = aristasDe(this.triForma); this.vec = vecinos(n, aristas);
     this.anillo = new Uint8Array(n).fill(9); let frente = [...borde]; for (const i of frente) this.anillo[i] = 0;
     for (let a = 1; a < 5; a++) { const sig: number[] = []; for (const i of frente) for (let j = this.vec.ini[i]; j < this.vec.ini[i + 1]; j++) { const q = this.vec.lista[j]; if (this.anillo[q] > a) { this.anillo[q] = a; sig.push(q); } } frente = sig; }
-    this.neutra = this.formar(cuerpo.base, new Float32Array(n * 3)); this.aristas = aristas; this.pesosVivos = this.pesos.slice(); this.molde = new Molde(this.uv, this.mapa, this.tri, this.triForma, this.vec, this.neutra, this.pesos, borde, cuerpo);
+    this.neutra = this.formar(cuerpo.base, new Float32Array(n * 3)); this.aristas = aristas; this.pesosVivos = this.pesos.slice(); this.molde = new Molde(/* lo cargado por quien juega trae el dibujo y los paños por separado */ indice.campos.pano ? l<Float32Array>('pano') : this.uv, this.mapa, this.tri, this.triForma, this.vec, this.neutra, this.pesos, borde, cuerpo);
   }
 
   /** Lleva tela dibujada aunque no tenga calce: ropa interior. */ pano = false;

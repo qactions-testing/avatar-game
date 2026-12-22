@@ -2,7 +2,7 @@
 
 Relevamiento de la Fase 1 (21/12/2026). **Salvo lo listado en "En uso", son candidatos sin adaptar.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
 
-## En uso (Fases 3 y 8)
+## En uso (Fases 3, 8, 9 y 11)
 
 Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run assets`. Las piezas CC BY se acreditan también dentro del juego.
 
@@ -27,6 +27,10 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | [`knitted_sweater_01`](http://www.makehumancommunity.org/node/660) (sweater) | Mindfront | CC BY | Ídem; mangas que se arremangan |
 | [`winter_coat`](http://www.makehumancommunity.org/node/443) (tapado) | punkduck | CC BY | Ídem; cinto ceñido con cualquier calce |
 | [`retro_polka_dot_skirt`](http://www.makehumancommunity.org/node/780) (pollera) | punkduck | CC BY | Lunares quitados; ídem |
+| [`punkduck_male_classic_jeans`](http://www.makehumancommunity.org/node/1655) (jean recto) | punkduck | CC BY | Parche con dibujo y costura en V de los bolsillos quitados; botones lisos; telas por código, calce recalculado |
+| [`namuhekam_male_polo_shirt`](http://www.makehumancommunity.org/node/2909) (chomba) | namuhekam | CC0 | Textura rehecha, dobladillo emparejado, telas por código, calce recalculado |
+| [`elvs_hooded_sweat_jacket1`](http://www.makehumancommunity.org/node/1450) (buzo con capucha) | Elvaerwyn | CC BY | Textura rehecha, de 19.574 a 8.000 triángulos, telas por código, calce recalculado |
+| Logos de las 25 marcas ficticias | Propios | — | Generados con `herramientas/logos.py`. Letras de tipografías con licencia OFL, convertidas a trazos |
 | Pelo y tatuaje de flor | Propios | — | Generados por código |
 
 ## MakeHuman: resumen

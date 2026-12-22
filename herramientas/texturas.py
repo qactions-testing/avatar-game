@@ -56,6 +56,19 @@ def moldes():
             s0=np.where(op,a[...,0]-a[...,2],0); sat=suave_(np.clip(s0,0,60)*4,7)/np.maximum(suave_(op*255.,7)/255,.05)/4; G=np.clip((sat-5)/3,0,1)*255; b=op&(G<20); R=np.where(G>128,gris(suave_(L,2),.5,np.median(L[op&(G>200)])),gris(suave_(L,3),.6,np.median(L[b])))
         print(n,'segundo color',round(float((G>128)[op].mean()),3)); guardar(np.clip(R,0,235),G,np.full_like(L,255.),n)
 moldes()
+def moldes11():
+    # Jean recto: se tapan el parche con dibujo y el pespunte en V de los bolsillos; los botones quedan lisos, sin letras
+    im=abrir('punkduck_male_classic_jeans','male-classic-jeans.png',2048); a=np.asarray(im).astype(float); L=lum(im); ref=np.median(L[1200:1500,1400:1500]); y,x=np.mgrid[0:2048,0:2048]/2048.
+    for x0 in (1418,1732): h=a[290:350,x0:x0+236]; a[354:454,x0:x0+236]=np.concatenate([h,h[::-1]])[:100]
+    L=a[...,:3]@[.3,.59,.11]; G=np.clip((a[...,0]-a[...,2]-12)/30,0,1)*np.clip((L-ref*1.25)/20,0,1)*255; R=gris(L,.7,ref); m=x<.137
+    parche=m&(y>.39)&(y<.505); metal=m&(y>=.505)&(y<.68); R[parche]=118; G[parche]=255; r1=np.hypot(x-.082,y-.539)*2048; r2=np.hypot(x-.084,y-.62)*2048
+    for r in (r1,r2): k=metal&(r<84); R[k]=np.where(r[k]<34,190,np.where(r[k]<42,130,170))
+    R[metal&(x<.036)]=170; G[metal]=255
+    im=Image.fromarray(np.dstack([np.clip(R,0,235),G,R,G*0+255]).astype('uint8'),'RGBA').resize((1024,1024),Image.LANCZOS); im.save(f'{OUT}/recto.webp',quality=88,exact=True)
+    # Chomba: cuello, tapeta y botones en el segundo color; las UV de la derecha del todo son el ruedo
+    y,x=np.mgrid[0:1024,0:1024]/1024.; G=((x>.784)&(x<.888)|(x>.545)&(x<.57)&(y>.43)&(y<.5)|(x>.066)&(x<.166)&(y>.222)&(y<.252))*255.; guardar(G*0+128,G,G*0+255,'chomba')
+    guardar(G*0+128,G*0,G*0+255,'buzo')
+moldes11()
 # Interior de la Fase 9: sin dibujos ni nombres de la textura original; la tela, el estampado y los elásticos los pone el juego
 P_=np.full((64,64),128.)
 for n in ('corpino_relleno','deportivo','reductor','strapless','triangulo','bombacha','slip','boxer'): guardar(P_,P_*0,P_*0+255,n)

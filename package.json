@@ -5,8 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:privado": "vite --mode privado",
     "build": "tsc --noEmit && vite build",
+    "build:publico": "npm run build",
+    "build:privado": "tsc --noEmit && vite build --mode privado",
     "preview": "vite preview",
+    "preview:privado": "vite preview --mode privado --host",
     "test": "node --experimental-transform-types --no-warnings --test pruebas/*.test.ts",
     "assets": "bash herramientas/assets.sh"
   },

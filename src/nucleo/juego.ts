@@ -9,7 +9,7 @@ interface Juego {
   /** Personaje de la biblioteca que se está editando. */ abierto: string | null;
   /** Cambia algo del personaje y lo anota para poder deshacerlo. */ editar: (c: Cambio) => void;
   /** Cambia sin anotar: candados, carga inicial y pruebas. */ fijar: (c: Cambio) => void;
-  deshacer: () => void; rehacer: () => void; abrir: (id: string | null) => void;
+  deshacer: () => void; rehacer: () => void; /** Cambia una prenda por otra, o la saca, también de los pasos ya anotados. */ reemplazarPrenda: (de: string, a: string | null) => void; abrir: (id: string | null) => void;
 }
 // Un gesto es un paso: todo lo que cambia con el dedo apoyado, o una seguidilla de teclas
 const gesto = { n: 0, apoyado: false, ultimo: -1, t: -1e9 };
@@ -28,7 +28,7 @@ export const useJuego = create<Juego>()((set, get) => {
   return {
     p: INICIAL, antes: [], despues: [], abierto: null,
     editar: (c) => { const s = get(), p = resolver(s.p, c); if ((Object.keys(p) as (keyof Personaje)[]).every((k) => p[k] === s.p[k])) return; /* un cambio que no cambia nada no es un paso */ const t = performance.now(), sigue = gesto.ultimo === gesto.n && (gesto.apoyado || t - gesto.t < PAUSA) && s.antes.length > 0; gesto.ultimo = gesto.n; gesto.t = t; set({ p, despues: [], ...(sigue ? {} : { antes: [...s.antes.slice(-TOPE + 1), s.p] }) }); },
-    fijar: (c) => set({ p: resolver(get().p, c) }), deshacer: () => ir('antes'), rehacer: () => ir('despues'), abrir: (abierto) => set({ abierto }),
+    fijar: (c) => set({ p: resolver(get().p, c) }), deshacer: () => ir('antes'), rehacer: () => ir('despues'), reemplazarPrenda: (de, a) => { const f = (p: Personaje): Personaje => (p.puestas.some((q) => q.id === de) ? { ...p, puestas: p.puestas.flatMap((q) => (q.id !== de ? [q] : a ? [{ ...q, id: a }] : [])) } : p), s = get(); set({ p: f(s.p), antes: s.antes.map(f), despues: s.despues.map(f) }); }, abrir: (abierto) => set({ abierto }),
   };
 });
 

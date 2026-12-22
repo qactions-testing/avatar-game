@@ -61,7 +61,7 @@ Flojo de la Fase 9:
 - Falta la bombacha alta (la faja cubre esa altura). Sin tanga ni relieve de pezón, por la regla de segunda piel lisa.
 - El dibujo de la faja se deforma en panzas muy grandes.
 
-**Fase 10 (encastre): cerrada, espera OK.** Muestra: `docs/fase10/muestra.jpg`.
+**Fase 10 (encastre): aprobada.** Muestra: `docs/fase10/muestra.jpg`.
 
 Hecho y probado (86 pruebas automáticas, 15 modos de uso real en navegador):
 - **Criterio de salida: 1 píxel exacto con mouse, dedo y cruceta** en 17 combinaciones de ángulo y zoom, en PC, celular parado y acostado (`encastre`, `encastre-celular`, `encastre-acostado`; con `PARTE=1..4` se corren en paralelo). Se mide el centro de la prenda y, aparte, lo pintado en la imagen. Es píxel de pantalla (CSS), no físico.
@@ -77,7 +77,26 @@ Flojo de la Fase 10:
 - En el jean corrido, hasta 3,5 % de los puntos de frente y espalda quedan a más de 12 mm dentro del cuerpo (la prueba admite 5 %; en remera y vestido, 2 %).
 - En celular acostado los controles tapan buena parte de la prenda en los primeros planos: hay que acercar para agarrarla.
 
-Próximo paso: Fase 11 (importador de Marcas), después del OK.
+**Fase 11 (marcas): cerrada, espera OK.** Muestra: `docs/fase11/muestra.jpg`. Guía: `docs/MARCAS.md`.
+
+Hecho y probado (105 pruebas automáticas, 18 modos de uso real en navegador):
+- **Criterio de salida: un logo y un modelo propios se cargan desde el juego y quedan puestos y ajustados** (`marcas`, `marcas-celular`, `marcas-acostado`). El material de esas pruebas lo genera `pruebas/muestra.ts`; no se probó con un modelo de marca descargado.
+- Importador: GLB, glTF, OBJ, ZIP, SVG, PNG, JPG y WebP. Corrige unidad, orientación, brazos y ancho, saca el maniquí, copia el segundo zapato y aligera la malla. Hay retoques a mano, ficha, edición, borrado, exportar e importar.
+- Medido contra prendas conocidas desarmadas a propósito: un jean en pulgadas vuelve a su lugar con 4 mm de error medio y 10 mm en el 95 % de los puntos.
+- Logos: hasta 4 por prenda, se arrastran, 5 terminaciones, repetición y un solo color.
+- 25 marcas ficticias; filtros por marca, modelo y década. Moldes nuevos: jean recto, chomba y buzo con capucha (22 prendas).
+- Dos versiones. Una prueba mete un archivo marcado en `/marcas`, arma ambas y confirma que en la pública no queda rastro.
+- Medido en la nube, 5 prendas: arrastrar 18 ms, control de cuerpo en movimiento 21 ms, al soltarlo 268 ms. Sin medir en equipos reales.
+
+Flojo de la Fase 11:
+- **Faltan dos moldes pedidos: campera deportiva y zapatilla de caña alta.** No hay pieza apta; quedan para las Fases 15 y 12.
+- Un modelo muy distinto de una prenda común (capas sueltas, moños, cierres con volumen) puede quedar deformado. FBX, Blend, STL y mallas comprimidas con Draco no se leen.
+- Lo cargado desde el juego vive en ese navegador: para llevarlo a otro equipo hay que exportar e importar.
+- El logo de la espalda queda en parte bajo el pelo largo.
+- Buzo: tajo oscuro chico en el dobladillo con panzas muy grandes. Chomba: puntito oscuro en la axila, atrás.
+- Los nombres de las marcas ficticias se buscaron rápido en la web, no en un registro de marcas.
+
+Próximo paso: Fase 12, después del OK.
 
 ## Fase 6: detalle
 

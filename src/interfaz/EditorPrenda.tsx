@@ -1,27 +1,30 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { Estampa, Parte, Puesta } from '../prendas/prenda.ts';
 import { arreglo, bajoOtras, conTela, ESTAMPAS, estampaDe, PRENDAS, TELAS, transparencia, type FichaPrenda } from '../prendas/vestir.ts';
 import { muestra } from '../render/estampas.ts';
 import textos from '../textos.json';
 import { Barra } from './Barra.tsx';
 import { Colores } from './Color.tsx';
+import { LogosPrenda, type AyudaLogos } from './LogosPrenda.tsx';
 
 const E = textos.editor; type Solapa = keyof typeof E.solapas; type Lugar = 'cuerpo' | 'mangas' | 'detalle';
 const GRUPOS = Object.keys(E.grupos) as (keyof typeof E.grupos)[], pct = (v: number) => `${Math.round(v * 100)} %`;
-interface Datos { f: FichaPrenda; q: Puesta; puestas: Puesta[]; alCambiar: (x: Partial<Puesta>) => void }
-/** Todo lo que se puede cambiar de la prenda elegida, por partes. La interior no tiene calce; el calzado, por ahora, solo cambia de color. */
-export function EditorPrenda({ f, q, puestas, alCambiar }: Datos) {
-  const [solapa, setSolapa] = useState<Solapa>('color'), [lugar, setLugar] = useState<Lugar>('cuerpo'), [grupo, setGrupo] = useState<(typeof GRUPOS)[number]>('lineas');
+interface Datos { f: FichaPrenda; q: Puesta; puestas: Puesta[]; alCambiar: (x: Partial<Puesta>) => void; logos: AyudaLogos }
+/** Todo lo que se puede cambiar de la prenda elegida, por partes. La interior no tiene calce; el calzado cambia de color y lleva logos. */
+export function EditorPrenda({ f, q, puestas, alCambiar, logos }: Datos) {
+  const [solapa, setSolapa] = useState<Solapa>(logos.elegido === null ? 'color' : 'logos'), [lugar, setLugar] = useState<Lugar>('cuerpo'), [grupo, setGrupo] = useState<(typeof GRUPOS)[number]>('lineas');
   const a = arreglo(q), corte = f.corte, cuerpo: Parte = { color: q.color, tela: a.tela, estampa: a.estampa }, lugares: [Lugar, string][] = [['cuerpo', E.cuerpo], ...(corte?.dobla === 'mangas' ? [['mangas', E.mangas] as [Lugar, string]] : []), ...(f.detalle ? [['detalle', f.detalle] as [Lugar, string]] : [])];
   const propia = lugar === 'cuerpo' ? cuerpo : a[lugar], parte: Parte = propia ?? (lugar === 'detalle' ? { ...cuerpo, color: f.color2 } : cuerpo), nombre = lugar === 'cuerpo' ? f.nombre : `${f.nombre}, ${lugar === 'mangas' ? E.mangas : f.detalle}`;
   const poner = (x: Partial<Parte>) => alCambiar(lugar === 'cuerpo' ? x : { [lugar]: { ...parte, ...x } }), est = parte.estampa, estampar = (x: Partial<Estampa>) => est && poner({ estampa: { ...est, ...x } });
   const chicas = useMemo(() => (solapa === 'estampado' ? [...ESTAMPAS.values()].filter((e) => e.grupo === grupo).map((e) => ({ e, foto: muestra(e.id, parte.color, est?.id === e.id ? est.tintas : e.tintas) })) : []), [solapa, grupo, parte.color, est]);
-  const color = <Colores nombre={nombre} lista={f.colores} valor={parte.color} alCambiar={(c) => poner({ color: c })} />; if (!conTela(f)) return color;
+  const color = <Colores nombre={nombre} lista={f.colores} valor={parte.color} alCambiar={(c) => poner({ color: c })} />; const ct = conTela(f);
+  useEffect(() => { if (logos.elegido !== null) setSolapa('logos'); }, [logos.elegido]);
   const capa = puestas.findIndex((k) => k.id === q.id), tope = bajoOtras(puestas, capa).tope, porParte = solapa === 'color' || solapa === 'tela' || solapa === 'estampado', ve = transparencia(a), brillo = a.brillo ?? TELAS.get(a.tela)!.satinado;
   return (<div className="editor">
-    <div className="zonas tira" role="group" aria-label={E.titulo}>{(Object.keys(E.solapas) as Solapa[]).filter((k) => corte || k !== 'calce').map((k) => <button key={k} aria-pressed={solapa === k} onClick={() => setSolapa(k)}>{E.solapas[k]}</button>)}</div>
+    <div className="zonas tira" role="group" aria-label={E.titulo}>{(Object.keys(E.solapas) as Solapa[]).filter((k) => (ct ? corte || k !== 'calce' : k === 'color' || k === 'logos')).map((k) => <button key={k} aria-pressed={solapa === k} onClick={() => { setSolapa(k); if (k !== 'logos') logos.elegir(null); }}>{E.solapas[k]}</button>)}</div>
     {porParte && lugares.length > 1 && <div className="zonas partes" role="group" aria-label={E.partes}>{lugares.map(([k, n]) => <button key={k} aria-pressed={lugar === k} onClick={() => setLugar(k)}>{n}</button>)}{lugar !== 'cuerpo' && propia && <button className="suave" onClick={() => alCambiar({ [lugar]: null })}>{lugar === 'mangas' ? E.igual : E.original}</button>}</div>}
     {solapa === 'color' && color}
+    {solapa === 'logos' && <LogosPrenda f={f} logos={a.logos} ayuda={logos} alCambiar={(l) => alCambiar({ logos: l })} />}
     {solapa === 'tela' && <div className="zonas telas" role="group" aria-label={E.telas}>{[...TELAS.values()].map((t) => <button key={t.id} aria-pressed={parte.tela === t.id} onClick={() => poner({ tela: t.id })}>{t.nombre}</button>)}</div>}
     {solapa === 'estampado' && <>
       <div className="zonas tira" role="group" aria-label={E.estampados}><button aria-pressed={!est} onClick={() => poner({ estampa: null })}>{E.sin}</button>{GRUPOS.map((g) => <button key={g} aria-expanded={grupo === g} className={grupo === g ? 'abierto' : ''} onClick={() => setGrupo(g)}>{E.grupos[g]}</button>)}</div>
