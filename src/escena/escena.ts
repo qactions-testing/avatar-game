@@ -193,14 +193,14 @@ export class Escena {
   private joyaFuera = false;
   llevarJoya(n: number, x: number, y: number, px = x, py = y): void { const j = this.leer().joyas[n]; if (!j) return; const a = this.afuera(px, py) ? null : this.joyaEn(j, x, y); this.joyaFuera = !a; this.lienzo.style.cursor = a ? '' : 'no-drop'; if (a) this.avisos.joya(n, { ancla: a }); }
   /** Al soltarla lejos del cuerpo vuelve al ropero. Un desborde de pocos píxeles la deja en el último lugar. */
-  soltarJoya(n: number, x?: number, y?: number, px = x, py = y): void { this.lienzo.style.cursor = ''; if (x === undefined || y === undefined) return; this.llevarJoya(n, x, y, px, py); this.lienzo.style.cursor = ''; const j = this.leer().joyas[n]; if (!j || !this.joyaFuera) return; const c = this.joyaEnPantalla(j); if (this.afuera(px!, py!) || Math.hypot(c.x - x, c.y - y) > 40) this.avisos.quitarJoya(n); }
+  soltarJoya(n: number, x?: number, y?: number, px = x, py = y): void { this.lienzo.style.cursor = ''; if (x === undefined || y === undefined) return; this.llevarJoya(n, x, y, px, py); this.lienzo.style.cursor = ''; const j = this.leer().joyas[n]; if (!j || !this.joyaFuera) return; const c = this.joyaEnPantalla(j); if (this.afuera(px!, py!) || Math.hypot(c.x - x, c.y - y) > Math.min(40, Math.max(14, 0.12 / this.porPixel(this.cam.dist)))) this.avisos.quitarJoya(n); }
   /** Lugar de siempre de una joya. */
   lugarJoya(id: string): Ancla { return lugarDe(this.cuerpo, JOYAS.get(id)!); }
   nuevaJoya(id: string): Joya { return nueva(this.cuerpo, JOYAS.get(id)!); }
   /** Joya bajo el dedo, con un margen porque son chicas. Lo que tapa la joya, la tapa. */
   private joyaBajo(x: number, y: number, margen: number, solo = -1): number {
-    if (!this.joyero.malla.visible) return -1; const ms = [this.joyero.malla, this.piel, ...this.pj!.puestas.map((q) => this.piezas.get(q.id)?.malla).filter((m) => !!m)]; for (const m of ms) m.geometry.boundingSphere = null;
-    for (let i = -1; i < 8; i++) { const g = (i * Math.PI) / 4, k = i < 0 ? 0 : margen, h = this.rayo(x + Math.cos(g) * k, y + Math.sin(g) * k).intersectObjects(ms, false); if (!h.length) continue; for (const t of h) { if (t.distance > h[0].distance + (solo < 0 ? 0.012 : 0.03)) break; if (t.object !== this.joyero.malla) continue; const n = this.joyero.deCara(t.faceIndex!); if (solo < 0 ? n >= 0 : n === solo) return n; } }
+    if (!this.joyero.malla.visible) return -1; const j = solo < 0 ? undefined : this.pj!.joyas[solo]; if (j) { const c = this.joyaEnPantalla(j); if (Math.hypot(c.x - x, c.y - y) <= margen) return solo; } const ms = [this.joyero.malla, this.piel, ...this.pj!.puestas.map((q) => this.piezas.get(q.id)?.malla).filter((m) => !!m)]; for (const m of ms) m.geometry.boundingSphere = null;
+    for (let i = -1; i < 16; i++) { const g = (i * Math.PI) / 4, k = i < 0 ? 0 : i < 8 ? margen / 2 : margen, h = this.rayo(x + Math.cos(g) * k, y + Math.sin(g) * k).intersectObjects(ms, false); if (!h.length) continue; for (const t of h) { if (t.distance > h[0].distance + (solo < 0 ? 0.012 : 0.03)) break; if (t.object !== this.joyero.malla) continue; const n = this.joyero.deCara(t.faceIndex!); if (solo < 0 ? n >= 0 : n === solo) return n; } }
     return -1;
   }
   elegir(s: Seleccion): void { this.seleccion = s; this.joyero?.elegir(s?.tipo === 'joya' ? s.n : -1); this.pedir(); }
