@@ -7,6 +7,7 @@
 Hecho:
 - Personaje quieto con cara, pelo y vestido; 3 variantes en `src/estilo/variantes.ts`, capturas en `docs/fase2/`.
 - Página para comparar: gira, acerca, cambia piel, vestido y pelo. Probada en Chromium a tamaño de PC y de celular emulado.
+- Publicada en https://avatar-game-delta.vercel.app: cada push a `main` la actualiza.
 - Dibujo solo cuando algo cambia.
 
 Flojo:
