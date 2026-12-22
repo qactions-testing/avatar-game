@@ -34,7 +34,7 @@ export class Cuerpo {
   }
 
   /** `controles` va de -1 a 1; `moldes`, de 0 a 1, es lo que hacen las prendas interiores. */
-  calcular(controles: Record<string, number>, moldes: Record<string, number> = {}): void {
+  calcular(controles: Record<string, number>, moldes: Record<string, number> = {}, borrador = false): void {
     const r = this.reposo; r.set(this.base);
     const sumar = (k: string, w: number) => {
       const t = this.deltas.get(k); if (!t) throw new Error(`Deformación desconocida: ${k}`);
@@ -50,8 +50,18 @@ export class Cuerpo {
     normales(this.pos, this.triForma, this.normal);
     // Fuera de la cara las normales se suavizan: el tono sale como mancha limpia
     const lim = this.ojos[1] - 0.13, t = this.tmp;
-    for (let n = 0; n < 5; n++) { t.set(this.normal); suavizarFuera(this.normal, this.vec, t, this.base, lim, this.ojos[1] + 0.022, n); }
-    normalizar(this.normal); this.grilla.armar(this.pos, NB);
+    for (let n = borrador ? 4 : 0; n < 5; n++) { t.set(this.normal); suavizarFuera(this.normal, this.vec, t, this.base, lim, this.ojos[1] + 0.022, n); }
+    normalizar(this.normal); if (!borrador) this.grilla.armar(this.pos, NB);
+  }
+
+  /** Vértice de piel más cercano caminando por la malla desde uno conocido. Aproximado y muy barato: solo para borradores. */
+  caminar(x: number, y: number, z: number, desde: number): number {
+    const p = this.pos, { ini, lista } = this.vec; let m = desde, a = p[m * 3] - x, b = p[m * 3 + 1] - y, c = p[m * 3 + 2] - z, md = a * a + b * b + c * c;
+    for (let paso = 0; paso < 12; paso++) {
+      const o = m; for (let j = ini[o], f = ini[o + 1]; j < f; j++) { const v = lista[j] * 3; a = p[v] - x; b = p[v + 1] - y; c = p[v + 2] - z; const q = a * a + b * b + c * c; if (q < md) { md = q; m = lista[j]; } }
+      if (m === o) break;
+    }
+    return m;
   }
 
   /** Lleva puntos de reposo a la pose. `pesos`: 6 por punto (brazos, antebrazos, piernas), 0–255. */

@@ -49,7 +49,8 @@ export class Pelo {
   }
 
   /** Altura y profundidad de la coronilla: marco que sigue el pelo. */
-  tope(c: Cuerpo): [number, number] { let t = 0; for (let i = 0; i < NB; i++) if (c.base[i * 3 + 1] > c.base[t * 3 + 1]) t = i; return [c.pos[t * 3 + 1], c.pos[t * 3 + 2]]; }
+  private corona = -1;
+  tope(c: Cuerpo): [number, number] { if (this.corona < 0) { this.corona = 0; for (let i = 0; i < NB; i++) if (c.base[i * 3 + 1] > c.base[this.corona * 3 + 1]) this.corona = i; } const t = this.corona; return [c.pos[t * 3 + 1], c.pos[t * 3 + 2]]; }
   generar(c: Cuerpo, capas: Capas, p: Peinado): void {
     const P = c.pos, N = c.normal, [, oyb, ozb] = c.ojos, B = c.base;
     // Marco de la cabeza actual: se mide con el vértice más alto

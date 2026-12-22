@@ -87,7 +87,8 @@ export class Prenda {
   }
 
   /** Lugar: aplica posición, giro y escala exactos y separa de la piel y de las capas de abajo lo que la atraviese. */
-  colocar(c: Cuerpo, capas: Capas, q: Puesta, t: Tela, pasadas = 7): void {
+  colocar(c: Cuerpo, capas: Capas, q: Puesta, t: Tela, borrador = false): void {
+    const pasadas = borrador ? 2 : 7;
     const a = this.ajustada, p = this.pos, o = this.centro, [x, y, z, w] = q.giro, e = q.escala;
     for (let i = 0; i < a.length; i += 3) {
       const u = (a[i] - o[0]) * e, v = (a[i + 1] - o[1]) * e, s = (a[i + 2] - o[2]) * e;
@@ -98,7 +99,7 @@ export class Prenda {
     for (let pasada = 0; pasada < pasadas; pasada++) {
       f.fill(0); let hubo = false;
       for (let i = 0; i < this.cantidad; i++) {
-        const j = i * 3; const b = c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, this.cerca[i]); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
+        const j = i * 3; const pista = this.cerca[i], b = borrador && pista >= 0 ? c.caminar(p[j], p[j + 1], p[j + 2], pista) : c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, pista); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
         const k = b * 3, n = c.normal, h = (p[j] - c.pos[k]) * n[k] + (p[j + 1] - c.pos[k + 1]) * n[k + 1] + (p[j + 2] - c.pos[k + 2]) * n[k + 2];
         const falta = t.separacion + capas.alto[b] - h; this.distancia[i] = Math.max(h, h + falta);
         if (falta > (pasada > 2 ? 0.0004 : 0)) { hubo = true; f[j] = n[k] * falta; f[j + 1] = n[k + 1] * falta; f[j + 2] = n[k + 2] * falta; }

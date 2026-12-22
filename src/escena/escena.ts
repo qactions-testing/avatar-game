@@ -16,7 +16,7 @@ export type Vista = 'frente' | 'espalda' | 'izquierda' | 'derecha' | 'arriba' | 
 export type Seleccion = { tipo: 'prenda'; id: string } | { tipo: 'tatuaje'; n: number } | null;
 export const FICHAS = new Map(catalogo.map((f) => [f.id, f]));
 const FIJAS = { ojos: { modo: 'OJO', zona: 0.88 }, cejas: { modo: 'RECORTE', zona: 0.92 }, pestanas: { modo: 'RECORTE', zona: 0.96 } } as const;
-interface Pieza { prenda: Prenda; malla: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; relieve?: Relieve; /** Prendas que había debajo al dibujar el relieve. */ sobre?: string }
+interface Pieza { prenda: Prenda; malla: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; relieve?: Relieve; /** Prendas que había debajo al dibujar el relieve. */ sobre?: string; /** Ya tuvo un cálculo completo. */ lista?: boolean }
 const RADIO = 0.62, LEJOS = 0.4;
 export interface Avisos { seleccion(s: Seleccion): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; quitar(id: string): void }
 
@@ -36,7 +36,7 @@ export class Escena {
   constructor(private lienzo: HTMLCanvasElement, private avisos: Avisos) {
     this.render = new THREE.WebGLRenderer({ canvas: lienzo, alpha: true, antialias: false, powerPreference: 'high-performance' });
     this.render.outputColorSpace = THREE.LinearSRGBColorSpace;
-    this.destino = new THREE.WebGLRenderTarget(4, 4, { count: 2, samples: 4 }); this.destino.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
+    this.destino = Escena.lienzoDe(4, 4, 4);
     this.final = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: verticeFinal, fragmentShader: fragmentoFinal, depthTest: false, blending: THREE.NoBlending,
       uniforms: { tColor: { value: this.destino.textures[0] }, tLinea: { value: this.destino.textures[1] }, tProf: { value: this.destino.depthTexture }, paso: { value: new THREE.Vector2() }, cerca: { value: this.camara.near }, lejos: { value: this.camara.far } } });
     this.cuadro.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.final)); this.escena.add(this.grupo);
@@ -66,7 +66,11 @@ export class Escena {
     this.vista('frente'); Object.assign(this.cam, this.meta);
   }
   private hecho: { q: Puesta; capas: Capas }[] = [];
-  private borrador = false; private ultimo = 0; private reloj = 0; private anclaPelo: [number, number] = [0, 0];
+  private borrador = false; private reloj = 0; private cuerpoEnBorrador = false;
+  private apurar(): void { this.borrador = true; clearTimeout(this.reloj); this.reloj = 0; }
+  /** Cálculo completo cuando no hubo cambios por un instante. */
+  private rematar = () => { this.reloj = 0; if (this.gesto?.modo === 'mover') { this.reloj = window.setTimeout(this.rematar, 200); return; } this.borrador = false; if (this.cuerpoEnBorrador) this.sucio.cuerpo = true; this.sucio.ropa = this.sucio.pelo = true; this.hecho.length = 0; this.pedir(); };
+  private anclaPelo: [number, number] = [0, 0];
   private ruta = ''; private bin!: (n: string) => Promise<ArrayBuffer>;
   private async textura(n: string): Promise<THREE.Texture> {
     const t = await new THREE.TextureLoader().loadAsync(`${this.ruta}/${n}.webp`); t.flipY = n.startsWith('tatuaje'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; this.texturas.set(n, t); return t;
@@ -98,11 +102,11 @@ export class Escena {
     const moldes = (x: Personaje | null) => x?.puestas.map((q) => (this.enSuLugar(q) ? FICHAS.get(q.id)?.molde ?? '' : '')).join();
     if (cambio('cuerpo') || moldes(a) !== moldes(p)) {
       this.sucio.cuerpo = true;
-      // Cambios seguidos (barra en movimiento): borrador rápido y, al parar, cálculo completo
-      const t = performance.now(); this.borrador = !!a && t - this.ultimo < 900; this.ultimo = t; clearTimeout(this.reloj);
-      if (this.borrador) this.reloj = window.setTimeout(() => { this.borrador = false; this.sucio.cuerpo = true; this.pedir(); }, 220);
+      // Barra en movimiento: borrador rápido. El reposo se cuenta desde que se terminó de dibujar, no desde el cambio:
+      // así una computadora lenta también lo aprovecha
+      if (a) this.apurar();
     }
-    if (cambio('puestas')) this.sucio.ropa = true;
+    if (cambio('puestas')) { this.sucio.ropa = true; if (a && a.puestas.length === p.puestas.length) this.apurar(); }
     if (cambio('pelo')) this.sucio.pelo = true;
     if (cambio('tatuajes')) this.sucio.tinta = true;
     const u = this.piel.material.uniforms; (u.base.value as THREE.Color).set(p.piel); (u.parpado.value as THREE.Color).set(p.piel).multiplyScalar(0.42);
@@ -116,17 +120,17 @@ export class Escena {
     const p = this.pj; if (!p) return; const s = this.sucio, c = this.cuerpo, crono = (k: 'cuerpo' | 'ropa' | 'pelo' | 'tinta', f: () => void) => { const t = performance.now(); f(); this.tiempos[k] = performance.now() - t; };
     if (s.cuerpo) crono('cuerpo', () => {
       const m: Record<string, number> = {}; for (const q of p.puestas) { const f = FICHAS.get(q.id); if (f?.molde && this.enSuLugar(q)) m[f.molde] = 1; }
-      c.calcular(p.cuerpo, m); for (const [id, q] of this.piezas) q.prenda.ajustar(c, (FICHAS.get(id)?.tela as Tela | undefined)?.asentar); s.ropa = true; if (!this.borrador) s.pelo = s.tinta = true;
+      c.calcular(p.cuerpo, m, this.borrador); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) q.prenda.ajustar(c, (FICHAS.get(id)?.tela as Tela | undefined)?.asentar); s.ropa = true; if (!this.borrador) s.pelo = s.tinta = true;
     });
     if (s.ropa) crono('ropa', () => {
       const abajo: Prenda[] = [], hecho = this.hecho; let n = 0, igual = !s.cuerpo, movido = false; if (s.cuerpo) hecho.length = 0;
       this.capas.limpiar(); for (const q of this.pj!.puestas) if (!this.piezas.has(q.id)) igual = false;
-      for (const [id, q] of this.piezas) if (id in FIJAS) { if (s.cuerpo) { q.prenda.colocar(c, this.capas, { id, ...EN_SU_LUGAR, color: '' }, { separacion: -1, grosor: 0, hundir: 0 }); this.subir(q); } } else q.malla.visible = p.puestas.some((k) => k.id === id);
+      for (const [id, q] of this.piezas) if (id in FIJAS) { if (s.cuerpo) { q.prenda.colocar(c, this.capas, { id, ...EN_SU_LUGAR, color: '' }, { separacion: -1, grosor: 0, hundir: 0 }, this.borrador && q.lista === true); q.lista = true; this.subir(q); } } else q.malla.visible = p.puestas.some((k) => k.id === id);
       for (const q of p.puestas) {
         const z = this.piezas.get(q.id), f = FICHAS.get(q.id); if (!z || !f) continue;
         const h = hecho[n]; // Lo que está debajo de la prenda movida no cambia: se reutiliza
         igual = igual && !!h && h.q.id === q.id && h.q.dx === q.dx && h.q.dy === q.dy && h.q.dz === q.dz && h.q.giro === q.giro && h.q.escala === q.escala;
-        if (igual) { h.capas.copiar(this.capas); h.q = q; } else { z.prenda.colocar(c, this.capas, q, f.tela, this.borrador ? 2 : 7); this.capas.sumar(z.prenda, c, f.tela); this.subir(z); const k = h?.capas ?? new Capas(); this.capas.copiar(k); hecho[n] = { q, capas: k }; }
+        if (igual) { h.capas.copiar(this.capas); h.q = q; } else { z.prenda.colocar(c, this.capas, q, f.tela, this.borrador && z.lista === true); z.lista = true; this.capas.sumar(z.prenda, c, f.tela); this.subir(z); const k = h?.capas ?? new Capas(); this.capas.copiar(k); hecho[n] = { q, capas: k }; }
         const u = z.malla.material.uniforms; (u.base.value as THREE.Color).set(q.color); u.capa.value = ++n;
         // El relieve depende solo de lo que hay debajo: mover la prenda de encima no lo redibuja
         const clave = p.puestas.slice(0, n - 1).map((k) => k.id).join();
@@ -164,7 +168,7 @@ export class Escena {
   /** Coloca la cámara sin animación, para capturas y pruebas. */
   fijar(giro: number, alto: number): void { this.meta.giro = giro; this.meta.alto = alto; Object.assign(this.cam, this.meta); this.pedir(); }
   /** Placa de video y tamaño de dibujo, para leer las mediciones. */
-  equipo(): string { const g = this.render.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return `${x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'placa desconocida'} · ${this.destino.width}×${this.destino.height}`; }
+  equipo(): string { const g = this.render.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return `${x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'placa desconocida'} · ${this.destino.width}×${this.destino.height} · calidad ${this.nivel}`; }
   asentar(): void { Object.assign(this.cam, this.meta); this.vel = 0; this.pedir(); }
   private ubicar(): void {
     const c = this.cam, a = (c.alto * Math.PI) / 180, r = c.dist; this.grupo.rotation.y = (-c.giro * Math.PI) / 180;
@@ -242,20 +246,38 @@ export class Escena {
   private rueda = (e: WheelEvent) => { e.preventDefault(); this.acercar(Math.exp(e.deltaY * 0.0012)); };
   acercar(f: number): void { this.meta.dist = Math.max(0.7, Math.min(9, this.meta.dist * f)); this.animando = true; this.pedir(); }
 
+  // ---------- Calidad adaptable ----------
+  /** Suavizado y escala mientras algo se mueve. Quieto siempre se dibuja en calidad completa. */
+  private static NIVELES = [[4, 1], [2, 1], [2, 0.75], [0, 0.6]] as const;
+  nivel = 0; private rapido?: THREE.WebGLRenderTarget; private cadencia: number[] = []; private ultimoCuadro = -1e9; private relojQuieto = 0; private quieto = false;
+  private calidad(calculo: boolean): THREE.WebGLRenderTarget {
+    const t = performance.now(), dt = t - this.ultimoCuadro; this.ultimoCuadro = t; clearTimeout(this.relojQuieto);
+    if (this.quieto) { this.quieto = false; this.cadencia.length = 0; return this.destino; }
+    // Solo cuenta el dibujo: si el cuadro incluyó cálculo de cuerpo o ropa, bajar la resolución no ayudaría
+    if (calculo || dt > 400) this.cadencia.length = 0; else this.cadencia.push(dt);
+    if (this.cadencia.length >= 12) { const m = [...this.cadencia].sort((a, b) => a - b)[6]; this.cadencia.length = 0; if (m > 21 && this.nivel < Escena.NIVELES.length - 1) this.nivel++; }
+    if (!this.nivel) return this.destino;
+    this.relojQuieto = window.setTimeout(() => { this.quieto = true; this.pedir(); }, 220);
+    const [muestras, e] = Escena.NIVELES[this.nivel], w = Math.round(this.destino.width * e), h = Math.round(this.destino.height * e);
+    if (!this.rapido || this.rapido.width !== w || this.rapido.height !== h || this.rapido.samples !== muestras) { this.rapido?.dispose(); this.rapido = Escena.lienzoDe(w, h, muestras); }
+    return this.rapido;
+  }
+  private static lienzoDe(w: number, h: number, samples: number): THREE.WebGLRenderTarget { const r = new THREE.WebGLRenderTarget(w, h, { count: 2, samples }); r.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); return r; }
+
   // ---------- Dibujo: solo cuando algo cambia ----------
   pedir = () => { if (!this.pedido && this.vivo) this.pedido = requestAnimationFrame(this.dibujar); };
   private dibujar = (t: number) => {
     this.pedido = 0; if (!this.cuerpo || !this.pj) return; const dt = Math.min(50, t - this.antes || 16); this.antes = t;
     if (!this.gesto && Math.abs(this.vel) > 0.002) { this.meta.giro += this.vel * dt; this.cam.giro = this.meta.giro; this.vel *= Math.exp(-dt / 260); this.pedir(); }
     if (this.animando) { const k = 1 - Math.exp(-dt / 90); let q = 0; for (const e of ['giro', 'alto', 'dist', 'y'] as const) { const d = this.meta[e] - this.cam[e]; this.cam[e] += d * k; q = Math.max(q, Math.abs(d)); } if (q > 0.002) this.pedir(); else { Object.assign(this.cam, this.meta); this.animando = false; } }
-    this.recalcular(); this.ubicar();
+    const calculo = Object.values(this.sucio).some(Boolean); this.recalcular(); this.ubicar(); const D = this.calidad(calculo); if (this.borrador && !this.reloj) this.reloj = window.setTimeout(this.rematar, 180);
     const s = this.seleccion; for (const [id, z] of this.piezas) (z.malla.material.uniforms.seleccion.value as THREE.Color).set(s?.tipo === 'prenda' && s.id === id ? '#ff4f93' : '#000000');
-    const ini = performance.now(), g = 0.75 * Math.max(1, this.destino.height / 900) * THREE.MathUtils.clamp(2.4 / this.cam.dist, 0.55, 1.1);
-    (this.final.uniforms.paso.value as THREE.Vector2).set(g / this.destino.width, g / this.destino.height); this.render.setClearColor(0, 0);
-    this.render.setRenderTarget(this.destino); this.render.clear(); this.render.render(this.escena, this.camara); this.render.setRenderTarget(null); this.render.render(this.cuadro, this.camaraCuadro); this.tiempos.dibujo = performance.now() - ini; this.tiempos.cuadros++;
+    const ini = performance.now(), g = 0.75 * Math.max(1, D.height / 900) * THREE.MathUtils.clamp(2.4 / this.cam.dist, 0.55, 1.1);
+    (this.final.uniforms.paso.value as THREE.Vector2).set(g / D.width, g / D.height); const fu = this.final.uniforms; fu.tColor.value = D.textures[0]; fu.tLinea.value = D.textures[1]; fu.tProf.value = D.depthTexture; this.render.setClearColor(0, 0);
+    this.render.setRenderTarget(D); this.render.clear(); this.render.render(this.escena, this.camara); this.render.setRenderTarget(null); this.render.render(this.cuadro, this.camaraCuadro); this.tiempos.dibujo = performance.now() - ini; this.tiempos.cuadros++;
   };
   liberar(): void {
-    this.vivo = false; clearTimeout(this.reloj); cancelAnimationFrame(this.pedido); this.observador.disconnect(); const l = this.lienzo;
+    this.vivo = false; clearTimeout(this.reloj); clearTimeout(this.relojQuieto); this.rapido?.dispose(); cancelAnimationFrame(this.pedido); this.observador.disconnect(); const l = this.lienzo;
     l.removeEventListener('pointerdown', this.abajo); l.removeEventListener('pointermove', this.mover); l.removeEventListener('pointerup', this.arriba); l.removeEventListener('pointercancel', this.arriba); l.removeEventListener('wheel', this.rueda);
     this.grupo.traverse((o) => { if (o instanceof THREE.Mesh) { (o.geometry as THREE.BufferGeometry).dispose(); (o.material as THREE.Material).dispose(); } }); for (const z of this.piezas.values()) z.relieve?.liberar();
     this.tinta?.liberar(); for (const t of this.texturas.values()) t.dispose(); this.destino.dispose(); this.final.dispose(); this.render.dispose();
