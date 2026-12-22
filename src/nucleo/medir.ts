@@ -1,11 +1,12 @@
 import type { Escena } from '../escena/escena.ts';
+import { LOOKS } from '../maquillaje/maquillaje.ts';
 import { INICIAL, type Personaje } from './estado.ts';
 import { EN_SU_LUGAR } from '../prendas/prenda.ts';
 
 const SEGUNDOS = 4;
-/** Peor caso de la Fase 3: 5 prendas, relieve y tatuaje. Mide cuadros por segundo de verdad, en el equipo donde se abre. */
+/** Peor caso: 5 prendas, relieve, 100 tatuajes superpuestos y maquillaje. Mide cuadros por segundo de verdad, en el equipo donde se abre. */
 export async function medir(e: Escena, avisar: (t: string) => void): Promise<void> {
-  const base: Personaje = { ...INICIAL, puestas: ['corpino', 'faja', 'zapatillas', 'jean', 'remera'].map((id) => ({ id, ...EN_SU_LUGAR, color: '#c2255c' })), tatuajes: [{ id: 'flor', ancla: e.anclaInicial(), tam: 0.12, giro: 0, color: '#1d2430', opacidad: 0.9 }] };
+  const base: Personaje = { ...INICIAL, puestas: ['corpino', 'faja', 'zapatillas', 'jean', 'remera'].map((id) => ({ id, ...EN_SU_LUGAR, color: '#c2255c' })), tatuajes: Array.from({ length: 100 }, (_, i) => ({ id: 'flor', ancla: e.anclaInicial(), tam: 0.12, giro: i / 9, color: '#1d2430', opacidad: 0.3 })), maquillaje: LOOKS[1].capas };
   await e.aplicar(base); await new Promise((f) => setTimeout(f, 1500));
   const correr = (paso: (t: number) => void) => new Promise<string>((f) => {
     const m: number[] = []; let antes = 0, ini = 0;

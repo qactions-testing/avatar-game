@@ -21,7 +21,7 @@ Pedido completo: `docs/PROMPT.md`. Arquitectura: `PLAN.md`. **Leer `ESTADO.md` a
 ## Reglas técnicas
 - TypeScript estricto. Contenido en JSON validado con esquema: agregar un ítem no toca código.
 - Textos en español rioplatense, en archivo aparte.
-- Medir fluidez en equipos reales: abrir `/?medir`. Pruebas: `npm test` y `node pruebas/uso.cjs [pc|celular|acostado|cara|cara-celular|cara-acostado|interfaz|interfaz-celular|interfaz-acostado|pelo|pelo-celular|pelo-acostado|encastre|encastre-celular|encastre-acostado|marcas|marcas-celular|marcas-acostado|accesorios|accesorios-celular|accesorios-acostado|medir]`.
+- Medir fluidez en equipos reales: abrir `/?medir`. Pruebas: `npm test` y `node pruebas/uso.cjs [pc|celular|acostado|cara|cara-celular|cara-acostado|interfaz|interfaz-celular|interfaz-acostado|pelo|pelo-celular|pelo-acostado|encastre|encastre-celular|encastre-acostado|marcas|marcas-celular|marcas-acostado|accesorios|accesorios-celular|accesorios-acostado|tatuajes|tatuajes-celular|tatuajes-acostado|maquillaje|maquillaje-celular|maquillaje-acostado|medir]`.
 - La numeración de vértices de la malla base (hm08, 19158 vértices) **no cambia nunca**: de ella dependen ropa, pelo y tatuajes.
 - `npm run build` y `build:publico` excluyen `/marcas`; `build:privado` la incluye, sale en `dist-privado` y no se publica (se niega en Vercel o CI). Las marcas ficticias están en `contenido/marcas.json`. Carpeta y ficha: `docs/MARCAS.md`.
 - Todo asset se regenera con `npm run assets` (Blender en consola). Lo hecho a mano queda como `.blend` fuente en `/blender`.

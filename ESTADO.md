@@ -96,7 +96,7 @@ Flojo de la Fase 11:
 - Buzo: tajo oscuro chico en el dobladillo con panzas muy grandes. Chomba: puntito oscuro en la axila, atrás.
 - Los nombres de las marcas ficticias se buscaron rápido en la web, no en un registro de marcas.
 
-**Fase 12 (calzado y accesorios): entregada, espera el OK.** Muestra: `docs/fase12/muestra.jpg`.
+**Fase 12 (calzado y accesorios): aprobada.** Muestra: `docs/fase12/muestra.jpg`.
 
 Hecho y probado (121 pruebas automáticas, 21 modos de uso real en navegador):
 - **11 calzados** (10 nuevos, con la zapatilla de caña alta que faltaba) y **54 accesorios**. El ropero tiene 86 cosas.
@@ -115,7 +115,28 @@ Flojo de la Fase 12:
 - Vestido: algún puntito oscuro de 1 px en la falda, por el trazo de tinta. Está también sin accesorios.
 - La correa de la cartera cruza recta el hueco de la espalda y no se hunde en la ropa.
 
-Próximo paso: Fase 13, con el OK.
+**Fase 13 (tatuajes, maquillaje y uñas): entregada, espera el OK.** Muestra: `docs/fase13/muestra.jpg`.
+
+Hecho y probado (130 pruebas automáticas, 27 modos de uso real en navegador):
+- 80 diseños: 48 tatuajes en 14 estilos, 15 looks de maquillaje y 17 diseños de uñas (12 formas).
+- Tatuajes: catálogo con búsqueda, arrastrar a la piel, mover 1 px, girar, agrandar, espejar, recolorear, desvanecer, capas y copia al otro lado. Texto propio con 6 tipografías e imagen propia. Los de los pueblos llevan contexto y evitan lo sagrado.
+- Motor: cada tatuaje se despliega sobre la malla y todo se aplana en una textura de 2048; al cambiar uno se redibuja solo su rectángulo.
+- **Criterio de salida: 100 tatuajes superpuestos.** En la nube, sin placa de video: agregar uno cuesta 3 a 6 ms (antes 181 a 303). Girar, alternando las dos cantidades: 175 ms cada 2 cuadros con 1 y 188 con 100, dentro del ruido. Rehacer los 100 al soltar un control de cuerpo: 85 ms.
+- Maquillaje: 11 tipos de capa con color, intensidad, difuminado, 5 acabados y lado. Base, contorno e iluminador salen del tono de piel.
+- Uñas: mallas propias apoyadas en el lecho de los 20 dedos, en seis cuerpos. Todas juntas, por mano, por pie o una sola. Guantes, medias y calzado cerrado las tapan.
+- La cámara sigue la uña al girar y acercar. Lo guardado antes se abre igual.
+- `/?medir` ahora usa 100 tatuajes y maquillaje.
+
+Flojo de la Fase 13:
+- **Sin medir en equipos reales.** Los números de la nube no dicen cuántos fps da el Xiaomi o la Asus.
+- De muy cerca los tatuajes se ven algo borrosos: hay cerca de 1 píxel de textura por milímetro de piel (2 en la cara).
+- Los dibujos de línea muy fina se pierden de cuerpo entero.
+- Con la pose actual la mano tapa el pulgar: hay que elegirlo aparte. Los dedos del pie más chicos casi no muestran el diseño.
+- El aspecto de las capas de maquillaje no cambia con la edad ni con las arrugas.
+- El look del Álbum guarda maquillaje y uñas, pero no tatuajes.
+- Faltan para los mínimos de la Fase 18: 202 tatuajes, 65 looks y 83 diseños de uñas.
+
+Próximo paso: Fase 14, con el OK.
 
 ## Fase 6: detalle
 

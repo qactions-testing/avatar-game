@@ -293,12 +293,12 @@ export class Escena {
     // Aire arriba para los botones de vista y abajo para la plataforma
     const alto = Math.max(200, this.lienzo.clientHeight), F = (alto / (alto - 84)) * 1.1, ent = d(tope * F, 1.1), ym = my + (16 / alto) * tope * F;
     const G: Record<Vista, [number, number, number, number]> = { frente: [0, 0, ym, ent], espalda: [180, 0, ym, ent], izquierda: [90, 0, ym, ent], derecha: [-90, 0, ym, ent], arriba: [0, 90, my, d(1.5, 1.4) + my], abajo: [0, -90, my, d(1.5, 1.4) + my], cara: [0, 0, tope - 0.16, d(0.46, 0.42)], pelo: [18, 4, tope - 0.27, d(1, 0.72)], manos: [0, 5, tope * 0.46, d(0.5, 1.05)], pies: [25, 18, 0.12 + (this.piso?.position.y ?? 0) / 2, d(0.42 - (this.piso?.position.y ?? 0), 0.6)] };
-    const [g, a, y, r] = G[v]; const vuelta = Math.round((this.meta.giro - g) / 360) * 360; Object.assign(this.meta, { giro: g + vuelta, alto: a, y, dist: r }); this.vel = 0; this.animando = true; this.pedir();
+    const [g, a, y, r] = G[v]; const vuelta = Math.round((this.meta.giro - g) / 360) * 360; this.foco = null; Object.assign(this.meta, { giro: g + vuelta, alto: a, y, dist: r, x: this.lado }); this.vel = 0; this.animando = true; this.pedir();
   }
   /** Lugar libre a la izquierda, en píxeles: el personaje se centra ahí. Sin valor, vuelve al medio. */
-  correrVista(libre?: number): void { const w = this.lienzo.clientWidth || 1, x = libre === undefined ? 0 : Math.max(0, 0.5 - libre / w / 2); if (Math.abs(x - this.meta.x) < 1e-3) return; this.meta.x = x; this.animando = true; this.pedir(); }
+  correrVista(libre?: number): void { const w = this.lienzo.clientWidth || 1, x = libre === undefined ? 0 : Math.max(0, 0.5 - libre / w / 2); if (Math.abs(x - this.lado) < 1e-3) return; this.lado = x; if (this.foco) this.enfocar(); else this.meta.x = x; this.animando = true; this.pedir(); }
   /** Coloca la cámara sin animación, para capturas y pruebas. */
-  fijar(giro: number, alto: number): void { this.meta.giro = giro; this.meta.alto = alto; Object.assign(this.cam, this.meta); this.pedir(); }
+  fijar(giro: number, alto: number): void { this.meta.giro = giro; this.meta.alto = alto; this.enfocar(); Object.assign(this.cam, this.meta); this.pedir(); }
   /** Placa de video y tamaño de dibujo, para leer las mediciones. */
   equipo(): string { const g = this.render.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return `${x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'placa desconocida'} · ${this.destino.width}×${this.destino.height} · calidad ${this.nivel}`; }
   asentar(): void { Object.assign(this.cam, this.meta); this.vel = 0; this.pedir(); }
@@ -462,7 +462,7 @@ export class Escena {
     const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY;
     if (g.modo === 'cortar') { this.avisos.tijera({ x0: g.x0, y0: g.y0, x1: g.x, y1: g.y }); return; } if (g.modo === 'pintar') return;
     if (g.modo === 'moldear') { this.moldear(g, e.clientX, e.clientY); return; }
-    if (g.modo === 'girar') { const k = 0.35 * Math.min(1, this.cam.dist / 3); this.meta.giro -= dx * k; this.meta.alto = Math.max(-90, Math.min(90, this.meta.alto + dy * k)); this.vel = (-dx * k) / Math.max(1, e.timeStamp - g.t); g.t = e.timeStamp; this.cam.giro = this.meta.giro; this.cam.alto = this.meta.alto; this.pedir(); return; }
+    if (g.modo === 'girar') { const k = 0.35 * Math.min(1, this.cam.dist / 3); this.meta.giro -= dx * k; this.meta.alto = Math.max(-90, Math.min(90, this.meta.alto + dy * k)); this.vel = (-dx * k) / Math.max(1, e.timeStamp - g.t); g.t = e.timeStamp; if (this.foco) { this.enfocar(); Object.assign(this.cam, this.meta); } this.cam.giro = this.meta.giro; this.cam.alto = this.meta.alto; this.pedir(); return; }
     const s = this.seleccion; if (s?.tipo === 'prenda') { const q = this.pj!.puestas.find((k) => k.id === s.id); if (q) this.llevar(q, g.x + (g.ox ?? 0), g.y + (g.oy ?? 0), g.x, g.y); }
     if (s?.tipo === 'joya') this.llevarJoya(s.n, g.x + (g.ox ?? 0), g.y + (g.oy ?? 0), g.x, g.y);
     if (s?.tipo === 'logo') { const a = this.telaEn(s.id, e.clientX, e.clientY); if (a) this.avisos.logo(s.id, s.n, a); }
@@ -492,10 +492,11 @@ export class Escena {
   private porPixel(dist: number): number { return (2 * Math.tan((this.camara.fov * Math.PI) / 360) * dist * Math.cos((this.meta.alto * Math.PI) / 180)) / this.lienzo.clientHeight; }
   /** Acerca hacia el punto señalado: lo que está bajo el dedo queda bajo el dedo. */
   acercar(f: number, y?: number): void {
+    if (this.foco) { const h = this.foco.hondo, l = THREE.MathUtils.clamp((this.meta.dist - h) * f, 0.12, 6); this.meta.dist = l + h; this.enfocar(); this.animando = true; this.pedir(); return; }
     const m = this.meta, antes = m.dist, b = this.lienzo.getBoundingClientRect(); m.dist = Math.max(0.35, Math.min(9, antes * f));
     if (y !== undefined) this.subirMira((b.top + b.height / 2 - y) * (this.porPixel(antes) - this.porPixel(m.dist))); this.animando = true; this.pedir();
   }
-  private subirMira(d: number): void { this.meta.y = Math.max(this.piso.position.y, Math.min(this.cuerpo.alto || 1.9, this.meta.y + d)); }
+  private subirMira(d: number): void { if (this.foco) { this.foco.sube += d; this.enfocar(); return; } this.meta.y = Math.max(this.piso.position.y, Math.min(this.cuerpo.alto || 1.9, this.meta.y + d)); }
 
   // ---------- Calidad adaptable ----------
   /** Suavizado y escala mientras algo se mueve. Quieto siempre se dibuja en calidad completa. */
@@ -519,9 +520,15 @@ export class Escena {
   unasTapadas(l: number[]): boolean { return !!this.manicura?.tapadas(l); }
   /** Acerca la cámara al dorso de una mano (0 izquierda, 1 derecha) o de un pie (2, 3), o a un dedo solo. */
   mirarUnas(grupo: number, dedo = -1): void {
-    this.asentar(); const { p, n } = this.manicura.centro(dedo < 0 ? (grupo > 1 ? [0, 1, 2, 3, 4] : [1, 2, 3, 4]).map((i) => grupo * 5 + i) : [dedo]), pie = grupo > 1, solo = dedo >= 0, tan = Math.tan((this.camara.fov * Math.PI) / 360);
-    const giro = pie ? 0 : (Math.atan2(n[0], n[2]) * 180) / Math.PI, alto = pie ? 52 : THREE.MathUtils.clamp((Math.asin(n[1]) * 180) / Math.PI, 0, 60), G = (giro * Math.PI) / 180, A = (alto * Math.PI) / 180, z = p[0] * Math.sin(G) + p[2] * Math.cos(G), x = p[0] * Math.cos(G) - p[2] * Math.sin(G), Y = p[1] * Math.cos(A) - z * Math.sin(A), y = Y / Math.cos(A), hondo = p[1] * Math.sin(A) + z * Math.cos(A) - y * Math.sin(A), d = solo ? 0.2 : pie ? 0.36 : 0.4, [w, h] = [this.lienzo.clientWidth || 1, this.lienzo.clientHeight || 1], lejos = d * Math.max(1, h / w);
-    Object.assign(this.meta, { giro: this.meta.giro + ((((giro - this.meta.giro) % 360) + 540) % 360) - 180, alto, y, dist: lejos + hondo, x: x / (2 * tan * lejos * (w / h)) }); this.vel = 0; this.animando = true; this.pedir();
+    this.asentar(); const { p, n } = this.manicura.centro(dedo < 0 ? (grupo > 1 ? [0, 1, 2, 3, 4] : [1, 2, 3, 4]).map((i) => grupo * 5 + i) : [dedo]), pie = grupo > 1, solo = dedo >= 0;
+    const giro = pie ? 0 : (Math.atan2(n[0], n[2]) * 180) / Math.PI, alto = pie ? 52 : THREE.MathUtils.clamp((Math.asin(n[1]) * 180) / Math.PI, 0, 60), d = solo ? 0.2 : pie ? 0.36 : 0.4, h = this.lienzo.clientHeight || 1, w = this.lienzo.clientWidth || 1;
+    this.foco = { p, sube: 0, hondo: 0 }; Object.assign(this.meta, { giro: this.meta.giro + ((((giro - this.meta.giro) % 360) + 540) % 360) - 180, alto, dist: d * Math.max(1, h / w) }); this.enfocar(); this.vel = 0; this.animando = true; this.pedir();
+  }
+  /** Punto que la cámara sigue de cerca: al girar o acercar no sale de cuadro, aunque esté lejos del eje. */ private foco: { p: number[]; sube: number; hondo: number } | null = null;
+  /** Corrimiento por el mando, en fracción del ancho. */ private lado = 0;
+  private enfocar(): void {
+    const F = this.foco, m = this.meta; if (!F) return; m.alto = THREE.MathUtils.clamp(m.alto, -70, 70); const p = F.p, G = (m.giro * Math.PI) / 180, A = (m.alto * Math.PI) / 180, z = p[0] * Math.sin(G) + p[2] * Math.cos(G), x = p[0] * Math.cos(G) - p[2] * Math.sin(G), lejos = Math.max(0.05, m.dist - F.hondo);
+    m.y = (p[1] * Math.cos(A) - z * Math.sin(A)) / Math.cos(A) + F.sube; F.hondo = p[1] * Math.sin(A) + z * Math.cos(A) - m.y * Math.sin(A); m.dist = lejos + F.hondo; m.x = this.lado + x / (2 * Math.tan((this.camara.fov * Math.PI) / 360) * lejos * ((this.lienzo.clientWidth || 1) / (this.lienzo.clientHeight || 1)));
   }
   // ---------- Capturas ----------
   /** Dibuja aparte, sin tocar la pantalla, y devuelve los píxeles con transparencia. */
@@ -554,7 +561,7 @@ export class Escena {
   pedir = () => { if (!this.pedido && this.vivo) this.pedido = requestAnimationFrame(this.dibujar); };
   private dibujar = (t: number) => {
     this.pedido = 0; if (!this.cuerpo || !this.pj) return; const dt = Math.min(50, t - this.antes || 16); this.antes = t;
-    if (!this.gesto && Math.abs(this.vel) > 0.002) { this.meta.giro += this.vel * dt; this.cam.giro = this.meta.giro; this.vel *= Math.exp(-dt / 260); this.pedir(); }
+    if (!this.gesto && Math.abs(this.vel) > 0.002) { this.meta.giro += this.vel * dt; if (this.foco) { this.enfocar(); Object.assign(this.cam, this.meta); } this.cam.giro = this.meta.giro; this.vel *= Math.exp(-dt / 260); this.pedir(); }
     if (this.animando) { const k = 1 - Math.exp(-dt / 90); let q = 0; for (const e of ['giro', 'alto', 'dist', 'y', 'x'] as const) { const d = this.meta[e] - this.cam[e]; this.cam[e] += d * k; q = Math.max(q, Math.abs(d) * (e === 'x' ? 20 : 1)); } if (q > 0.002) this.pedir(); else { Object.assign(this.cam, this.meta); this.animando = false; } }
     // La cámara se acomoda o la prenda recién llegó: sigue bajo el puntero
     const l = this.llevada; if (l && (this.animando || (l.espera && this.piezas.has(l.id)))) { const q = this.leer().puestas.find((k) => k.id === l.id); if (q) { const f = l.fuera; this.llevar(q, l.x, l.y); this.llevada!.fuera = f; } }
