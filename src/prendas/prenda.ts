@@ -19,7 +19,7 @@ export type Puesta = { id: string; dx: number; dy: number; dz: number; giro: [nu
 const EN_EJE = 0.03;
 export const EN_SU_LUGAR = { dx: 0, dy: 0, dz: 0, giro: [0, 0, 0, 1] as [number, number, number, number], escala: 1 };
 /** `asentar`: pasadas que emparejan el cambio de talle; las telas sueltas necesitan más. */
-export interface Tela { separacion: number; grosor: number; hundir: number; asentar?: number }
+export interface Tela { separacion: number; grosor: number; hundir: number; asentar?: number; /** Altura (en el cuerpo base) desde la que se separa de la piel; más abajo manda la forma de la prenda. */ desde?: number }
 
 /** Lo que cada prenda deja sobre la piel para la siguiente. */
 export class Capas {
@@ -83,6 +83,7 @@ export class Prenda {
   /** Anillos hasta el borde de la tela: 0 es el borde. */
   readonly anillo: Uint8Array;
   readonly centro = new Float64Array(3);
+  /** Cuánto acompaña cada punto al pie cuando se dobla por un taco. Un calzado que ya viene con la forma del taco no lleva. */ private pies: Float32Array | undefined;
   private ref: Uint16Array; private w: Float32Array; private d: Float32Array; private pesos: Float32Array;
   readonly ajustada: Float32Array; readonly vec: Vecinos; private tmp: Float32Array; private empuje: Float32Array;
 
@@ -96,10 +97,10 @@ export class Prenda {
     const { aristas, borde } = aristasDe(this.triForma); this.vec = vecinos(n, aristas);
     this.anillo = new Uint8Array(n).fill(9); let frente = [...borde]; for (const i of frente) this.anillo[i] = 0;
     for (let a = 1; a < 5; a++) { const sig: number[] = []; for (const i of frente) for (let j = this.vec.ini[i]; j < this.vec.ini[i + 1]; j++) { const q = this.vec.lista[j]; if (this.anillo[q] > a) { this.anillo[q] = a; sig.push(q); } } frente = sig; }
-    this.neutra = this.formar(cuerpo.base, new Float32Array(n * 3)); this.aristas = aristas; this.pesosVivos = this.pesos.slice(); this.molde = new Molde(/* lo cargado por quien juega trae el dibujo y los paños por separado */ indice.campos.pano ? l<Float32Array>('pano') : this.uv, this.mapa, this.tri, this.triForma, this.vec, this.neutra, this.pesos, borde, cuerpo);
+    this.neutra = this.formar(cuerpo.base, new Float32Array(n * 3)); if (indice.pies) this.pies = cuerpo.pesosPie(this.neutra); else if (indice.pies === undefined) { const q = cuerpo.pesosPies, z = new Float32Array(n * 2); let hay = false; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) for (let j = 0; j < 2; j++) { const x = this.w[i * 3 + k] * q[this.ref[i * 3 + k] * 2 + j]; z[i * 2 + j] += x; hay ||= x > 0; } if (hay) this.pies = z; } this.aristas = aristas; this.pesosVivos = this.pesos.slice(); this.molde = new Molde(/* lo cargado por quien juega trae el dibujo y los paños por separado */ indice.campos.pano ? l<Float32Array>('pano') : this.uv, this.mapa, this.tri, this.triForma, this.vec, this.neutra, this.pesos, borde, cuerpo);
   }
 
-  /** Lleva tela dibujada aunque no tenga calce: ropa interior. */ pano = false;
+  /** Lleva tela dibujada aunque no tenga calce: ropa interior. */ pano = false; /** Armazón: se escala entero, sin deformarse con la piel. */ rigida = false;
   /** Talle: rehace la forma a partir del cuerpo actual. Solo hace falta cuando cambia el cuerpo. */
   ajustar(c: Cuerpo, asentar = 2, corte?: Corte, entalle?: Entalle, borrador = false): void {
     const p = this.ajustada; this.formar(c.reposo, p);
@@ -107,15 +108,25 @@ export class Prenda {
     const n = this.neutra; for (let i = 0; i < p.length; i++) p[i] -= n[i];
     for (let k = 0; k < asentar; k++) suavizar(p, 3, this.vec, this.tmp, 0.5);
     for (let i = 0; i < p.length; i++) p[i] += n[i];
+    if (this.rigida) this.enderezar(p);
     let w = this.pesos; if (corte) this.orden ??= this.encimar(c);
     this.holgado = !!corte && !!entalle;
     if (corte && entalle) { const { ref, w: b, apoyo: a } = this, r = c.reposo; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) a[i + k] = b[i] * r[ref[i] * 3 + k] + b[i + 1] * r[ref[i + 1] * 3 + k] + b[i + 2] * r[ref[i + 2] * 3 + k]; this.molde.entallar(p, a, corte, entalle, c, this.pesosVivos); w = this.pesosVivos; }
     if ((corte || this.pano) && !borrador) this.molde.desplegar(p);
     if (!borrador || !this.largas.length) this.medirLargas(p);
-    c.posar(p, w, this.cantidad);
+    c.posar(p, w, this.cantidad, this.pies); if (this.rigida) this.apoyar(c, p);
     const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     for (let i = 0; i < p.length; i++) { const k = i % 3; if (p[i] < mn[k]) mn[k] = p[i]; if (p[i] > mx[k]) mx[k] = p[i]; }
     for (let k = 0; k < 3; k++) this.centro[k] = (mn[k] + mx[k]) / 2;
+  }
+  /** Reemplaza la forma amoldada por la original, corrida y escalada por eje como mejor le calce. */
+  private enderezar(p: Float32Array): void {
+    const o = this.neutra, n = this.cantidad; for (let k = 0; k < 3; k++) { let a = 0, b = 0, xy = 0, xx = 0; for (let i = k; i < p.length; i += 3) { a += o[i] / n; b += p[i] / n; } for (let i = k; i < p.length; i += 3) { xy += (o[i] - a) * (p[i] - b); xx += (o[i] - a) ** 2; } const e = Math.max(0.8, Math.min(1.3, xy / xx)); for (let i = k; i < p.length; i += 3) p[i] = b + (o[i] - a) * e; }
+  }
+  /** Lleva el armazón hacia adelante o hacia atrás hasta que toca la nariz: ni flota ni se clava. */
+  private apoyar(c: Cuerpo, p: Float32Array): void {
+    let z0 = 9, z1 = -9; for (let i = 2; i < p.length; i += 3) { z0 = Math.min(z0, p[i]); z1 = Math.max(z1, p[i]); } const lim = z1 - (z1 - z0) * 0.3;
+    for (let v = 0; v < 6; v++) { let m = 0.03; for (let i = 0; i < p.length; i += 3) if (p[i + 2] > lim) { const b = c.grilla.cercano(p[i], p[i + 1], p[i + 2], 0.03) * 3; if (b >= 0) m = Math.min(m, (p[i] - c.pos[b]) * c.normal[b] + (p[i + 1] - c.pos[b + 1]) * c.normal[b + 1] + (p[i + 2] - c.pos[b + 2]) * c.normal[b + 2]); } const d = 0.0006 - m; if (Math.abs(d) < 0.0004) break; for (let i = 2; i < p.length; i += 3) p[i] += d; }
   }
   /** Altura en reposo del borde de arriba según el cuerpo actual, mirando en cada dirección: con panza, adelante baja. */
   techo(c: Cuerpo): (x: number, z: number) => number {
@@ -140,7 +151,7 @@ export class Prenda {
     const p = this.pos, n = c.normal, { ini, lista } = c.vec;
     const hondo = (x: number, y: number, z: number, pista: number) => { const b = c.grilla.cercano(x, y, z, 0.12, pista); return b < 0 ? 0 : -((x - c.pos[b * 3]) * n[b * 3] + (y - c.pos[b * 3 + 1]) * n[b * 3 + 1] + (z - c.pos[b * 3 + 2]) * n[b * 3 + 2]) - capas.hundido[b]; };
     for (let i = 0; i < this.cantidad; i++) {
-      const b = this.cerca[i], j = i * 3; if (b < 0 || this.ajena(c, i, b)) continue; let mejor = hondo(p[j], p[j + 1], p[j + 2], b); if (mejor < 0.001) continue;
+      const b = this.cerca[i], j = i * 3; if (b < 0 || (t.desde && this.neutra[j + 1] < t.desde) || this.ajena(c, i, b)) continue; let mejor = hondo(p[j], p[j + 1], p[j + 2], b); if (mejor < 0.001) continue;
       if (enEje && Math.abs(this.ajustada[j]) < 0.05 && this.ajustada[j + 2] > 0.05) {
         // Entre los pechos la tela sale hacia adelante, no hacia el costado
         const g = this.normal; let k = 1; for (; k <= 14; k++) if (hondo(p[j] + g[j] * k * 0.003, p[j + 1] + g[j + 1] * k * 0.003, p[j + 2] + g[j + 2] * k * 0.003, b) < -0.001) break;
@@ -224,7 +235,7 @@ export class Prenda {
     for (let pasada = 0; pasada < pasadas; pasada++) {
       f.fill(0); let hubo = false;
       for (let i = 0; i < this.cantidad; i++) {
-        const j = i * 3; const pista = this.cerca[i], b = this.propia(c, i, borrador && pista >= 0 ? c.caminar(p[j], p[j + 1], p[j + 2], pista) : c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, pista)); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
+        const j = i * 3; if (t.desde && this.neutra[j + 1] < t.desde) { this.cerca[i] = c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, this.cerca[i]); this.distancia[i] = 0.002; continue; } const pista = this.cerca[i], b = this.propia(c, i, borrador && pista >= 0 ? c.caminar(p[j], p[j + 1], p[j + 2], pista) : c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, pista)); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
         const k = b * 3, n = c.normal, h = (p[j] - c.pos[k]) * n[k] + (p[j + 1] - c.pos[k + 1]) * n[k + 1] + (p[j + 2] - c.pos[k + 2]) * n[k + 2];
         const falta = t.separacion + capas.alto[b] - h;
         // Ya fuera de la piel, lo de abajo empuja hacia afuera de la prenda: en un hueco (entre los pechos) la piel mira de costado
@@ -248,7 +259,7 @@ export class Prenda {
     }
     if (!borrador && t.separacion >= 0) this.destrabar(c, capas, t, enEje);
     if (t.separacion >= 0) {
-      if (!borrador) for (let k = 0, m: Uint8Array | undefined; k < 4; k++) m = this.tapar(c, capas, m);
+      if (!borrador) for (let k = 0, m: Uint8Array | undefined; k < (t.desde ? 0 : 4); k++) m = this.tapar(c, capas, m);
       if (this.orden) { if (!borrador && this.holgado) this.aflojar(c, capas, t); this.orden.ordenar(p, this.cerca, this.distancia, borrador ? 2 : 5); if (!borrador) this.medir(c); }
     }
     normales(p, this.triForma, this.normal);

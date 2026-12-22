@@ -77,7 +77,7 @@ Flojo de la Fase 10:
 - En el jean corrido, hasta 3,5 % de los puntos de frente y espalda quedan a más de 12 mm dentro del cuerpo (la prueba admite 5 %; en remera y vestido, 2 %).
 - En celular acostado los controles tapan buena parte de la prenda en los primeros planos: hay que acercar para agarrarla.
 
-**Fase 11 (marcas): cerrada, espera OK.** Muestra: `docs/fase11/muestra.jpg`. Guía: `docs/MARCAS.md`.
+**Fase 11 (marcas): aprobada.** Muestra: `docs/fase11/muestra.jpg`. Guía: `docs/MARCAS.md`.
 
 Hecho y probado (105 pruebas automáticas, 18 modos de uso real en navegador):
 - **Criterio de salida: un logo y un modelo propios se cargan desde el juego y quedan puestos y ajustados** (`marcas`, `marcas-celular`, `marcas-acostado`). El material de esas pruebas lo genera `pruebas/muestra.ts`; no se probó con un modelo de marca descargado.
@@ -96,7 +96,7 @@ Flojo de la Fase 11:
 - Buzo: tajo oscuro chico en el dobladillo con panzas muy grandes. Chomba: puntito oscuro en la axila, atrás.
 - Los nombres de las marcas ficticias se buscaron rápido en la web, no en un registro de marcas.
 
-Próximo paso: Fase 12, después del OK.
+Próximo paso: Fase 12, en curso.
 
 ## Fase 6: detalle
 

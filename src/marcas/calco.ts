@@ -27,9 +27,13 @@ function marco(d: Float32Array, pos: Float32Array, N: Float32Array, p: Prenda, h
   };
 }
 /** Lugares de siempre, buscados en la prenda: punto del cuerpo base y hacia dónde mira. */
-export const LUGARES = { pecho: [0, 1.27, 0.2, 0, 0, 1], pechoIzq: [0.085, 1.3, 0.2, 0, 0, 1], espalda: [0, 1.32, -0.2, 0, 0, -1], manga: [0.235, 1.375, 0.04, 0.8, 0.6, 0], cintura: [0.09, 0.98, 0.2, 0, 0, 1], muslo: [0.14, 0.72, 0.15, 0.3, 0, 1], bolsillo: [0.12, 0.93, -0.2, 0, 0, -1], costado: [0.2, 0.035, 0.05, 1, 0, 0] } as const;
+export const LUGARES = { pecho: [0, 1.27, 0.2, 0, 0, 1], pechoIzq: [0.085, 1.3, 0.2, 0, 0, 1], espalda: [0, 1.32, -0.2, 0, 0, -1], manga: [0.235, 1.375, 0.04, 0.8, 0.6, 0], cintura: [0.09, 0.98, 0.2, 0, 0, 1], muslo: [0.14, 0.72, 0.15, 0.3, 0, 1], bolsillo: [0.12, 0.93, -0.2, 0, 0, -1], costado: [0.2, 0.035, 0.05, 1, 0, 0],
+  frente: [0, 1.735, 0.25, 0, 0, 1], lado: [0.25, 1.735, 0.05, 1, 0, 0], nuca: [0, 1.7, -0.2, 0, 0, -1], cristal: [0.05, 1.645, 0.25, 0, 0, 1], patilla: [0.2, 1.66, 0.06, 1, 0, 0], oreja: [0.2, 1.655, 0.035, 1, 0, 0], dorso: [0.56, 1.06, 0.27, 0.85, 0.35, 0.35] } as const;
 export type Lugar = keyof typeof LUGARES;
-export const lugaresDe = (tipo: string, corte?: { cuelga: string; dobla?: string }): Lugar[] => (tipo === 'calzado' ? ['costado'] : tipo === 'abajo' || corte?.cuelga === 'cintura' ? ['muslo', 'bolsillo', 'cintura'] : corte?.dobla === 'mangas' ? ['pecho', 'pechoIzq', 'espalda', 'manga'] : ['pecho', 'pechoIzq', 'espalda']);
+/** Lado mayor de un logo recién puesto, en metros. */
+export const TAMANO: Record<Lugar, number> = { pecho: 0.2, pechoIzq: 0.075, espalda: 0.26, manga: 0.075, cintura: 0.06, muslo: 0.11, bolsillo: 0.08, costado: 0.055, frente: 0.055, lado: 0.045, nuca: 0.05, cristal: 0.01, patilla: 0.012, oreja: 0.03, dorso: 0.035 };
+const PROPIOS: Partial<Record<string, Lugar[]>> = { cabeza: ['frente', 'lado', 'nuca'], lentes: ['cristal', 'patilla'], orejas: ['oreja'], manos: ['dorso'], espalda: ['espalda'] };
+export const lugaresDe = ({ tipo, corte, lugar }: { tipo: string; corte?: { cuelga: string; dobla?: string }; lugar?: string }): Lugar[] => (PROPIOS[lugar ?? ''] ?? (tipo === 'calzado' ? ['costado'] : tipo === 'abajo' || corte?.cuelga === 'cintura' ? ['muslo', 'bolsillo', 'cintura'] : corte?.dobla === 'mangas' ? ['pecho', 'pechoIzq', 'espalda', 'manga'] : ['pecho', 'pechoIzq', 'espalda']));
 /** Triángulo de la prenda que corresponde a un lugar. */
 export function buscarLugar(p: Prenda, l: Lugar): Pick<Logo, 'tri' | 'a' | 'b'> {
   const [x, y, z, nx, ny, nz] = LUGARES[l], T = p.triForma, P = p.neutra, ln = Math.hypot(nx, ny, nz); let m = 0, md = 1e9;

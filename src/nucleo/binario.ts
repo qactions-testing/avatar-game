@@ -10,5 +10,5 @@ export function leer(datos: ArrayBuffer, campos: Campos, nombre: string): Lista 
   return new T(datos, c.desde, c.largo);
 }
 export interface IndiceCuerpo { archivo: string; campos: Campos; escala: Record<string, number>; controles: string[]; articulaciones: number[][]; pose: { brazo: number; antebrazo: number; pierna: number }; ojos: [number, number, number] }
-export interface IndicePieza { archivo: string; campos: Campos; escalas: Partial<Record<'x' | 'y' | 'z', [number, number, number]>> }
+export interface IndicePieza { archivo: string; campos: Campos; escalas: Partial<Record<'x' | 'y' | 'z', [number, number, number]>>; /** Calzado: true si se modeló con el pie apoyado y se dobla con él; false si ya trae la forma de su taco. */ pies?: boolean }
 export interface Indice { cuerpo: IndiceCuerpo; piezas: Record<string, IndicePieza> }

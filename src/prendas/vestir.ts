@@ -1,13 +1,17 @@
 import fichas from '../../contenido/prendas.json' with { type: 'json' };
 import telas from '../../contenido/telas.json' with { type: 'json' };
 import estampados from '../../contenido/estampados.json' with { type: 'json' };
+import type { Pie } from '../cuerpo/cuerpo.ts';
 import type { Corte } from './molde.ts';
 import { ACABADOS, LOGOS_MAX, type Arreglo, type Estampa, type Logo, type Parte, type Puesta, type Tela } from './prenda.ts';
 
 export const TRAMAS = ['lisa', 'piquet', 'lino', 'sarga', 'pelo', 'punto', 'canale', 'tul', 'encaje', 'cuero', 'lentejuela'] as const;
 export interface FichaTela { id: string; nombre: string; trama: (typeof TRAMAS)[number]; paso: number; contraste: number; marca: number; cuerpo: number; grosor: number; satinado: number; dureza: number; terciopelo: number; metal: number; transparencia: number }
 export interface FichaEstampa { id: string; nombre: string; tipo: string; grupo: string; tam: number; tintas: string[]; franjas?: number[][]; vertical?: boolean; lleno?: boolean; radio?: number; cantidad?: number; tamano?: number; petalos?: number; fino?: boolean; niveles?: number[] }
-export interface FichaPrenda { id: string; nombre: string; tipo: string; etiquetas: string[]; capa: 'interior' | 'calzado' | 'exterior'; colores: string[]; color2: string; molde?: string; /** Interior: qué reemplaza. */ lugar?: 'busto' | 'cadera'; /** Cuánto mueve cada control del cuerpo mientras está puesta en su lugar. */ forma?: Record<string, number>; tela: Tela; relieve: number; difuso: number; textura: number; satinado: number; material: string; corte?: Corte; /** Ancho del ribete de las orillas, en metros. */ ribete?: number; /** Nombre de lo que se pinta aparte: botones, vivos, ribetes. */ detalle?: string; /** Marca ficticia (por id) o, en lo cargado, su nombre. */ marca?: string; anio?: number; modelo?: string; /** La cargó quien juega: trae sus propios colores. */ propia?: boolean }
+/** Orden en que se visten, de adentro hacia afuera. */
+export const ORDEN = ['interior', 'calzado', 'exterior', 'accesorio'] as const;
+export type CapaRopa = (typeof ORDEN)[number];
+export interface FichaPrenda { id: string; nombre: string; tipo: string; etiquetas: string[]; capa: CapaRopa; colores: string[]; color2: string; molde?: string; /** Qué reemplaza: dos cosas del mismo lugar no se usan juntas. */ lugar?: 'busto' | 'cadera' | 'pies' | 'cabeza' | 'lentes' | 'manos' | 'orejas' | 'espalda' | 'hombro' | 'cintura'; /** Pose del pie mientras está calzado. */ pie?: Pie; /** No se amolda a la piel: se escala entera y se apoya (armazones de lentes). */ rigida?: boolean; /** Tela de `detalle` si no se elige otra: la suela, el cristal. */ material2?: string; /** Calzado cerrado: el pie entra entero, sin asomar por ningún lado. */ cerrado?: boolean; /** Aprieta el pelo contra la cabeza. */ sombrero?: boolean; /** Cuánto mueve cada control del cuerpo mientras está puesta en su lugar. */ forma?: Record<string, number>; tela: Tela; relieve: number; difuso: number; textura: number; satinado: number; material: string; corte?: Corte; /** Ancho del ribete de las orillas, en metros. */ ribete?: number; /** Nombre de lo que se pinta aparte: botones, vivos, ribetes. */ detalle?: string; /** Marca ficticia (por id) o, en lo cargado, su nombre. */ marca?: string; anio?: number; modelo?: string; /** La cargó quien juega: trae sus propios colores. */ propia?: boolean }
 export const PRENDAS = new Map((fichas as FichaPrenda[]).map((f) => [f.id, f]));
 export const TELAS = new Map((telas as FichaTela[]).map((f) => [f.id, f]));
 export const ESTAMPAS = new Map((estampados as FichaEstampa[]).map((f) => [f.id, f]));
@@ -27,13 +31,19 @@ function validarLogos(x: unknown): Logo[] {
   const r = x.slice(0, LOGOS_MAX).flatMap((y): Logo[] => { const l = y as Partial<Logo> | null; if (!l || !ID_LOGO.test(String(l.id)) || !Number.isInteger(l.tri) || l.tri! < 0 || l.tri! > 65535 || !Number.isFinite(l.a! + l.b!)) return []; return [{ id: l.id!, tri: l.tri!, a: num(l.a, 0, 1, 0.3), b: num(l.b, 0, 1, 0.3), tam: num(l.tam, 0.01, 0.6, 0.1), giro: num(l.giro, -1e4, 1e4, 0), acabado: ACABADOS.includes(l.acabado!) ? l.acabado! : 'estampado', tinta: l.tinta ? color(l.tinta, '#1f1b22') : null, fondo: color(l.fondo, '#ffffff'), repite: l.repite === true }]; }); COPIAS.set(x, r); return r;
 }
 const NINGUNO: Logo[] = [];
+const DE_FABRICA = new Map<string, Parte>(), deFabrica = (f: FichaPrenda): Parte => { let p = DE_FABRICA.get(f.id); if (!p) DE_FABRICA.set(f.id, (p = { color: f.color2, tela: f.material2!, estampa: null })); return p; };
 /** Arreglo completo de una prenda: lo elegido y, donde falte, lo de su ficha. */
 export function arreglo(q: Puesta): Arreglo {
   const f = PRENDAS.get(q.id), tela = TELAS.has(q.tela ?? '') ? q.tela! : f?.material ?? 'algodon', o = (v: unknown) => (v === null || v === undefined ? null : num(v, 0, 1, 0));
-  return { tela, estampa: validarEstampa(q.estampa), mangas: parte(q.mangas, q.color, tela), detalle: parte(q.detalle, f?.color2 ?? '#ffffff', tela), calce: num(q.calce, -1, 1, 0), arremangue: num(q.arremangue, 0, 1, 0), transparencia: o(q.transparencia), brillo: o(q.brillo), desgaste: num(q.desgaste, 0, 1, 0), arrugas: num(q.arrugas, 0, 1, 0.3), logos: validarLogos(q.logos) };
+  return { tela, estampa: validarEstampa(q.estampa), mangas: parte(q.mangas, q.color, tela), detalle: parte(q.detalle, f?.color2 ?? '#ffffff', f?.material2 ?? tela) ?? (f?.material2 ? deFabrica(f) : null), calce: num(q.calce, -1, 1, 0), arremangue: num(q.arremangue, 0, 1, 0), transparencia: o(q.transparencia), brillo: o(q.brillo), desgaste: num(q.desgaste, 0, 1, 0), arrugas: num(q.arrugas, 0, 1, 0.3), logos: validarLogos(q.logos) };
 }
-/** Prendas con tela y estampado a elección. El calzado, por ahora, solo cambia de color. */
-export const conTela = (f: FichaPrenda): boolean => !!f.corte || f.capa === 'interior';
+/** Con material y estampado a elección. Lo cargado sin costura propia conserva su dibujo. */
+export const conTela = (f: FichaPrenda): boolean => !!f.corte || f.capa === 'interior' || !f.propia;
+/** Calzado y accesorios: el material cambia cómo se ven, no cuánto abultan. */
+const firme = (f: FichaPrenda): boolean => f.capa === 'calzado' || f.capa === 'accesorio';
+/** Pose del pie según el calzado que está en su lugar. */
+export function pieDe(l: Puesta[]): Pie | undefined { for (const q of l) { const p = PRENDAS.get(q.id)?.pie; if (p && enSuLugar(q)) return p; } return undefined; }
+export const enSuLugar = (q: Pick<Puesta, 'dx' | 'dy' | 'dz'>): boolean => Math.hypot(q.dx, q.dy, q.dz) < 0.04;
 /** Cuerpo con el efecto de lo interior sumado a los controles. Achicar o aplastar pesa según lo que haya: un busto plano casi no cambia. */
 export function conForma(cuerpo: Record<string, number>, puestas: Puesta[]): Record<string, number> {
   const formas = puestas.flatMap((q): Record<string, number>[] => { const x = PRENDAS.get(q.id)?.forma; return x ? [x] : []; }); if (!formas.length) return cuerpo;
@@ -46,7 +56,7 @@ export const transparencia = (a: Arreglo): number => a.transparencia ?? TELAS.ge
 export const seVe = (a: Arreglo): boolean => transparencia(a) > 0.005 || [a.tela, a.mangas?.tela, a.detalle?.tela].some((t) => { const f = t && TELAS.get(t); return !!f && (f.transparencia > 0 || f.trama === 'encaje' || f.trama === 'tul'); });
 /** Espesor, separación y caída según la tela elegida. */
 export function telaDe(q: Puesta, a = arreglo(q)): Tela {
-  const f = PRENDAS.get(q.id)!, t = TELAS.get(a.tela)!; if (!conTela(f) || t.id === f.material) return seVe(a) ? { ...f.tela, hundir: Math.min(f.tela.hundir, 0.002) } : f.tela;
+  const f = PRENDAS.get(q.id)!, t = TELAS.get(a.tela)!; if (firme(f)) return transparencia(a) > 0.005 ? { ...f.tela, hundir: Math.min(f.tela.hundir, 0.002) } : f.tela; if (!conTela(f) || t.id === f.material) return seVe(a) ? { ...f.tela, hundir: Math.min(f.tela.hundir, 0.002) } : f.tela;
   const propia = TELAS.get(f.material)!; return { ...f.tela, grosor: Math.max(0.0004, f.tela.grosor + t.grosor - propia.grosor), separacion: Math.max(0.0022, f.tela.separacion + (t.grosor - propia.grosor) * 0.8), hundir: seVe(a) ? 0.002 : f.tela.hundir };
 }
 /** Prendas que existen, una vez cada una y con números sanos. */

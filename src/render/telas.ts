@@ -22,7 +22,7 @@ export function ponerTelas(m: THREE.ShaderMaterial, previa: THREE.Object3D, q: P
     const g = (e.giro * Math.PI) / 180, k = fe.tipo === 'degrade' ? 1 / e.escala : 1 / (fe.tam * e.escala); (u.pMat.value as THREE.Vector4[])[i].set(Math.cos(g), Math.sin(g), k, 0); (u.pLugar.value as THREE.Vector4[])[i].set(e.x / 2, e.y / 2, fe.tipo === 'degrade' ? 2 : 1, 0);
     e.tintas.forEach((c, j) => (u.pTinta.value as THREE.Color[])[i * 3 + j].set(c)); u[`est${i}`].value = texturaEstampa(e.id);
   });
-  (u.base2.value as THREE.Color).set(f.color2); (u.acabado.value as THREE.Vector4).set(a.desgaste, f.corte ? a.arrugas : 0, 0.5 + a.calce * 0.5, 0); (u.corteP.value as THREE.Vector4).set(f.ribete ?? 0, f.corte && p.molde.tieneMangas ? 1 : -1, a.detalle ? 1 : 0, ct ? 0.3 : 0);
+  (u.base2.value as THREE.Color).set(f.color2); (u.acabado.value as THREE.Vector4).set(a.desgaste, f.corte ? a.arrugas : 0, 0.5 + a.calce * 0.5, 0); (u.corteP.value as THREE.Vector4).set(f.ribete ?? 0, f.corte && p.molde.tieneMangas ? 1 : -1, a.detalle ? 1 : 0, f.corte || f.capa === 'interior' ? 0.3 : 0);
   u.capa.value = orden; const ve = ct && seVe(a); (u.acabado.value as THREE.Vector4).w = ve ? 1 : 0; if (transparencia(a) > 0.995 && ct) m.colorWrite = false; else m.colorWrite = true;
   if (m.transparent !== ve) { m.transparent = ve; m.blending = ve ? THREE.CustomBlending : THREE.NoBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendEquation = THREE.AddEquation; m.depthFunc = THREE.LessEqualDepth; m.needsUpdate = true; }
   ponerLogos(m, previa as THREE.Mesh, a.logos, q.escala); previa.visible = ve; return ve;

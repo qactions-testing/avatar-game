@@ -3,14 +3,15 @@ import type { Ancla } from '../pintura/desplegar.ts';
 import { PEINADO, validarPeinado, type Peinado } from '../pelo/peinado.ts';
 import type { Puesta } from '../prendas/prenda.ts';
 import { validarPuestas } from '../prendas/vestir.ts';
+import { validarJoyas, type Joya } from '../joyas/joyas.ts';
 
 export interface Tatuaje { id: string; ancla: Ancla; tam: number; giro: number; color: string; opacidad: number }
 /** Cada ojo por separado. `sector` es la heterocromía parcial; `velo`, la opacidad de un ojo ciego. */
 export interface Ojo { centro: string; borde: string; sector: string; sectorAncho: number; sectorGiro: number; pupila: number; iris: number; brillo: number; esclera: string; velo: number }
-export interface Personaje { version: 4; cuerpo: Forma; candados: string[]; piel: string; ojos: { i: Ojo; d: Ojo }; tonos: { cejas: string; vello: string }; pelo: Peinado; puestas: Puesta[]; tatuajes: Tatuaje[] }
+export interface Personaje { version: 4; cuerpo: Forma; candados: string[]; piel: string; ojos: { i: Ojo; d: Ojo }; tonos: { cejas: string; vello: string }; pelo: Peinado; puestas: Puesta[]; /** Aros, anillos, piercings, cinturones y todo lo que se apoya en un punto o da una vuelta. */ joyas: Joya[]; tatuajes: Tatuaje[] }
 export const OJO: Ojo = { centro: '#a4702c', borde: '#4c2410', sector: '#5a8f5a', sectorAncho: 0, sectorGiro: 0.25, pupila: 0, iris: 0, brillo: 0.6, esclera: '#f6f1ee', velo: 0 };
 export const INICIAL: Personaje = {
-  version: 4, cuerpo: {}, candados: [], piel: '#c98f66', ojos: { i: OJO, d: OJO }, tonos: { cejas: '#2e1f1c', vello: '#2e1f1c' }, puestas: [], tatuajes: [],
+  version: 4, cuerpo: {}, candados: [], piel: '#c98f66', ojos: { i: OJO, d: OJO }, tonos: { cejas: '#2e1f1c', vello: '#2e1f1c' }, puestas: [], joyas: [], tatuajes: [],
   pelo: PEINADO,
 };
 /** Marcas de piel que se ubican a mano, con el mismo mecanismo que los tatuajes. */
@@ -32,13 +33,14 @@ function migrar(x: unknown): Personaje | null {
 }
 const num = (v: unknown, min: number, max: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : d);
 export { validarPuestas };
+export const ponerse = (l: unknown): Joya[] => validarJoyas(l, TRIANGULOS);
 function validarTatuajes(l: unknown[]): Tatuaje[] {
   return l.slice(0, 500).flatMap((x) => { const t = x as Partial<Tatuaje> | null, a = t?.ancla; if (!t || !a || (t.id !== 'flor' && !MARCAS.includes(t.id ?? '')) || !Number.isInteger(a.tri) || a.tri < 0 || a.tri >= TRIANGULOS || !Number.isFinite(a.a + a.b)) return []; return [{ id: t.id!, ancla: { tri: a.tri, a: a.a, b: a.b }, tam: num(t.tam, 0.003, 0.4, 0.1), giro: num(t.giro, -1e4, 1e4, 0), color: t.color === '' || COLOR.test(String(t.color)) ? t.color! : '#1d2430', opacidad: num(t.opacidad, 0, 1, 0.9) }]; });
 }
 /** Personaje de cualquier origen (navegador o archivo), revisado campo por campo. */
 export function validar(x: unknown): Personaje | null {
   const p = migrar(x), pelo = validarPeinado(p?.pelo) ?? INICIAL.pelo; /* un pelo dañado no hace perder el personaje */ if (!p || !Array.isArray(p.puestas) || !Array.isArray(p.tatuajes)) return null;
-  return { version: 4, cuerpo: p.cuerpo, candados: p.candados, piel: p.piel, ojos: p.ojos, tonos: p.tonos, pelo, puestas: validarPuestas(p.puestas), tatuajes: validarTatuajes(p.tatuajes) };
+  return { version: 4, cuerpo: p.cuerpo, candados: p.candados, piel: p.piel, ojos: p.ojos, tonos: p.tonos, pelo, puestas: validarPuestas(p.puestas), /* lo guardado antes de la Fase 12 no las tenía */ joyas: ponerse(p.joyas), tatuajes: validarTatuajes(p.tatuajes) };
 }
 /** Devuelve null si no hay nada guardado o si no se entiende: nunca rompe el arranque. */
 export function recuperar(donde: Pick<Storage, 'getItem'> = localStorage): Personaje | null { try { return validar(JSON.parse(donde.getItem(CLAVE) ?? 'null')); } catch { return null; } }

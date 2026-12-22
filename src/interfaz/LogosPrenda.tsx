@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { lugaresDe, type Lugar } from '../marcas/calco.ts';
+import { lugaresDe, TAMANO as TAM, type Lugar } from '../marcas/calco.ts';
 import { FICTICIAS, LOGOS } from '../marcas/marcas.ts';
 import { escuchar, versionMaterial } from '../marcas/material.ts';
 import { ACABADOS, LOGOS_MAX, type Logo } from '../prendas/prenda.ts';
@@ -9,12 +9,12 @@ import textos from '../textos.json';
 import { Barra } from './Barra.tsx';
 import { Color, Colores } from './Color.tsx';
 
-const T = textos.logos, TAM: Record<Lugar, number> = { pecho: 0.2, pechoIzq: 0.075, espalda: 0.26, manga: 0.075, cintura: 0.06, muslo: 0.11, bolsillo: 0.08, costado: 0.055 };
+const T = textos.logos;
 export interface AyudaLogos { elegido: number | null; elegir: (n: number | null) => void; lugar: (id: string, l: Lugar) => Pick<Logo, 'tri' | 'a' | 'b'> | null; cargar: () => void }
 const foto = new Map<string, string>(), fotoDe = (id: string) => { const d = LOGOS.get(id); if (!d) return ''; let f = foto.get(id); if (!f) foto.set(id, (f = fotoLogo(d))); return f; };
 /** Logos y texturas de una prenda: elegirlos, ubicarlos y darles terminación. */
 export function LogosPrenda({ f, logos, ayuda, alCambiar }: { f: FichaPrenda; logos: Logo[]; ayuda: AyudaLogos; alCambiar: (l: Logo[]) => void }) {
-  const v = useSyncExternalStore(escuchar, versionMaterial), [todas, setTodas] = useState(false), n = ayuda.elegido, l = n === null ? undefined : logos[n], lugares = lugaresDe(f.tipo, f.corte), cambiar = (x: Partial<Logo>) => alCambiar(logos.map((k, i) => (i === n ? { ...k, ...x } : k)));
+  const v = useSyncExternalStore(escuchar, versionMaterial), [todas, setTodas] = useState(false), n = ayuda.elegido, l = n === null ? undefined : logos[n], lugares = lugaresDe(f), cambiar = (x: Partial<Logo>) => alCambiar(logos.map((k, i) => (i === n ? { ...k, ...x } : k)));
   const { propios, suyo, otros } = useMemo(() => { const a = [...LOGOS.values()], s = f.marca && FICTICIAS.has(f.marca) ? `fic:${f.marca}` : ''; return { propios: a.filter((k) => !k.id.startsWith('fic:') || k.id === s).sort((x, y) => Number(y.id === s) - Number(x.id === s)), suyo: s, otros: a.filter((k) => k.id.startsWith('fic:') && k.id !== s) }; }, [v, f.marca]);
   useEffect(() => { if (n === null && logos.length) ayuda.elegir(logos.length - 1); }, []);
   const agregar = (id: string) => { const d = LOGOS.get(id)!; if (l) { cambiar({ id, repite: !!d.continuo }); return; } if (logos.length >= LOGOS_MAX) return; const g = lugares[Math.min(logos.length, lugares.length - 1)], donde = ayuda.lugar(f.id, g); if (!donde) return; alCambiar([...logos, { id, ...donde, tam: d.continuo ? 0.2 : TAM[g], giro: 0, acabado: 'estampado', tinta: null, fondo: '#ffffff', repite: !!d.continuo }]); ayuda.elegir(logos.length); };

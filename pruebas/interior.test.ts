@@ -1,7 +1,7 @@
 /** Ropa interior: cada corpiño da otra silueta, nada se mete en la piel y los cuerpos siguen siendo adultos. */
 import assert from 'node:assert/strict'; import { test } from 'node:test';
 import { Capas, EN_SU_LUGAR } from '../src/prendas/prenda.ts'; import { arreglo, conForma, PRENDAS, telaDe, TELAS } from '../src/prendas/vestir.ts'; import { CUERPOS, cuerpo, prenda } from './comun.ts';
-const c = cuerpo(), CORPINOS = [...PRENDAS.values()].filter((f) => f.lugar === 'busto').map((f) => f.id), INTERIOR = [...PRENDAS.values()].filter((f) => f.lugar).map((f) => f.id), P = new Map([...INTERIOR, 'remera'].map((id) => [id, prenda(id, c)])), Q = (id: string, tela?: string) => ({ id, ...EN_SU_LUGAR, color: '', ...(tela ? { tela } : {}) });
+const c = cuerpo(), CORPINOS = [...PRENDAS.values()].filter((f) => f.lugar === 'busto').map((f) => f.id), INTERIOR = [...PRENDAS.values()].filter((f) => f.capa === 'interior').map((f) => f.id), P = new Map([...INTERIOR, 'remera'].map((id) => [id, prenda(id, c)])), Q = (id: string, tela?: string) => ({ id, ...EN_SU_LUGAR, color: '', ...(tela ? { tela } : {}) });
 const vestir = (cu: Record<string, number>, ids: ReturnType<typeof Q>[]) => {
   const m = Object.fromEntries(ids.flatMap((q) => { const x = PRENDAS.get(q.id)!.molde; return x ? [[x, 1]] : []; })); c.calcular(conForma(cu, ids), m); const k = new Capas(); k.limpiar();
   for (const q of ids) { const p = P.get(q.id)!, f = PRENDAS.get(q.id)!, t = telaDe(q); p.ajustar(c, t.asentar, f.corte, { calce: 0, arremangue: 0, cuerpoTela: TELAS.get(arreglo(q).tela)!.cuerpo }); p.colocar(c, k, q, t); k.sumar(p, c, t); } return k;

@@ -8,7 +8,7 @@ test('el tatuaje conserva su tamaño real sobre la piel', () => {
   e.sort((a, b) => a - b); console.log(`   deformación mediana ${(e[e.length >> 1] * 100).toFixed(1)} %, percentil 90 ${(e[Math.floor(e.length * 0.9)] * 100).toFixed(1)} %`); assert.ok(e[e.length >> 1] < 0.08);
 });
 test('guardar y recuperar; un dato roto no rompe el arranque', () => { let v: string | null = null; const d = { setItem: (_: string, s: string) => { v = s; }, getItem: () => v }; assert.equal(recuperar(d), null); guardar({ ...INICIAL, cuerpo: { cadera: 0.37 } }, d); assert.equal(recuperar(d)?.cuerpo.cadera, 0.37); v = '{"version":1'; assert.equal(recuperar(d), null); });
-test('catálogo válido', () => { assert.equal(new Set(catalogo.map((f) => f.id)).size, catalogo.length); for (const f of catalogo) { assert.ok(['interior', 'calzado', 'exterior'].includes(f.capa)); for (const k of f.colores) assert.match(k, /^#[0-9a-f]{6}$/); } });
+test('catálogo válido', () => { assert.equal(new Set(catalogo.map((f) => f.id)).size, catalogo.length); for (const f of catalogo) { assert.ok(['interior', 'calzado', 'exterior', 'accesorio'].includes(f.capa)); for (const k of f.colores) assert.match(k, /^#[0-9a-f]{6}$/); } });
 test('ni /marcas ni /referencias llegan a Git ni a la versión pública', () => {
   assert.equal(execSync('git ls-files marcas referencias entrada', { cwd: raiz, encoding: 'utf8' }).trim().split('\n').filter((x) => x && !/(README\.md|\.gitkeep)$/.test(x)).join(), '');
   const lista = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? lista(p) : [p]; });

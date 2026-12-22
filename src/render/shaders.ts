@@ -3,6 +3,9 @@ export const vertice = /* glsl */ `
 out vec2 vUv; out vec3 vN; out vec3 vV; out vec4 vC; out vec3 vP; out vec3 vK; out float vZona;
 in vec4 color; in vec3 canon; in float zonaV;
 uniform float capa;
+#ifdef JOYA
+in vec4 brillo, hilo; out vec4 vJ, vH; // satinado, dureza, terciopelo, metal · trama, lugar en el paño, contraste
+#endif
 #ifdef TELA
 in vec4 tela; in vec2 costura; out vec4 vT; out vec2 vCos;
 #ifdef LOGOS
@@ -10,6 +13,9 @@ in vec4 calco0, calco1, calcoSi; out vec4 vL0, vL1, vLs;
 #endif
 #endif
 void main() {
+#ifdef JOYA
+  vJ = brillo; vH = hilo;
+#endif
 #ifdef TELA
   vT = tela; vCos = costura;
 #ifdef LOGOS
@@ -22,7 +28,12 @@ void main() {
   vV = -mv.xyz;
   gl_Position = projectionMatrix * mv;
   // Las capas de afuera ganan los empates de profundidad
-  vec4 m2 = projectionMatrix * (mv + vec4(0.0, 0.0, capa * .0026, 0.0)); gl_Position.z = m2.z / m2.w * gl_Position.w;
+#ifdef JOYA
+  float orden = canon.x;
+#else
+  float orden = capa;
+#endif
+  vec4 m2 = projectionMatrix * (mv + vec4(0.0, 0.0, orden * .0026, 0.0)); gl_Position.z = m2.z / m2.w * gl_Position.w;
 }`;
 
 export const fragmento = /* glsl */ `
@@ -88,6 +99,11 @@ void sello(sampler2D tx, int i, vec2 d, float sirve, vec2 pano, vec3 V, inout ve
   lgCol = lgCol * (1.0 - a) + col * tono; lgBri = mix(lgBri, B, a); lgTapa = max(lgTapa * (1.0 - a), 0.0) + a; if (k == 4) lgTono *= tono; lgCosido = max(lgCosido, a * tapa);
 }
 #endif
+#endif
+#ifdef JOYA
+in vec4 vJ, vH;
+#endif
+#if defined(TELA) || defined(JOYA)
 /** Dibujo del hilo: tono relativo a 1. h es el hueco: 1 donde no hay tela. q en repeticiones. */
 float trama(int k, vec2 q, float con, vec3 V, vec3 N, out float h) {
   h = 0.0; vec2 w = fwidth(q); float lej = 1.0 - smoothstep(.22, .55, max(w.x, w.y)), t = 0.0; vec2 f = fract(q), c = f - .5;
@@ -147,6 +163,9 @@ void main() {
   vec3 L = normalize(vec3(-.42, .55, .72));
   vec4 t = texture(mapa, vUv);
   vec3 col; float id = zona;
+#ifdef JOYA
+  if (vK.y < .5) id = .87; // las chicas no llevan línea: la taparía
+#endif
 
 #ifdef OJO
   // La textura trae los dos ojos desplegados en planta: alcanza con el centro de cada uno
@@ -239,7 +258,9 @@ void main() {
 #else
   float luz = nl * mix(.5, 1.0, ao);
   float s1 = banda(luz, .60), s2 = banda(luz, .42);
-#ifndef TELA
+#ifdef JOYA
+  float lab = 0.0, hueco = 0.0; vec4 Bri = vJ; vec3 b = vC.rgb; float hilo = trama(int(vH.x + .5), vH.yz, vH.w, V, N, hueco);
+#elif !defined(TELA)
   vec3 b = base; float lab = 0.0;
 #else
   float lab = 0.0, hueco = 0.0, alfa = 1.0; vec4 Bri = pBrillo[pa]; vec3 b = pColor[pa];
@@ -280,7 +301,10 @@ void main() {
   float bl = smoothstep(.90, .90 + borde * .4 + .02, dot(N, normalize(vec3(-.1, .18, 1.0))));
   col = mix(col, vec3(1.0, .93, .9), bl * lab * brillo * .5);
 #endif
-#ifdef TELA
+#ifdef JOYA
+  col *= hilo;
+#endif
+#if defined(TELA) || defined(JOYA)
   col *= 1.0 - marca * .14;
   float sat = Bri.x, dur = Bri.y, g0 = mix(.93, .955, dur), ab = mix(borde * .5 + .01, .018, dur);
   float bs = smoothstep(g0, g0 + ab, sp), bs2 = smoothstep(.80, .80 + borde + .02, sp);
@@ -288,20 +312,31 @@ void main() {
   col = mix(col, mix(saturar(b, .75) * 1.5 + .16, vec3(1.0), dur * .55), bs * brillo * .8 * sat);
   // Segundo reflejo, bajo y largo, en telas duras y brillosas
   float bj = smoothstep(.90, .93, dot(N, normalize(vec3(.75, -.05, .55)))) * dur * sat; col = mix(col, saturar(b, .8) * 1.35 + .22, bj * .55);
-  if (Bri.w > 0.0) { float r = N.y * 5.0 + N.x * 2.2, m = smoothstep(-.35, .75, sin(r * 2.4)) ; vec3 me = mix(b * .38, saturar(b, .85) * 1.45 + .22, m); col = mix(col, me * hilo, Bri.w * .75); }
+  if (Bri.w > 0.0) { 
+#ifdef JOYA
+    // Pulido: cielo claro, horizonte oscuro y rebote del piso
+    float r = N.y + N.x * .35, m = clamp(smoothstep(-.12, .55, r) + smoothstep(-.35, -.9, r) * .55 - smoothstep(.75, 1.1, r) * .35, 0.0, 1.0);
+#else
+    float r = N.y * 5.0 + N.x * 2.2, m = smoothstep(-.35, .75, sin(r * 2.4));
+#endif
+    vec3 me = mix(b * .38, saturar(b, .85) * 1.45 + .22, m); col = mix(col, me * hilo, Bri.w * .75); }
   // Terciopelo: oscuro de frente, luminoso al sesgo
   float ses = 1.0 - max(dot(N, V), 0.0); col = mix(col, col * mix(.72, 1.0, smoothstep(.0, .35, ses)) + saturar(b, 1.1) * .75 * smoothstep(.30, .95, ses) * (.4 + .6 * nl), Bri.z * .8);
 #endif
 #endif
   float fr2 = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-  #ifdef TELA
+#if defined(TELA) || defined(JOYA)
   vec3 colBase = b;
 #else
   vec3 colBase = base;
 #endif
   col += contraluz * fr2 * (colBase * .6 + .12) * smoothstep(-.1, .6, N.x);
+#ifdef JOYA
+  col = mix(col, vec3(1.0, .31, .58), vZona * mix(.18, .85, smoothstep(.1, .6, fr2)));
+#else
   col = mix(col, seleccion, step(.01, dot(seleccion, vec3(1.0))) * .8 * smoothstep(.35, .8, fr2));
   col = mix(col, vec3(1.0, .42, .62), smoothstep(.1, .9, vZona) * .34);
+#endif
 #ifdef TELA
   // Mezcla con lo de atrás: el color va multiplicado por la opacidad y la línea guarda la zona
   oColor = vec4(col, 1.0) * alfa; oLinea = vec4((normalize(vN) * .5 + .5) * (acabado.w > .5 ? id : 1.0), id);

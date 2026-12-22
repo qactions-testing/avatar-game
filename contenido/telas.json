@@ -19,5 +19,14 @@
   {"id": "cuero", "nombre": "Cuero", "trama": "cuero", "paso": 0.009, "contraste": 0.2, "marca": 0.1, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.65, "dureza": 0.5, "terciopelo": 0, "metal": 0, "transparencia": 0},
   {"id": "charol", "nombre": "Charol", "trama": "lisa", "paso": 0.002, "contraste": 0.0, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 1, "dureza": 1, "terciopelo": 0, "metal": 0, "transparencia": 0},
   {"id": "metalizado", "nombre": "Metalizado", "trama": "lisa", "paso": 0.002, "contraste": 0.0, "marca": 0.25, "cuerpo": 0.6, "grosor": 0.001, "satinado": 0.8, "dureza": 0.5, "terciopelo": 0, "metal": 1, "transparencia": 0},
-  {"id": "lentejuelas", "nombre": "Lentejuelas", "trama": "lentejuela", "paso": 0.011, "contraste": 0.6, "marca": 0.1, "cuerpo": 0.7, "grosor": 0.0016, "satinado": 0.4, "dureza": 0.4, "terciopelo": 0, "metal": 0.6, "transparencia": 0}
+  {"id": "lentejuelas", "nombre": "Lentejuelas", "trama": "lentejuela", "paso": 0.011, "contraste": 0.6, "marca": 0.1, "cuerpo": 0.7, "grosor": 0.0016, "satinado": 0.4, "dureza": 0.4, "terciopelo": 0, "metal": 0.6, "transparencia": 0},
+  {"id": "gamuza", "nombre": "Gamuza", "trama": "pelo", "paso": 0.004, "contraste": 0.12, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.04, "dureza": 0, "terciopelo": 0.45, "metal": 0, "transparencia": 0},
+  {"id": "goma", "nombre": "Goma", "trama": "lisa", "paso": 0.004, "contraste": 0.04, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.25, "dureza": 0.2, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "plastico", "nombre": "Plástico", "trama": "lisa", "paso": 0.002, "contraste": 0, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.8, "dureza": 0.8, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "metal", "nombre": "Metal", "trama": "lisa", "paso": 0.002, "contraste": 0, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.9, "dureza": 1, "terciopelo": 0, "metal": 1, "transparencia": 0},
+  {"id": "vidrio", "nombre": "Vidrio", "trama": "lisa", "paso": 0.002, "contraste": 0, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 1, "dureza": 1, "terciopelo": 0, "metal": 0, "transparencia": 0.55},
+  {"id": "cristal", "nombre": "Cristal transparente", "trama": "lisa", "paso": 0.002, "contraste": 0, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 1, "dureza": 1, "terciopelo": 0, "metal": 0, "transparencia": 0.86},
+  {"id": "corcho", "nombre": "Corcho", "trama": "cuero", "paso": 0.006, "contraste": 0.4, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.03, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "paja", "nombre": "Paja", "trama": "lino", "paso": 0.009, "contraste": 0.42, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.08, "dureza": 0, "terciopelo": 0, "metal": 0, "transparencia": 0},
+  {"id": "nacar", "nombre": "Nácar", "trama": "lisa", "paso": 0.002, "contraste": 0, "marca": 0.12, "cuerpo": 1, "grosor": 0.0018, "satinado": 0.9, "dureza": 0.55, "terciopelo": 0.3, "metal": 0, "transparencia": 0}
 ]
