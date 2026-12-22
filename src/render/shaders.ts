@@ -392,18 +392,22 @@ export const fragmentoFinal = /* glsl */ `
 precision highp float;
 in vec2 vUv; out vec4 o;
 uniform sampler2D tColor; uniform sampler2D tLinea; uniform sampler2D tProf;
-uniform vec4 cielo[3], mira; uniform vec3 luzDe, luzColor, luzSombra;
+uniform vec4 cielo[3], mira, trozo; uniform vec3 luzDe, luzColor, luzSombra;
 uniform vec2 paso; uniform float cerca, lejos; const float linea = .4, lineaColor = .9;
 float prof(vec2 u) { float z = texture(tProf, u).r * 2.0 - 1.0; return 2.0 * cerca * lejos / (lejos + cerca - z * (lejos - cerca)); }
 // Detrás de todo: cielo en degradé según hacia dónde mira el píxel
 vec4 detras(vec4 q) {
-  if (cielo[0].a < .5) return q; vec2 u = vUv * 2.0 - 1.0; float y = (mira.x + mira.y * u.y) / length(vec3(1.0, u.x * mira.z, u.y * mira.w));
+  if (cielo[0].a < .5) return q; vec2 u = (vUv * trozo.xy + trozo.zw) * 2.0 - 1.0; float y = (mira.x + mira.y * u.y) / length(vec3(1.0, u.x * mira.z, u.y * mira.w));
   vec3 k = y > 0.0 ? mix(cielo[1].rgb, cielo[0].rgb, pow(min(y * 1.6, 1.0), .7)) : mix(cielo[1].rgb, cielo[2].rgb, min(-y * 8.0, 1.0)); return vec4(q.rgb + k * (1.0 - q.a), 1.0);
 }
 void main() {
-  vec4 c = texture(tColor, vUv); vec4 n0 = texture(tLinea, vUv); float d0 = prof(vUv); vec3 luz = vec3(1.0);
+  vec4 c = texture(tColor, vUv); vec4 n0 = texture(tLinea, vUv); vec3 luz = vec3(1.0);
   if (n0.a > .02) { luz = mix(luzSombra, luzColor, smoothstep(-.25, .75, dot(normalize(n0.rgb * 2.0 - 1.0 + vec3(0.0, 0.0, .001)), luzDe))); c.rgb *= luz; }
-  float e = 0.0, solo = 0.0, cercano = 1e9; vec3 osc = c.rgb, vec1 = c.rgb;
+  else { // Lejos del personaje no hay contornos que buscar: es casi toda la pantalla
+    float vecino = 0.0; for (int i = 0; i < 8; i++) { float g = float(i) * .7853982; vecino = max(vecino, texture(tLinea, vUv + vec2(cos(g), sin(g)) * paso).a); }
+    if (vecino < .02) { o = detras(c); return; }
+  }
+  float d0 = prof(vUv), e = 0.0, solo = 0.0, cercano = 1e9; vec3 osc = c.rgb, vec1 = c.rgb;
   for (int i = 0; i < 8; i++) {
     float g = float(i) * .7853982; vec2 u = vUv + vec2(cos(g), sin(g)) * paso;
     vec4 n = texture(tLinea, u); float d = prof(u);

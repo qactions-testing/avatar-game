@@ -14,7 +14,7 @@ def mez(a, b, t): a, b = rgb(a), rgb(b); return tuple(x + (y - x) * t for x, y i
 def osc(c, k): return tuple(min(1, x * k) for x in rgb(c))
 
 class Escena:
-    def __init__(s, semilla=1): s.caras = []; s.r = random.Random(semilla); s.focos = []; s.fino = .55; s._m = [Matrix()]
+    def __init__(s, semilla=1): s.caras = []; s.r = random.Random(semilla); s.focos = []; s.finas = set(); s.fino = .55; s._m = [Matrix()]
     # ----- Transformaciones anidadas
     def en(s, x=0, y=0, z=0, giro=0, k=1, inc=0, lado=0):
         s._m.append(s._m[-1] @ Matrix.Translation((x, y, z)) @ Euler((math.radians(inc), math.radians(lado), math.radians(giro))).to_matrix().to_4x4() @ Matrix.Scale(k, 4)); return s
@@ -89,10 +89,11 @@ class Escena:
         K = [math.radians(desde + (hasta - desde) * i / n) for i in range(n + (hasta - desde < 360))]; f = {'z': lambda g: (x + R * math.cos(g), y + R * math.sin(g), z), 'y': lambda g: (x + R * math.cos(g), y, z + R * math.sin(g)), 'x': lambda g: (x, y + R * math.cos(g), z + R * math.sin(g))}[eje]; s.tubo([f(g) for g in K], r, c, m, luz, hasta - desde >= 360)
     def placa(s, P, y, e, c, luz=0, canto=None):
         """Figura plana vertical (pares x, z, en sentido antihorario vista de frente) de espesor `e`, con el frente en `y`."""
-        T = [(a, y, b) for a, b in P]
+        T = [(a, y, b) for a, b in P]; ini = len(s.caras)
         for t in tessellate_polygon([[V(p) for p in T]]):
             q = [V(T[i]) for i in t]; q = q if (q[1] - q[0]).cross(q[2] - q[0]).y < 0 else q[::-1]; s.cara(q, c, luz, parte=False)
         for (a, b), (d, f) in zip(P, P[1:] + P[:1]): s.cara([(a, y + e, b), (d, y + e, f), (d, y, f), (a, y, b)][::-1], canto or c, luz if canto is None else 0, parte=False)
+        if e <= .06 and max(a for a, _ in P) - min(a for a, _ in P) < 1.2: s.finas.update(id(f[0]) for f in s.caras[ini:])
     def texto(s, t, x, y, z, alto, c, luz=0, e=.03):
         """Letras de la tipografía libre que trae Blender (Bfont)."""
         k = bpy.data.curves.new('t', 'FONT'); k.body = t; k.align_x = 'CENTER'; k.size = alto * 1.4; k.extrude = e / 2; k.resolution_u = 2; o = bpy.data.objects.new('t', k); bpy.context.scene.collection.objects.link(o); d = bpy.context.evaluated_depsgraph_get(); m = o.evaluated_get(d).to_mesh()
@@ -232,7 +233,8 @@ class Escena:
         for q, c, luz, nn, parte, loc in s.caras:
             if parte and len(q) == 4: C += s._partir(q, c, luz, nn, loc)
             else: C.append((q, c, luz, nn, loc))
-        T = BVHTree.FromPolygons([p for q, *_ in C for p in q], self_idx(C)); col = []; sol = V(L['de']).normalized(); cs, ci, su = rgb(L['sol']), rgb(L['cielo']), rgb(L['suelo']); neb = L.get('niebla'); cn = rgb(neb[0]) if neb else None
+        # Los adornos finos pegados a una pared no tapan la luz: dejarían manchas
+        J = [i for i, x in enumerate(C) if id(x[0]) not in s.finas]; F = [C[i] for i in J]; T = BVHTree.FromPolygons([p for q, *_ in F for p in q], self_idx(F)); col = []; sol = V(L['de']).normalized(); cs, ci, su = rgb(L['sol']), rgb(L['cielo']), rgb(L['suelo']); neb = L.get('niebla'); cn = rgb(neb[0]) if neb else None
         rr = random.Random(5); D = []; n = L.get('rayos', 20)
         for i in range(n): a, u = 2.399963 * i, math.sqrt((i + .5) / n); D.append((u * math.cos(a), u * math.sin(a), math.sqrt(1 - u * u)))
         base = []
@@ -252,7 +254,7 @@ class Escena:
                             t = V((1, 0, 0)) if abs(m.x) < .8 else V((0, 1, 0)); u = m.cross(t).normalized(); w = m.cross(u)
                             for x, y, z in D:
                                 d = u * x + w * y + m * z; hit = T.ray_cast(o, d, 1.5)
-                                if hit[0] is not None and hit[3] > .045: f = .8 * (1 - (hit[3] / 1.5) ** .7); tapa += f; g = medio[hit[2]]; brilla = C[hit[2]][2]; reb = [reb[e] + f * g[e] * (.42 + brilla * .9) for e in range(3)]
+                                if hit[0] is not None and hit[3] > .045: f = .8 * (1 - (hit[3] / 1.5) ** .7); tapa += f; g = medio[J[hit[2]]]; brilla = C[J[hit[2]]][2]; reb = [reb[e] + f * g[e] * (.42 + brilla * .9) for e in range(3)]
                             # Un punto tapado por algo apoyado encima no debe oscurecer lo que se ve al lado
                             pega = T.ray_cast(o, m, .5); tope = .28 if pega[0] is not None else .62
                             if tapa / n > tope: reb = [x * tope * n / tapa for x in reb]; tapa = tope * n
@@ -265,7 +267,7 @@ class Escena:
                             d /= r; k = max(0, m.dot(d)) * .75 + .25 * max(0, m.dot(d) + .4)
                             if k <= 0: continue
                             hit = T.ray_cast(o, d, r - .02)
-                            if hit[0] is None or C[hit[2]][2] >= 1: lz = [lz[e] + fc[e] * fu * k * (1 - r / al) ** 1.6 for e in range(3)]
+                            if hit[0] is None or C[J[hit[2]]][2] >= 1: lz = [lz[e] + fc[e] * fu * k * (1 - r / al) ** 1.6 for e in range(3)]
                         memo[llave] = lz
                     k = [a[e] * (lz[e] * (1 - luz) + luz * 1.02) for e in range(3)]; k = [x if x < .82 else .82 + .18 * (1 - math.exp(-(x - .82) / .18)) for x in k]
                 if neb: f = max(0, min(1, (math.hypot(p.x, p.y) - neb[1]) / (neb[2] - neb[1]))) * (neb[3] if len(neb) > 3 else 1) * (0 if luz > .7 else 1); k = [k[e] + (cn[e] - k[e]) * f for e in range(3)]

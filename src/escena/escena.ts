@@ -23,6 +23,7 @@ import { meter } from '../prendas/meter.ts';
 import { soltarEstampas } from '../render/estampas.ts';
 import { Relieve } from '../render/relieve.ts';
 import { Decorado } from './decorado.ts';
+import type { Fluidez } from '../nucleo/gustos.ts';
 import { fragmento, fragmentoFinal, fragmentoPiso, vertice, verticeFinal } from '../render/shaders.ts';
 import { claveDetalles, entonar, ponerOjos, ponerPiel, unirRasgos } from '../render/rasgos.ts';
 import { Dibujos } from '../render/dibujos.ts';
@@ -45,6 +46,7 @@ const hechura = (q: Puesta) => { const a = arreglo(q); return `${a.calce}|${a.ar
 const RADIO = 0.62, LEJOS = 0.5;
 export interface Avisos { seleccion(s: Seleccion): void; logo(id: string, n: number, l: Partial<Logo>): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; joya(n: number, j: Partial<Joya>): void; quitarJoya(n: number): void; quitarTatuaje(n: number): void; quitar(id: string): void; forma(f: Forma): void; zona(z: string | null): void; alto(m: number): void; /** Línea que se está dibujando con la tijera. */ tijera(l: { x0: number; y0: number; x1: number; y1: number } | null): void; corte(c: Omit<Corte, 'libres'>): void; mechon(raiz: [number, number, number] | null): void; /** Referencias mientras se acomoda una prenda. */ guia(g: Guia | null): void }
 
+const CLAVE_NIVEL = 'avatar-nivel', nivelGuardado = (): string => { try { return localStorage.getItem(CLAVE_NIVEL) ?? '0'; } catch { return '0'; } };
 export class Escena {
   private render: THREE.WebGLRenderer; private escena = new THREE.Scene(); private grupo = new THREE.Group();
   private camara = new THREE.PerspectiveCamera(24, 1, 0.1, 100); private destino: THREE.WebGLRenderTarget; private final: THREE.ShaderMaterial;
@@ -63,7 +65,7 @@ export class Escena {
     this.render.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.destino = Escena.lienzoDe(4, 4, 4);
     this.final = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: verticeFinal, fragmentShader: fragmentoFinal, depthTest: false, blending: THREE.NoBlending,
-      uniforms: { tColor: { value: this.destino.textures[0] }, tLinea: { value: this.destino.textures[1] }, tProf: { value: this.destino.depthTexture }, paso: { value: new THREE.Vector2() }, cerca: { value: this.camara.near }, lejos: { value: this.camara.far }, ...this.decorado.u } });
+      uniforms: { tColor: { value: this.destino.textures[0] }, tLinea: { value: this.destino.textures[1] }, tProf: { value: this.destino.depthTexture }, paso: { value: new THREE.Vector2() }, cerca: { value: this.camara.near }, lejos: { value: this.camara.far }, trozo: { value: new THREE.Vector4(1, 1, 0, 0) }, ...this.decorado.u } });
     this.cuadro.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.final)); this.escena.add(this.grupo); this.grupo.add(this.decorado.malla);
     this.observador = new ResizeObserver(this.medir); this.observador.observe(lienzo);
     lienzo.addEventListener('pointerdown', this.abajo); lienzo.addEventListener('pointermove', this.mover); lienzo.addEventListener('pointerup', this.arriba); lienzo.addEventListener('pointercancel', this.arriba); lienzo.addEventListener('pointerleave', this.salir); lienzo.addEventListener('wheel', this.rueda, { passive: false });
@@ -225,14 +227,21 @@ export class Escena {
   }
   elegir(s: Seleccion): void { this.seleccion = s; this.joyero?.elegir(s?.tipo === 'joya' ? s.n : -1); this.pedir(); }
 
+  /** Mientras se mueve una barra: altura desde la que cambió el cuerpo. La ropa que queda más abajo no se vuelve a calcular; al soltar, se recalcula todo. */
+  private parcial = false; private desde = -9; private posAntes: Float32Array | null = null;
+  private seMovio(): number {
+    const P = this.cuerpo.pos, A = this.posAntes; let y = 9; if (this.borrador && this.cuerpoEnBorrador && A) for (let i = 0; i < NB * 3; i += 3) { if (Math.abs(P[i] - A[i]) + Math.abs(P[i + 1] - A[i + 1]) + Math.abs(P[i + 2] - A[i + 2]) > 1e-4) y = Math.min(y, P[i + 1], A[i + 1]); } else y = -9;
+    if (this.borrador) (this.posAntes ??= new Float32Array(NB * 3)).set(P.subarray(0, NB * 3)); this.parcial = y > -9; this.desde = y; return y;
+  }
+  private lejosDe(q: Prenda, desde: number): boolean { if (desde <= 0) return false; for (let i = 1; i < q.pos.length; i += 3) if (q.pos[i] > desde - 0.03) return false; return true; }
   private recalcular(): void {
     const p = this.pj; if (!p) return; const s = this.sucio, c = this.cuerpo, crono = (k: 'cuerpo' | 'ropa' | 'pelo' | 'tinta' | 'joyas', f: () => void) => { const t = performance.now(); f(); this.tiempos[k] = performance.now() - t; };
     if (s.cuerpo) crono('cuerpo', () => {
       const m: Record<string, number> = {}; for (const q of p.puestas) { const f = FICHAS.get(q.id); if (f?.molde && this.enSuLugar(q)) m[f.molde] = 1; }
-      c.calcular(conForma(p.cuerpo, p.puestas.filter((q) => this.enSuLugar(q))), m, this.borrador, pieDe(p.puestas)); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) if (id in FIJAS) q.prenda.ajustar(c); else q.hechura = undefined; s.ropa = true; if (!this.borrador) { s.pelo = s.tinta = true; this.tinta.soltarPiel(); this.avisos.alto(c.alto); }
+      c.calcular(conForma(p.cuerpo, p.puestas.filter((q) => this.enSuLugar(q))), m, this.borrador, pieDe(p.puestas)); const desde = this.seMovio(); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) if (id in FIJAS) q.prenda.ajustar(c); else if (!this.lejosDe(q.prenda, desde)) q.hechura = undefined; s.ropa = true; if (!this.borrador) { s.pelo = s.tinta = true; this.tinta.soltarPiel(); this.avisos.alto(c.alto); }
     });
     if (s.ropa) crono('ropa', () => {
-      const abajo: Prenda[] = [], puestas: { p: Prenda; t: Tela }[] = [], hecho = this.hecho; let n = 0, igual = !s.cuerpo, movido = false; if (s.cuerpo) hecho.length = 0;
+      const abajo: Prenda[] = [], puestas: { p: Prenda; t: Tela }[] = [], hecho = this.hecho; let n = 0, igual = !s.cuerpo || this.parcial, movido = false; if (!igual) hecho.length = 0;
       this.capas.limpiar(); for (const q of this.pj!.puestas) if (!this.piezas.has(q.id)) igual = false;
       for (const [id, q] of this.piezas) if (id in FIJAS) { if (s.cuerpo) { q.prenda.colocar(c, this.capas, { id, ...EN_SU_LUGAR, color: '' }, { separacion: -1, grosor: 0, hundir: 0 }, this.borrador && q.lista === true); q.lista = true; if (id === 'pestanas') this.estirarPestanas(q); else this.subir(q, q.prenda.pos); } } else q.malla.visible = p.puestas.some((k) => k.id === id);
       for (const q of p.puestas) {
@@ -267,7 +276,7 @@ export class Escena {
     else if (s.pelo || (s.ropa && this.gesto?.modo !== 'mover')) crono('pelo', () => { this.anclaPelo = tope; this.melena.position.set(0, 0, 0); this.pelo.generar(c, this.capas, p.pelo, this.obstaculo()); this.subirPelo(); });
     else if (s.tinte) crono('pelo', () => { this.pelo.tejer(p.pelo); this.subirPelo(); });
     if (!quietas && (s.ropa || s.joyas || s.pelo)) { joyas = this.joyas(true) || joyas; if (joyas) this.joyero.subir((j) => { const n = this.nivelDe(j); return n ? n + 1 : 0; }); }
-    if (s.unas || s.cuerpo || s.ropa) { const h = this.capas.hundido, cerrado = p.puestas.some((q) => FICHAS.get(q.id)?.cerrado && this.enSuLugar(q)); this.manicura.poner(c, p, s.cuerpo, (v, n) => (cerrado && n >= 10) || v.filter((i) => h[i] > 1e-4).length > 4); }
+    if (s.unas || ((s.cuerpo || s.ropa) && !(s.cuerpo && this.parcial && this.desde > 1.2))) { const h = this.capas.hundido, cerrado = p.puestas.some((q) => FICHAS.get(q.id)?.cerrado && this.enSuLugar(q)); this.manicura.poner(c, p, s.cuerpo, (v, n) => (cerrado && n >= 10) || v.filter((i) => h[i] > 1e-4).length > 4); }
     if (s.cara) { const m = this.piel.material.uniforms, hay = this.maquillaje.dibujar(this.render, p); m.hayMaq.value = hay ? 1 : 0; m.maq.value = this.maquillaje.destino.textures[0]; m.maqA.value = this.maquillaje.destino.textures[1]; }
     if (s.tinta) crono('tinta', () => this.tinta.dibujar(this.render, p.tatuajes, p));
     if (s.cuerpo || s.ropa || s.pelo || s.joyas || s.unas || s.tinte) this.vGeo++;
@@ -286,7 +295,12 @@ export class Escena {
     return { piel: this.piel, ropa, joyas, pelo: this.melena.visible ? { malla: this.melena, pos: this.pelo.pos, n: this.pelo.vertices } : null, unas: { malla: this.manicura.malla, por: POR_UNA }, alto: this.capas.alto, suelo: this.piso.position.y };
   }
   private acomodar(dt: number): void {
-    const p = this.pj!, P = this.posador; P.aire = p.aire; P.acomodar(this.enPose ? p.pose : '', this.vGeo, () => this.vestuario()); const s = P.avanzar(dt); clearTimeout(this.relojAire); if (s === 2) this.pedir(); else if (s) this.relojAire = window.setTimeout(this.pedir, 30); }
+    const p = this.pj!, P = this.posador; P.aire = p.aire && !this.sinAire; P.acomodar(this.enPose ? p.pose : '', this.vGeo, () => this.vestuario()); const s = P.avanzar(dt); clearTimeout(this.relojAire); this.respirando = s === 1; if (s === 2) this.pedir(); else if (s) this.relojAire = window.setTimeout(this.pedir, this.nivel < 2 ? 30 : 55); }
+  /** Lo único que se mueve es la respiración. */ private respirando = false; private encuadrada = '';
+  /** En equipos muy justos la respiración se apaga sola: así, quieto, se ve en calidad completa. */
+  get sinAire(): boolean { return this.nivel >= Escena.NIVELES.length - 1; }
+  /** Al cambiar de pose entra entera en cuadro, sin perder el giro. */
+  private encuadrar(): void { const c = this.enPose ? this.pj!.pose : ''; if (c === this.encuadrada) return; this.encuadrada = c; if (!['frente', 'espalda', 'izquierda', 'derecha'].includes(this.vista_) || this.foco) return; const { giro } = this.meta; this.vista(this.vista_); this.meta.giro = giro; }
   private zapato = new Grilla(0.012); private ropaMovida = false;
   /** El pie entra en el zapato: lo que quedaría afuera se corre hacia adentro del cuero. */
   private calzar(z: Prenda, pa: ArrayLike<number> & { [i: number]: number }): void {
@@ -327,7 +341,7 @@ export class Escena {
   /** Placa de video y tamaño de dibujo, para leer las mediciones. */
   equipo(): string { const g = this.render.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return `${x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'placa desconocida'} · ${this.destino.width}×${this.destino.height} · calidad ${this.nivel}`; }
   asentar(): void { Object.assign(this.cam, this.meta); this.vel = 0; this.pedir(); }
-  /** Medidas de la foto que se está sacando, si son otras que las de la pantalla. */ private cuadroFoto: [number, number] | null = null;
+  /** Medidas de la foto que se está sacando, si son otras que las de la pantalla. */ private cuadroFoto: [number, number] | null = null; /** Parte de esa foto que se dibuja ahora: x, y, ancho y alto. */ private trozo: number[] | null = null;
   /** La miniatura va sin piso ni fondo. */ private sinPiso = false;
   /** Dónde apoya cada pie (x, z), para la sombra. */
   private apoyos(): number[] { if (!this.posador?.activa) { if (this.vApoyo !== this.vGeo && this.cuerpo.pos[1]) { this.vApoyo = this.vGeo; this.quietos = this.posador.enBase(this.cuerpo); } return this.quietos; } return ['l', 'r'].flatMap((l) => { const p = this.posador.donde(`pie.${l}`); return [p[0], p[2] + 0.04]; }); }
@@ -338,7 +352,7 @@ export class Escena {
   private ubicar(): void {
     const c = this.cam, a = (c.alto * Math.PI) / 180, r = c.dist; this.grupo.rotation.y = (-c.giro * Math.PI) / 180;
     // Corrimiento lateral para que el mando no tape al personaje, en fracción del ancho
-    const [w, h] = this.cuadroFoto ?? [this.lienzo.clientWidth || 1, this.lienzo.clientHeight || 1]; if (Math.abs(c.x) > 1e-4) this.camara.setViewOffset(w, h, c.x * w, 0, w, h); else if (this.camara.view) this.camara.clearViewOffset();
+    const [w, h] = this.cuadroFoto ?? [this.lienzo.clientWidth || 1, this.lienzo.clientHeight || 1], T = this.trozo; if (T) this.camara.setViewOffset(w, h, c.x * w + T[0], T[1], T[2], T[3]); else if (Math.abs(c.x) > 1e-4) this.camara.setViewOffset(w, h, c.x * w, 0, w, h); else if (this.camara.view) this.camara.clearViewOffset();
     this.camara.up.set(0, Math.cos(a), -Math.sin(a)); this.camara.position.set(0, c.y + Math.sin(a) * r, Math.cos(a) * r); this.camara.lookAt(0, c.y, 0); this.grupo.updateMatrixWorld(); this.camara.updateMatrixWorld();
     if (!this.piso) return; const u = (this.piso.material as THREE.ShaderMaterial).uniforms, pies = this.apoyos(), F = this.decorado, s = this.piso.position.y; u.desdeAbajo.value = this.camara.position.y < s ? 1 : 0; u.soloSombra.value = F.hay ? 1 : 0; (u.pies.value as THREE.Vector4).fromArray(pies); F.acomodar(this.camara, this.grupo.rotation.y, s, c.dist, pies); this.piso.visible = !this.sinPiso && !F.malla.visible;
   }
@@ -534,16 +548,23 @@ export class Escena {
   // ---------- Calidad adaptable ----------
   /** Suavizado y escala mientras algo se mueve. Quieto siempre se dibuja en calidad completa. */
   private static NIVELES = [[4, 1], [2, 1], [2, 0.75], [0, 0.6]] as const;
-  nivel = 0; private rapido?: THREE.WebGLRenderTarget; private cadencia: number[] = []; private ultimoCuadro = -1e9; private relojQuieto = 0; private quieto = false;
+  nivel = 0;
+  /** Automática mide y se acomoda sola, partiendo de lo que ya aprendió de este equipo; alta no baja nunca; liviana usa lo mínimo mientras algo se mueve. */
+  fluidez(modo: Fluidez): void { this.modo = modo; const s = Number(nivelGuardado()); this.nivel = modo === 'liviana' ? Escena.NIVELES.length - 1 : modo === 'alta' ? 0 : Math.max(0, Math.min(Escena.NIVELES.length - 1, s) - 1) || 0; this.cadencia.length = 0; this.pedir(); }
+  private modo: Fluidez = 'auto'; private rapido?: THREE.WebGLRenderTarget; private cadencia: number[] = []; private ultimoCuadro = -1e9; private relojQuieto = 0; private quieto = false;
   private calidad(calculo: boolean): THREE.WebGLRenderTarget {
     const t = performance.now(), dt = t - this.ultimoCuadro; this.ultimoCuadro = t; clearTimeout(this.relojQuieto);
     if (this.quieto) { this.quieto = false; this.cadencia.length = 0; return this.destino; }
+    // Los cuadros que solo respiran van espaciados a propósito: no dicen nada del equipo
+    if (this.respirando && !this.animando && !this.gesto && Math.abs(this.vel) <= 0.002) { this.cadencia.length = 0; this.ultimoCuadro = -1e9; return this.nivel ? this.lienzoDeNivel(1) : this.destino; }
     // Solo cuenta el dibujo: si el cuadro incluyó cálculo de cuerpo o ropa, bajar la resolución no ayudaría
     if (calculo || dt > 400) this.cadencia.length = 0; else this.cadencia.push(dt);
-    if (this.cadencia.length >= 12) { const m = [...this.cadencia].sort((a, b) => a - b)[6]; this.cadencia.length = 0; if (m > 21 && this.nivel < Escena.NIVELES.length - 1) this.nivel++; }
+    if (this.cadencia.length >= 12) { const m = [...this.cadencia].sort((a, b) => a - b)[6]; this.cadencia.length = 0; if (m > 21 && this.modo === 'auto' && this.nivel < Escena.NIVELES.length - 1) { this.nivel++; try { localStorage.setItem(CLAVE_NIVEL, String(this.nivel)); } catch { /* sin memoria: vuelve a medir la próxima */ } } }
     if (!this.nivel) return this.destino;
-    this.relojQuieto = window.setTimeout(() => { this.quieto = true; this.pedir(); }, 220);
-    const [muestras, e] = Escena.NIVELES[this.nivel], w = Math.round(this.destino.width * e), h = Math.round(this.destino.height * e);
+    this.relojQuieto = window.setTimeout(() => { this.quieto = true; this.pedir(); }, 220); return this.lienzoDeNivel(this.nivel);
+  }
+  private lienzoDeNivel(n: number): THREE.WebGLRenderTarget {
+    const [muestras, e] = Escena.NIVELES[n], w = Math.round(this.destino.width * e), h = Math.round(this.destino.height * e);
     if (!this.rapido || this.rapido.width !== w || this.rapido.height !== h || this.rapido.samples !== muestras) { this.rapido?.dispose(); this.rapido = Escena.lienzoDe(w, h, muestras); }
     return this.rapido;
   }
@@ -565,13 +586,25 @@ export class Escena {
   }
   // ---------- Capturas ----------
   /** Dibuja aparte, sin tocar la pantalla, y devuelve los píxeles con transparencia. */
-  private captura(w: number, h: number): ImageData {
-    this.recalcular(); this.acomodar(0); if (this.enPose) this.posador.ya(); const asp = this.camara.aspect, D = Escena.lienzoDe(w, h, 4), F = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }), u = this.final.uniforms; this.cuadroFoto = [w, h]; this.camara.aspect = w / h; this.camara.updateProjectionMatrix(); this.ubicar();
-    const g = 0.75 * Math.max(1, h / 900) * THREE.MathUtils.clamp(2.4 / this.cam.dist, 0.55, 1.1); (u.paso.value as THREE.Vector2).set(g / w, g / h); u.tColor.value = D.textures[0]; u.tLinea.value = D.textures[1]; u.tProf.value = D.depthTexture;
+  private captura(W: number, H: number, trozo: number[] | null = null): ImageData {
+    const [w, h] = trozo ? [trozo[2], trozo[3]] : [W, H];
+    this.recalcular(); this.acomodar(0); if (this.enPose) this.posador.ya(); const asp = this.camara.aspect, D = Escena.lienzoDe(w, h, 4), F = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }), u = this.final.uniforms; this.cuadroFoto = [W, H]; this.trozo = trozo; this.camara.aspect = W / H; this.camara.updateProjectionMatrix(); this.ubicar(); if (trozo) (u.trozo.value as THREE.Vector4).set(w / W, h / H, trozo[0] / W, 1 - (trozo[1] + h) / H);
+    const g = 0.75 * Math.max(1, H / 900) * THREE.MathUtils.clamp(2.4 / this.cam.dist, 0.55, 1.1); (u.paso.value as THREE.Vector2).set(g / w, g / h); u.tColor.value = D.textures[0]; u.tLinea.value = D.textures[1]; u.tProf.value = D.depthTexture;
     const sel = [...this.piezas.values()].map((z) => z.malla.material.uniforms.seleccion.value as THREE.Color), eran = sel.map((c) => c.getHex()); for (const c of sel) c.set(0);
     this.render.setClearColor(0, 0); this.render.setRenderTarget(D); this.render.clear(); this.render.render(this.escena, this.camara); this.render.setRenderTarget(F); this.render.clear(); this.render.render(this.cuadro, this.camaraCuadro);
-    const crudo = new Uint8Array(w * h * 4); this.render.readRenderTargetPixels(F, 0, 0, w, h, crudo); this.render.setRenderTarget(null); D.dispose(); F.dispose(); sel.forEach((c, i) => c.setHex(eran[i])); this.cuadroFoto = null; this.camara.aspect = asp; this.camara.updateProjectionMatrix(); this.ubicar(); this.pedir();
+    const crudo = new Uint8Array(w * h * 4); this.render.readRenderTargetPixels(F, 0, 0, w, h, crudo); this.render.setRenderTarget(null); D.dispose(); F.dispose(); sel.forEach((c, i) => c.setHex(eran[i])); this.cuadroFoto = this.trozo = null; (u.trozo.value as THREE.Vector4).set(1, 1, 0, 0); this.camara.aspect = asp; this.camara.updateProjectionMatrix(); this.ubicar(); this.pedir();
     const s = new ImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((h - 1 - y) * w + x) * 4, o = (y * w + x) * 4, a = crudo[i + 3]; for (let k = 0; k < 3; k++) s.data[o + k] = a ? Math.min(255, (crudo[i + k] * 255) / a) : 0; s.data[o + 3] = a; } return s;
+  }
+  /** Foto grande, por partes para no pedirle a la placa una imagen enorme. `entera` acomoda el cuerpo completo; si no, va lo que se ve. */
+  foto(w: number, h: number, conFondo: boolean, entera: boolean): HTMLCanvasElement {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w; c.height = h; if (!x) throw new Error('Sin lienzo para la foto');
+    if (conFondo && !this.decorado.hay) { const g = x.createLinearGradient(0, 0, 0, h); for (const [p, k] of [[0, '#fbf7ee'], [0.62, '#fbf7ee'], [0.62, '#e9d9a8'], [0.63, '#e9d9a8'], [0.63, '#f6eed9'], [1, '#f6eed9']] as const) g.addColorStop(p, k); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+    const antes = { ...this.cam }, L = 1600, M = Math.ceil(h / 400) + 4; this.recalcular(); this.acomodar(0); if (this.enPose) this.posador.ya(); this.sinPiso = this.decorado.oculto = !conFondo;
+    try {
+      if (entera) { const B = this.enPose && this.posador.activa ? this.posador.caja : null, tope = Math.max(this.cuerpo.alto, B?.tope ?? 0), bajo = this.piso.position.y - 0.03, ancho = Math.max(0.6, B ? this.posador.anchoDe(this.cam.giro) : 0.95) + 0.12; Object.assign(this.cam, { x: 0, alto: THREE.MathUtils.clamp(this.cam.alto, -8, 14), y: (tope + bajo) / 2, dist: (Math.max(tope - bajo, (ancho * h) / w) * 1.12) / 2 / Math.tan((this.camara.fov * Math.PI) / 360) }); } else if (!this.foco) this.cam.x = 0;
+      const t = document.createElement('canvas'), tx = t.getContext('2d')!; for (let y = 0; y < h; y += L) for (let k = 0; k < w; k += L) { const x0 = Math.max(0, k - M), y0 = Math.max(0, y - M), tw = Math.min(w, k + L + M) - x0, th = Math.min(h, y + L + M) - y0; t.width = tw; t.height = th; tx.putImageData(this.captura(w, h, [x0, y0, tw, th]), 0, 0); const a = Math.min(L, w - k), b = Math.min(L, h - y); x.drawImage(t, k - x0, y - y0, a, b, k, y, a, b); }
+    } finally { this.sinPiso = this.decorado.oculto = false; Object.assign(this.cam, antes); this.ubicar(); this.pedir(); }
+    return c;
   }
   /** Lo que se ve ahora, para el cuentagotas. */
   pixeles(): ImageData { return this.captura(this.lienzo.clientWidth, this.lienzo.clientHeight); }
@@ -598,7 +631,7 @@ export class Escena {
     if (this.animando) { const k = 1 - Math.exp(-dt / 90); let q = 0; for (const e of ['giro', 'alto', 'dist', 'y', 'x'] as const) { const d = this.meta[e] - this.cam[e]; this.cam[e] += d * k; q = Math.max(q, Math.abs(d) * (e === 'x' ? 20 : 1)); } if (q > 0.002) this.pedir(); else { Object.assign(this.cam, this.meta); this.animando = false; } }
     // La cámara se acomoda o la prenda recién llegó: sigue bajo el puntero
     const l = this.llevada; if (l && (this.animando || (l.espera && this.piezas.has(l.id)))) { const q = this.leer().puestas.find((k) => k.id === l.id); if (q) { const f = l.fuera; this.llevar(q, l.x, l.y); this.llevada!.fuera = f; } }
-    const calculo = Object.values(this.sucio).some(Boolean); this.recalcular(); this.acomodar(dt); this.ubicar(); const D = this.calidad(calculo); if (this.borrador && !this.reloj) this.reloj = window.setTimeout(this.rematar, 180);
+    const calculo = Object.values(this.sucio).some(Boolean); this.recalcular(); this.acomodar(dt); this.encuadrar(); this.ubicar(); const D = this.calidad(calculo); if (this.borrador && !this.reloj) this.reloj = window.setTimeout(this.rematar, 180);
     const s = this.seleccion; for (const [id, z] of this.piezas) (z.malla.material.uniforms.seleccion.value as THREE.Color).set(s?.tipo === 'prenda' && s.id === id ? '#ff4f93' : '#000000');
     const ini = performance.now(), g = 0.75 * Math.max(1, D.height / 900) * THREE.MathUtils.clamp(2.4 / this.cam.dist, 0.55, 1.1);
     (this.final.uniforms.paso.value as THREE.Vector2).set(g / D.width, g / D.height); const fu = this.final.uniforms; fu.tColor.value = D.textures[0]; fu.tLinea.value = D.textures[1]; fu.tProf.value = D.depthTexture; this.render.setClearColor(0, 0);

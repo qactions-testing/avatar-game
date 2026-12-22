@@ -19,7 +19,7 @@ export interface Ojo { centro: string; borde: string; sector: string; sectorAnch
 export interface Personaje { version: 4; cuerpo: Forma; candados: string[]; piel: string; ojos: { i: Ojo; d: Ojo }; tonos: { cejas: string; vello: string }; pelo: Peinado; puestas: Puesta[]; /** Aros, anillos, piercings, cinturones y todo lo que se apoya en un punto o da una vuelta. */ joyas: Joya[]; tatuajes: Tatuaje[]; /** De abajo hacia arriba. */ maquillaje: Capa[]; unas: Unas; pose: string; /** Respira mientras posa. */ aire: boolean; /** Vacío: estudio; un color: liso; si no, un lugar. */ fondo: string }
 export const OJO: Ojo = { centro: '#a4702c', borde: '#4c2410', sector: '#5a8f5a', sectorAncho: 0, sectorGiro: 0.25, pupila: 0, iris: 0, brillo: 0.6, esclera: '#f6f1ee', velo: 0 };
 export const INICIAL: Personaje = {
-  version: 4, cuerpo: {}, candados: [], piel: '#c98f66', ojos: { i: OJO, d: OJO }, tonos: { cejas: '#2e1f1c', vello: '#2e1f1c' }, puestas: [], joyas: [], tatuajes: [], maquillaje: [], unas: UNAS, pose: QUIETA, aire: true, fondo: '',
+  version: 4, cuerpo: {}, candados: [], piel: '#c98f66', ojos: { i: OJO, d: OJO }, tonos: { cejas: '#2e1f1c', vello: '#2e1f1c' }, puestas: [], joyas: [], tatuajes: [], maquillaje: [], unas: UNAS, pose: QUIETA, /* quien pidió menos movimiento en su equipo arranca sin respiración */ aire: !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches, fondo: '',
   pelo: PEINADO,
 };
 /** Marcas de piel que se ubican a mano, con el mismo mecanismo que los tatuajes. */
