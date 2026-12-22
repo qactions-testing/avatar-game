@@ -172,7 +172,12 @@ void main() {
 #ifndef TALLER
   const bool filo = true;
 #endif
-  int pa = (corteP.z > .5 && (det2 > .5 || (filo && ori < corteP.x))) ? 2 : enManga && corteP.y > .5 ? 1 : 0; vec2 pano = enManga ? vT.zw : vT.xy;
+  int pa = (corteP.z > .5 && (det2 > .5 || (filo && ori < corteP.x))) ? 2 : enManga && corteP.y > .5 ? 1 : 0; 
+#ifdef ZAPATO
+  vec2 pano = vT.xy;
+#else
+  vec2 pano = enManga ? vT.zw : vT.xy;
+#endif
   // Pliegues: verticales donde la tela cuelga, cruzados donde ajusta
   { float hol = clamp(acabado.z, 0.0, 1.0); vec2 a = pano * mix(vec2(9.0, 30.0), vec2(26.0, 5.0), hol), b = pano.yx * vec2(17.0, 12.0) + 4.0; const float e = .35;
     vec2 g = vec2(ruido(a + vec2(e, 0)) - ruido(a - vec2(e, 0)), ruido(a + vec2(0, e)) - ruido(a - vec2(0, e))) + .5 * vec2(ruido(b + vec2(0, e)) - ruido(b - vec2(0, e)), ruido(b + vec2(e, 0)) - ruido(b - vec2(e, 0)));
@@ -304,7 +309,11 @@ void main() {
 #endif
   if (pLugar[pa].z > 1.5) b = mix(pTinta[pa * 3], b, smoothstep(0.0, 1.0, ((vK.y < 5.0 ? vK.y : 0.0) - alturas.x) / (alturas.y - alturas.x) * pMat[pa].z + pLugar[pa].y * 2.0));
   else if (pLugar[pa].z > .5) { vec2 q = mat2(pMat[pa].x, pMat[pa].y, -pMat[pa].y, pMat[pa].x) * pano * pMat[pa].z + pLugar[pa].xy; vec3 m = pa == 0 ? texture(est0, q).rgb : pa == 1 ? texture(est1, q).rgb : texture(est2, q).rgb; float s = m.r + m.g + m.b; if (s > 1.0) { m /= s; s = 1.0; } b = b * (1.0 - s) + mat3(pTinta[pa * 3], pTinta[pa * 3 + 1], pTinta[pa * 3 + 2]) * m; }
+#ifdef ZAPATO
+  float hilo = trama(int(pTrama[pa].x + .5), pano * pTrama[pa].y, pTrama[pa].z * (pTrama[pa].x > 8.5 && pTrama[pa].x < 9.5 ? .3 : 1.0), V, N, hueco);
+#else
   float hilo = trama(int(pTrama[pa].x + .5), pano * pTrama[pa].y, pTrama[pa].z, V, N, hueco);
+#endif
 #ifdef TALLER
   b *= 1.0 - .30 * (1.0 - smoothstep(.0008, .0045, ori)) - .07 * step(.2, det2) * step(det2, .35) - .42 * step(.35, det2) * step(det2, .45); // canto y piezas del mismo tono
 #endif

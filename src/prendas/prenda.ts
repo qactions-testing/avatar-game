@@ -236,7 +236,7 @@ export class Prenda {
     for (let pasada = 0; pasada < pasadas; pasada++) {
       f.fill(0); let hubo = false;
       for (let i = 0; i < this.cantidad; i++) {
-        const j = i * 3; if (t.desde && this.neutra[j + 1] < t.desde) { this.cerca[i] = c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, this.cerca[i]); this.distancia[i] = 0.002; continue; } const pista = this.cerca[i], b = this.propia(c, i, borrador && pista >= 0 ? c.caminar(p[j], p[j + 1], p[j + 2], pista) : c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, pista)); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
+        const j = i * 3; if (t.desde && this.neutra[j + 1] < t.desde) { const b = (this.cerca[i] = c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, this.cerca[i])) * 3; /* Un zapato entero manda su forma: lo de encima se separa lo que haga falta */ this.distancia[i] = t.desde < 2 || b < 0 ? 0.002 : Math.max(0.002, (p[j] - c.pos[b]) * c.normal[b] + (p[j + 1] - c.pos[b + 1]) * c.normal[b + 1] + (p[j + 2] - c.pos[b + 2]) * c.normal[b + 2]); continue; } const pista = this.cerca[i], b = this.propia(c, i, borrador && pista >= 0 ? c.caminar(p[j], p[j + 1], p[j + 2], pista) : c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, pista)); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
         const k = b * 3, n = c.normal, h = (p[j] - c.pos[k]) * n[k] + (p[j + 1] - c.pos[k + 1]) * n[k + 1] + (p[j + 2] - c.pos[k + 2]) * n[k + 2];
         const falta = t.separacion + capas.alto[b] - h;
         // Ya fuera de la piel, lo de abajo empuja hacia afuera de la prenda: en un hueco (entre los pechos) la piel mira de costado

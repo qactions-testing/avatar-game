@@ -2,7 +2,7 @@
    PARTE=1/4 node herramientas/hoja_ropero.cjs [id,id | faltan]   escribe public/f3/ropero_<id>.webp */
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 (async () => {
-  const lee = (n) => JSON.parse(fs.readFileSync(path.join(__dirname, `../contenido/${n}.json`), 'utf8')), en = (id) => path.join(__dirname, `../public/f3/ropero_${id}.webp`), C = [...lee('prendas'), ...lee('ropa'), ...lee('joyas')];
+  const lee = (n) => JSON.parse(fs.readFileSync(path.join(__dirname, `../contenido/${n}.json`), 'utf8')), en = (id) => path.join(__dirname, `../public/f3/ropero_${id}.webp`), C = [...lee('prendas'), ...lee('ropa'), ...lee('calzado'), ...lee('joyas')];
   const pide = process.argv[2], solo = pide === 'faltan' ? C.filter((f) => !fs.existsSync(en(f.id))).map((f) => f.id) : pide?.split(','), [k, n] = (process.env.PARTE || '1/1').split('/').map(Number);
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), g = await b.newPage({ viewport: { width: 420, height: 320 } }); g.on('pageerror', (e) => console.log('ERROR', e.message));
   await g.goto(`http://localhost:${process.env.PUERTO || 4173}/`); await g.waitForSelector('main[data-estado=listo]', { timeout: 40000 }); let peso = 0, hechas = 0;
