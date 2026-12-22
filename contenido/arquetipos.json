@@ -1,0 +1,11 @@
+[
+  {"hondo": [0.05, 0.42], "valores": {"epicantico": 0.85, "pliegue": -0.5, "pliegueVolumen": 0.45, "profundidadOjos": -0.5, "puente": 0.15, "aguilena": -0.35, "proyeccionNariz": -0.3, "pomulos": 0.4, "caraRedonda": 0.2, "inclinacionOjos": 0.3, "entrecejo": -0.3, "alturaCeja": 0.2, "arcoCeja": -0.3}},
+  {"hondo": [0.62, 1], "valores": {"anchoNariz": 0.75, "aletas": 0.5, "grosorPunta": 0.45, "labioSup": 0.65, "labioInf": 0.65, "proyeccionBoca": 0.4, "frenteCurva": 0.4, "dorso": 0.35, "puente": 0.3, "craneoProf": 0.2, "arcoCeja": 0.2}},
+  {"hondo": [0.55, 0.88], "valores": {"largoNariz": 0.3, "anchoNariz": 0.05, "labioSup": 0.4, "labioInf": 0.45, "caraAlargada": 0.35, "pomulos": 0.55, "mandibula": -0.35, "altoFrente": 0.25, "inclinacionOjos": 0.2}},
+  {"hondo": [0.02, 0.22], "valores": {"anchoNariz": -0.35, "puente": -0.2, "labioSup": -0.45, "labioInf": -0.15, "profundidadOjos": 0.3, "punta": 0.25, "pliegue": 0.2, "grosorCeja": -0.3, "densidadCeja": -0.4}},
+  {"hondo": [0.18, 0.5], "valores": {"aguilena": 0.55, "largoNariz": 0.4, "entrecejo": 0.45, "grosorCeja": 0.5, "densidadCeja": 0.45, "tamanoOjos": 0.15, "labioInf": 0.2, "separacionCeja": -0.3, "parpadoCaido": 0.25}},
+  {"hondo": [0.4, 0.78], "valores": {"tamanoOjos": 0.3, "ojeras": 0.2, "grosorCeja": 0.3, "densidadCeja": 0.3, "pliegue": 0.25, "labioInf": 0.35, "aguilena": 0.2, "anchoNariz": 0.15}},
+  {"hondo": [0.32, 0.62], "valores": {"pomulos": 0.65, "aguilena": 0.35, "anchoNariz": 0.35, "epicantico": 0.4, "caraCuadrada": 0.25, "mandibula": 0.35, "caraGrasa": 0.2, "inclinacionOjos": 0.25, "labioSup": 0.1}},
+  {"hondo": [0.35, 0.65], "valores": {"anchoNariz": 0.55, "caraRedonda": 0.25, "mandibula": 0.5, "labioSup": 0.4, "labioInf": 0.4, "caraGrasa": 0.35, "aletas": 0.4, "grosorCeja": 0.3}},
+  {"hondo": [0.1, 0.6], "valores": {"anchoNariz": 0.1, "labioInf": 0.2}}
+]

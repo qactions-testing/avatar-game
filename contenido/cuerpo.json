@@ -1,12 +1,12 @@
 {
   "zonas": [
-    {"id": "general", "nombre": "General"},
-    {"id": "cabeza", "nombre": "Cabeza y cuello"},
-    {"id": "torso", "nombre": "Torso"},
-    {"id": "busto", "nombre": "Busto y pecho"},
-    {"id": "cadera", "nombre": "Cadera y muslos"},
-    {"id": "brazos", "nombre": "Brazos y manos"},
-    {"id": "piernas", "nombre": "Piernas y pies"}
+    {"id": "general", "nombre": "General", "parte": "cuerpo"},
+    {"id": "cabeza", "nombre": "Cabeza y cuello", "parte": "cuerpo"},
+    {"id": "torso", "nombre": "Torso", "parte": "cuerpo"},
+    {"id": "busto", "nombre": "Busto y pecho", "parte": "cuerpo"},
+    {"id": "cadera", "nombre": "Cadera y muslos", "parte": "cuerpo"},
+    {"id": "brazos", "nombre": "Brazos y manos", "parte": "cuerpo"},
+    {"id": "piernas", "nombre": "Piernas y pies", "parte": "cuerpo"}
   ],
   "controles": [
     {"id": "figura", "nombre": "Figura masculina", "zona": "general", "menos": null, "mas": {"macro": {"gender": 1.0}}},

@@ -1,9 +1,9 @@
-/* Uso real en navegador: npm run build && npm run preview, después node pruebas/uso.cjs [pc|celular|medir] */
+/* Uso real en navegador: npm run build && npm run preview, después node pruebas/uso.cjs [pc|celular|medir|cara|cara-celular] */
 const { chromium, devices } = require('playwright'); const assert = require('node:assert/strict');
 const URL_ = process.env.URL_JUEGO || 'http://localhost:4173/', modo = process.argv[2] || 'pc';
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), errores = [];
-  const c = await b.newContext(modo === 'celular' ? { ...devices['Pixel 5'] } : { viewport: { width: 1366, height: 768 } }), g = await c.newPage();
+  const c = await b.newContext(modo.endsWith('celular') ? { ...devices['Pixel 5'] } : { viewport: { width: 1366, height: 768 } }), g = await c.newPage();
   g.on('pageerror', (e) => errores.push(e.message)); g.on('console', (m) => { if (m.type() === 'error') errores.push(m.text().slice(0, 200)); });
   const listo = () => g.waitForSelector('main[data-estado=listo]', { timeout: 40000 }), leer = () => g.evaluate(() => window.juego.leer()), pausa = (t) => g.waitForTimeout(t);
   const centro = (id) => g.evaluate((i) => window.juego.escena.enPantalla(i), id), ok = (t) => console.log('ok  ' + t);
@@ -23,6 +23,32 @@ const URL_ = process.env.URL_JUEGO || 'http://localhost:4173/', modo = process.a
       console.log(`procesador ${freno}x más lento, mediana en ms:`, JSON.stringify(r));
     }
     await b.close(); return;
+  }
+  if (modo.startsWith('cara')) {
+    const tab = (n) => g.getByRole('tab', { name: n, exact: true }).click(), boton = (n) => g.getByRole('button', { name: n, exact: true }), grupo = (n) => g.getByRole('group', { name: n, exact: true });
+    const rueda = async (nombre, dx, dy) => { const d = g.getByRole('slider', { name: `${nombre}: rueda de color` }); await d.scrollIntoViewIfNeeded(); const r = await d.boundingBox(); await g.mouse.click(r.x + r.width * (0.5 + dx / 2), r.y + r.height * (0.5 + dy / 2)); await pausa(200); };
+    // Cara: arrastre directo con zona encendida, deshacer, lados, candados
+    await tab('Cara'); await pausa(1500);
+    // Un solo barrido de la mitad derecha: puntos de pantalla de cada zona, y de cada una el más céntrico
+    const mapa = await g.evaluate(() => { const e = window.juego.escena, c = document.querySelector('canvas').getBoundingClientRect(), M = {}, R = {}, paso = Math.max(4, Math.round(c.height / 110)); for (let y = c.top + 60; y < c.bottom - 70; y += paso) for (let x = c.left + c.width / 2; x < c.left + c.width / 2 + c.height * 0.3 && x < c.right - 5; x += paso) { const z = e.zonaEn(x, y); if (z) (M[e.nombreZona(z.z)] ??= []).push([x, y]); } for (const [k, P] of Object.entries(M)) { const m = [0, 1].map((i) => P.reduce((s, p) => s + p[i], 0) / P.length); P.sort((a, b) => Math.hypot(a[0] - m[0], a[1] - m[1]) - Math.hypot(b[0] - m[0], b[1] - m[1])); R[k] = { x: P[0][0], y: P[0][1], n: P.length }; } return R; }), punto = (id) => mapa[id];
+    const arrastrar = async (a, dx, dy) => { await g.mouse.move(a.x, a.y); await pausa(200); await g.mouse.down(); for (let i = 1; i <= 6; i++) { await g.mouse.move(a.x + (dx * i) / 6, a.y + (dy * i) / 6); await pausa(40); } const s = await g.locator('.pista').textContent({ timeout: 500 }).catch(() => ''); await g.mouse.up(); await pausa(500); return s; };
+    const faltan = []; for (const id of ['zFrente', 'zCejas', 'zOjos', 'zNariz', 'zPunta', 'zPomulos', 'zMejillas', 'zLabioSup', 'zLabioInf', 'zMenton', 'zMandibula', 'zOrejas']) if (!punto(id)) faltan.push(id); console.log('    zonas que no se alcanzan de frente:', faltan.join(', ') || 'ninguna'); assert.ok(faltan.length <= 2, faltan.join());
+    const z = punto('zPunta'), aviso = await arrastrar(z, 45, 0); let f = (await leer()).cuerpo; assert.ok(f.anchoNariz > 0.1, JSON.stringify(f)); assert.match(aviso, /nariz/i); await boton('Deshacer').click(); await pausa(300); assert.deepEqual((await leer()).cuerpo, {}); ok('arrastrar la nariz la ensancha, avisa qué cambia y se deshace');
+    const zonas = grupo('Zonas de la cara'); await g.getByLabel('Simetría: los dos lados iguales').uncheck(); await zonas.getByRole('button', { name: 'Cejas', exact: true }).click(); await g.getByLabel('Altura de cejas, izquierda', { exact: true }).fill('0.8'); await pausa(300); f = (await leer()).cuerpo; assert.equal(f['alturaCeja.i'], 0.8); assert.ok(!f['alturaCeja.d'] && !f.alturaCeja); await g.getByLabel('Simetría: los dos lados iguales').check(); ok('una sola ceja, sin simetría');
+    await zonas.getByRole('button', { name: 'Nariz', exact: true }).click(); await g.getByLabel('Aguileña', { exact: true }).fill('0.7'); await boton('Conservar: Aguileña').click(); await g.evaluate(() => window.juego.poner({ cuerpo: { ...window.juego.leer().cuerpo, cadera: 0.4 } }));
+    for (let i = 0; i < 4; i++) { await boton('Aleatorio').click(); await pausa(300); f = (await leer()).cuerpo; assert.equal(f.aguilena, 0.7); assert.equal(f.cadera, 0.4); } ok('cara al azar: respeta el candado y no toca el cuerpo');
+    await boton('Caras').click(); assert.equal(await g.locator('.caras button').count(), 40); await boton('Naomi').click(); await pausa(400); const naomi = await leer(); assert.equal(naomi.cuerpo.aguilena, 0.7); assert.equal(naomi.cuerpo.cadera, 0.4); await boton('Caras').click(); ok('40 caras predefinidas');
+    // Piel
+    await tab('Piel'); await grupo('Tonos: Oliva').getByRole('button').nth(12).click(); await pausa(200); const oliva = (await leer()).piel; assert.notEqual(oliva, naomi.piel); await g.getByText('Cualquier color').click(); await rueda('Cualquier color', 0.9, 0); const roja = (await leer()).piel; assert.ok(parseInt(roja.slice(1, 3), 16) > parseInt(roja.slice(5, 7), 16) * 3, roja); await g.getByLabel('Cualquier color: Código').fill('#7ab8c0'); await pausa(200); assert.equal((await leer()).piel, '#7ab8c0'); await boton('Deshacer').click(); await pausa(200); assert.notEqual((await leer()).piel, '#7ab8c0'); ok('piel: 120 tonos, rueda, código escrito y deshacer');
+    await boton('Conservar: Tono de piel').click(); const fija = (await leer()).piel; await boton('Aleatorio').click(); await pausa(200); assert.equal((await leer()).piel, fija); await boton('Conservar: Tono de piel').click(); ok('el candado de piel se respeta');
+    await boton('Lunar').click(); await pausa(500); let m = (await leer()).tatuajes; assert.equal(m.length, 1); assert.equal(m[0].id, 'lunar'); await g.getByRole('button', { name: 'Derecha', exact: true }).click(); await pausa(300); const m2 = (await leer()).tatuajes; assert.notDeepEqual(m2[0].ancla, m[0].ancla); await boton('Terminar').click(); ok('marca de piel: se agrega y se mueve de a un píxel');
+    // Ojos
+    await tab('Ojos'); await pausa(1200); await boton('Izquierdo').click(); await grupo('Colores naturales').getByRole('button').nth(2).click(); await boton('Derecho').click(); await grupo('Colores naturales').getByRole('button').nth(50).click(); await g.getByLabel('Opacidad del velo', { exact: true }).fill('1'); await pausa(300);
+    let o = (await leer()).ojos; assert.notEqual(o.i.centro, o.d.centro); assert.equal(o.d.velo, 1); assert.equal(o.i.velo, 0); await boton('Izquierdo').click(); await g.getByLabel('Cuánto ocupa', { exact: true }).fill('0.3'); await pausa(200); o = (await leer()).ojos; assert.equal(o.i.sectorAncho, 0.3); assert.equal(o.d.sectorAncho, 0); ok('ojos: distinto color, ojo ciego en uno solo y dos colores en un ojo');
+    await boton('Los dos').click(); await g.getByText('Blanco del ojo').click(); await g.getByLabel('Blanco del ojo: Código').fill('#ffe0a0'); await pausa(300); o = (await leer()).ojos; assert.equal(o.i.esclera, '#ffe0a0'); assert.equal(o.d.esclera, '#ffe0a0'); assert.notEqual(o.i.centro, o.d.centro); ok('editar los dos cambia solo lo tocado');
+    for (const t of ['Cara', 'Piel', 'Ojos']) { await tab(t); await pausa(200); const chicos = await g.$$eval('button', (l, dedo) => l.filter((x) => { const r = x.getBoundingClientRect(); return r.width && (dedo || !x.closest('.tonos')) && (r.width < 43.5 || r.height < 43.5); }).map((x) => x.textContent || x.ariaLabel), modo.endsWith('celular')); assert.deepEqual(chicos.slice(0, 5), [], t); } ok('botones de 44 px o más' + (modo.endsWith('celular') ? ', muestras de color incluidas' : ''));
+    const v = await leer(); await pausa(700); await g.reload(); await listo(); await pausa(500); assert.deepEqual(await leer(), v); ok('guardar y recargar: idéntico'); if (process.env.FOTO) { await tab('Cara'); await pausa(1200); await g.screenshot({ path: process.env.FOTO }); }
+    assert.deepEqual(errores, []); ok('sin errores en la consola'); await b.close(); return;
   }
   await g.getByRole('tab', { name: 'Ropa' }).click();
   // 1. Arrastrar desde el ropero: queda donde se suelta

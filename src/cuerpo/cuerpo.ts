@@ -1,4 +1,5 @@
 import { leer, type IndiceCuerpo } from '../nucleo/binario.ts';
+import { geometria, limitar } from './controles.ts';
 import { normales, normalizar, suavizar, vecinos, type Vecinos } from '../nucleo/malla.ts';
 import { Grilla } from './grilla.ts';
 
@@ -10,7 +11,7 @@ const RAD = Math.PI / 180;
 /** Malla hm08: deformaciones en reposo, después pose. Todo en metros. */
 export class Cuerpo {
   readonly base: Float32Array; readonly uv: Float32Array; readonly mapa: Uint16Array; readonly tri: Uint16Array;
-  readonly color: Uint8Array; readonly pesos: Uint8Array; readonly cabeza: Uint8Array; /** Zona de moldeado directo de cada vértice (255: ninguna). */ readonly zona: Uint8Array; readonly ojos: [number, number, number];
+  readonly color: Uint8Array; readonly pesos: Uint8Array; readonly cabeza: Uint8Array; /** Zona de moldeado directo de cada vértice (255: ninguna). */ readonly zona: Uint8Array; /** Lo mismo, con las zonas finas de la cara. */ readonly zonaCara: Uint8Array; readonly ojos: [number, number, number];
   readonly controles: string[]; readonly aristas: Uint16Array; readonly vec: Vecinos;
   /** Triángulos sobre vértices de forma (sin duplicados por UV). */
   readonly triForma: Uint16Array;
@@ -23,11 +24,12 @@ export class Cuerpo {
   private tmp = new Float32Array(NB * 3); private crudas = new Float32Array(NB * 3);
   private izq: Float32Array; private mano: [number[], number[]] = [[], []]; private tronco: number[] = []; private z: (g: number) => M3;
   private puestos = new Map<string, number>(); private iniciado = false;
+  readonly globos: { g: number[]; piel: number[] }[] = []; private corridos: number[] = [];
   /** Grados que se abrió cada brazo para no atravesar la cadera. */ readonly apertura = [0, 0];
 
   constructor(datos: ArrayBuffer, private indice: IndiceCuerpo) {
     const l = <T,>(n: string) => leer(datos, indice.campos, n) as unknown as T;
-    this.base = l('base'); this.uv = l('uv'); this.mapa = l('mapa'); this.tri = l('tri'); this.color = l('color'); this.pesos = l('pesos'); this.cabeza = l('cabeza'); this.zona = l('zona');
+    this.base = l('base'); this.uv = l('uv'); this.mapa = l('mapa'); this.tri = l('tri'); this.color = l('color'); this.pesos = l('pesos'); this.cabeza = l('cabeza'); this.zona = l('zona'); this.zonaCara = l('zonaCara');
     this.aristas = l('aristas'); this.ojos = indice.ojos; this.controles = indice.controles;
     this.vec = vecinos(NB, this.aristas); this.triForma = this.tri.map((v) => this.mapa[v]);
     for (const [k, e] of Object.entries(indice.escala)) this.deltas.set(k, { i: l(`${k}#i`), d: l(`${k}#d`), e });
@@ -36,6 +38,12 @@ export class Cuerpo {
     // Antebrazo y mano, salteados: alcanza para saber si tocan la cadera
     for (let i = 0; i < NB; i += 5) for (let k = 0; k < 2; k++) if (this.pesos[i * 6 + 2 + k] > 200) this.mano[k].push(i);
     for (let i = 0; i < NB; i++) if (this.pesos[i * 6] + this.pesos[i * 6 + 1] + this.pesos[i * 6 + 2] + this.pesos[i * 6 + 3] < 8 && this.base[i * 3 + 1] < 1.35 && this.base[i * 3 + 1] > 0.45) this.tronco.push(i);
+    // Globo ocular (guías) y piel que lo rodea por fuera, para que ningún párpado quede adentro del ojo
+    for (const s of [1, -1]) {
+      const g: number[] = [], B = this.base, [ex, ey, ez] = this.ojos; for (let i = NB; i < n; i++) if (Math.hypot(B[i * 3] - s * ex, B[i * 3 + 1] - ey, B[i * 3 + 2] - ez + 0.0152) < 0.0175) g.push(i);
+      const e = esfera(B, g), piel: number[] = []; for (let i = 0; i < NB; i++) { const d = Math.hypot(B[i * 3] - e[0], B[i * 3 + 1] - e[1], B[i * 3 + 2] - e[2]); if (d > e[3] * 0.985 && d < e[3] * 1.5 && B[i * 3 + 2] > e[2]) piel.push(i); }
+      this.globos.push({ g, piel });
+    }
     this.reposo = new Float32Array(this.base.length); this.pos = new Float32Array(this.base.length);
     const z = (g: number): M3 => [Math.cos(g * RAD), -Math.sin(g * RAD), 0, Math.sin(g * RAD), Math.cos(g * RAD), 0, 0, 0, 1];
     const x = (g: number): M3 => [1, 0, 0, 0, Math.cos(g * RAD), -Math.sin(g * RAD), 0, Math.sin(g * RAD), Math.cos(g * RAD)];
@@ -44,7 +52,8 @@ export class Cuerpo {
 
   /** `controles` va de -1 a 1; `moldes`, de 0 a 1, es lo que hacen las prendas interiores. */
   calcular(controles: Record<string, number>, moldes: Record<string, number> = {}, borrador = false): void {
-    const r = this.reposo, izq = this.izq;
+    const r = this.reposo, izq = this.izq; controles = limitar(geometria(controles));
+    for (let j = 0, q = this.corridos; j < q.length; j += 4) for (let k = 0; k < 3; k++) r[q[j] * 3 + k] -= q[j + 1 + k]; this.corridos.length = 0;
     const sumar = (k: string, w: number, lado = '') => {
       const t = this.deltas.get(k); if (!t) throw new Error(`Deformación desconocida: ${k}`);
       const f = w * t.e, I = t.i, d = t.d; for (let j = 0, q = 0; j < I.length; j++, q += 3) { const v = I[j], g = !lado ? f : lado === 'i' ? f * izq[v] : f * (1 - izq[v]), o = v * 3; r[o] += d[q] * g; r[o + 1] += d[q + 1] * g; r[o + 2] += d[q + 2] * g; }
@@ -58,9 +67,11 @@ export class Cuerpo {
     for (const [k, w] of this.puestos) if (!quiere.has(k)) hacer(k, -w);
     for (const [k, w] of quiere) { const d = w - (this.puestos.get(k) ?? 0); if (d) hacer(k, d); }
     this.puestos = quiere;
+    // Los párpados se apoyan sobre el ojo, no se meten adentro
+    for (const { g, piel } of this.globos) { const e = esfera(r, g), R = e[3] * 1.012; for (const v of piel) { const x = r[v * 3] - e[0], y = r[v * 3 + 1] - e[1], z = r[v * 3 + 2] - e[2], d = Math.sqrt(x * x + y * y + z * z); if (d >= R) continue; const k = R / d - 1; this.corridos.push(v, x * k, y * k, z * k); r[v * 3] += x * k; r[v * 3 + 1] += y * k; r[v * 3 + 2] += z * k; } }
     // Siempre adultos: por debajo de la altura mínima se agranda el cuerpo entero, sin cambiar sus proporciones
     let a = 1e9, b = -1e9; for (let i = 1; i < NB * 3; i += 3) { if (r[i] < a) a = r[i]; if (r[i] > b) b = r[i]; }
-    if (b - a < ALTO_MINIMO) { const k = ALTO_MINIMO / (b - a); for (let i = 0; i < r.length; i++) r[i] *= k; this.iniciado = false; }
+    if (b - a < ALTO_MINIMO) { const k = ALTO_MINIMO / (b - a); for (let i = 0; i < r.length; i++) r[i] *= k; this.iniciado = false; this.corridos.length = 0; }
     this.indice.articulaciones.forEach((vs, a) => { for (let k = 0; k < 3; k++) { let s = 0; for (const v of vs) s += r[v * 3 + k]; this.art[a * 3 + k] = s / vs.length; } });
     this.piso = 0; const pose = this.indice.pose; this.rot.brazo0 = this.z(pose.brazo); this.rot.brazo1 = this.z(-pose.brazo);
     this.pos.set(r); this.posar(this.pos, this.pesos, r.length / 3); this.abrirBrazos(r);
@@ -148,6 +159,11 @@ export class Cuerpo {
       p[q] = x + sx; p[q + 1] = y + sy + this.piso; p[q + 2] = z + sz;
     }
   }
+}
+/** Centro y radio de un globo ocular a partir de sus guías. */
+export function esfera(p: Float32Array, g: number[]): [number, number, number, number] {
+  let ax = 9, bx = -9, ay = 9, by = -9, az = 9; for (const v of g) { const x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2]; ax = Math.min(ax, x); bx = Math.max(bx, x); ay = Math.min(ay, y); by = Math.max(by, y); az = Math.min(az, z); }
+  const R = (bx - ax + by - ay) / 4; return [(ax + bx) / 2, (ay + by) / 2, az + R, R];
 }
 function suavizarFuera(n: Float32Array, v: Vecinos, tmp: Float32Array, base: Float32Array, cuello: number, frente: number, paso: number): void {
   const copia = tmp.slice(); suavizar(n, 3, v, tmp);

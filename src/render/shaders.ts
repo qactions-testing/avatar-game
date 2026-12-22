@@ -24,6 +24,15 @@ uniform float zona, satinado; uniform mat4 giroCuerpo;
 // Variante C "Editorial", elegida en la Fase 2
 const float borde = .2, profundo = .9, degradado = .6, sombra = .9, brillo = .8, contraluz = .5;
 uniform float textura;
+#ifdef PIEL
+// Cejas trazadas sobre la piel: x altura, y grosor, z arco, w inclinación · x largo, y separación, z densidad, w remate
+uniform vec4 cejaA[2], cejaB[2]; uniform vec3 colorCeja; uniform vec4 cara; // rubor, altura del rubor, brillo, ojera (sin uso)
+#endif
+#ifdef OJO
+uniform vec3 irisC[2], irisB[2], irisS[2], esclera[2]; uniform vec4 irisA[2], irisD[2]; // pupila, iris, brillo, velo · sector: ancho, giro
+#endif
+float azar1(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(azar1(i), azar1(i + vec2(1, 0)), f.x), mix(azar1(i + vec2(0, 1)), azar1(i + vec2(1, 1)), f.x), f.y); }
 float alto(vec2 u) { return textureLod(relieve, u, difuso).r; }
 vec2 cilindro(vec3 k) { return vec2(atan(k.x, k.z - .01) / 6.2831853 + .5, (k.y - .7) / .85); }
 
@@ -53,11 +62,32 @@ void main() {
   vec3 col; float id = zona;
 
 #ifdef OJO
-  if (t.a < .5) discard;
-  col = t.rgb * mix(.94, .5, smoothstep(-.1, .55, N.y));
-  vec3 H = normalize(vec3(-.18, .3, 1.0));
-  col += smoothstep(.982, .987, dot(N, H)) * vec3(1.0);
-  oColor = vec4(col, 1.0); oLinea = vec4(N * .5 + .5, id); return;
+  // La textura trae los dos ojos desplegados en planta: alcanza con el centro de cada uno
+  if (vUv.x > .86 && vUv.y > .86) discard;
+  vec2 q = vUv - vec2(.293, .703), q2 = vUv - vec2(.707, .297); if (dot(q2, q2) < dot(q, q)) q = q2;
+  int o = vK.x >= 0.0 ? 0 : 1; vec4 A = irisA[o], D = irisD[o];
+  float R = .1115 * (1.12 + A.y * .16), rr = length(q) / R, an = atan(q.y, q.x), aa = fwidth(rr) * 1.2;
+  // Fibras: rayos finos y gruesos que se abren desde la pupila
+  float v = an * 6.3662, fib = ruido(vec2(v * 1.5, rr * 1.6)) * .6 + ruido(vec2(v * 4.0 + 9.0, rr * 3.0)) * .4;
+  vec3 cc = irisC[o], cb = irisB[o];
+  float sec = 1.0 - smoothstep(D.x * 3.1416 - .12, D.x * 3.1416 + .02, abs(mod(an - D.y * 6.2832 + 3.1416, 6.2832) - 3.1416) + (fib - .5) * .35);
+  sec *= step(.01, D.x); cc = mix(cc, irisS[o], sec); cb = mix(cb, irisS[o] * .55, sec);
+  float claro = smoothstep(.30, .52, rr + (fib - .5) * .30) * (1.0 - smoothstep(.62, .92, rr + (fib - .5) * .40));
+  vec3 iris = mix(cb * .72, cc * 1.12, claro); iris *= .80 + fib * .42;
+  iris *= mix(1.0, .42, smoothstep(.80, 1.0, rr)); iris *= mix(.62, 1.10, smoothstep(-.8, .8, q.y / R));
+  float pu = .36 * (1.0 + A.x * .42), pup = 1.0 - smoothstep(pu - aa, pu + aa, rr + (fib - .5) * .04), velo = A.w;
+  // Ojo ciego: velo lechoso con nubes; la pupila casi desaparece y queda un aro azulado
+  float nube = ruido(q * 60.0) * .5 + ruido(q * 140.0) * .3; vec3 leche = mix(vec3(.66, .73, .80), vec3(.90, .92, .93), nube + .25 - rr * .30);
+  leche = mix(leche, mix(cb, vec3(.42, .50, .62), .6), smoothstep(.78, 1.0, rr) * .75);
+  iris = mix(iris, vec3(.025, .018, .02), pup * (1.0 - smoothstep(0.0, .9, velo) * .90)); iris = mix(iris, leche, velo * .88);
+  vec3 bl = esclera[o] * (.99 - .10 * smoothstep(1.2, 2.4, rr)); bl = mix(bl, bl * vec3(.95, .80, .78), smoothstep(1.7, 2.6, rr) * .6);
+  col = mix(iris, bl, smoothstep(1.0 - aa * 1.5, 1.0 + aa * 1.5, rr)); col = mix(col, cb * .30, (smoothstep(.90, 1.0, rr) - smoothstep(1.0, 1.10, rr)) * .55 * (1.0 - velo * .6));
+  // Sombra del párpado y reflejos: van sobre el iris y acompañan apenas al giro
+  vec2 g = q / R; col *= mix(1.0, .58, smoothstep(-.30, -1.05, g.y + g.x * g.x * .05)) * mix(1.0, .84, smoothstep(1.3, 2.4, abs(g.x)));
+  vec3 vo = transpose(mat3(viewMatrix) * mat3(giroCuerpo)) * V; vec2 d = g - vec2(-.30 + vo.x * .5, -.36 - vo.y * .4), d2 = g - vec2(.34 + vo.x * .5, .40 - vo.y * .4); float tb = .20 + A.z * .12;
+  col = mix(col, vec3(1.0), (1.0 - smoothstep(tb - aa * 2.0, tb + aa * 2.0, length(d * vec2(1.0, .86)))) * min(1.0, A.z * 2.0) * mix(1.0, .75, velo));
+  col = mix(col, vec3(1.0), (1.0 - smoothstep(.02, .20, length(d2 * vec2(.8, 1.2)))) * .55 * A.z * mix(1.0, .4, velo));
+  oColor = vec4(min(col, 1.0), 1.0); oLinea = vec4(N * .5 + .5, id); return;
 #endif
 #ifdef RECORTE
   float a = t.a;
@@ -85,18 +115,32 @@ void main() {
   float tapa = smoothstep(.35, .75, vCasco) * casco, luz = mix(nl * mix(.62, 1.0, ao), .62, tapa * .8); det = mix(det, 1.0, tapa);
   float s1 = banda(luz, .56), s2 = banda(luz, .36);
   vec3 b = base;
+  vec4 tt = texture(tinta, vUv); vec2 k2 = vec2(abs(vK.x), vK.y); int o = vK.x >= 0.0 ? 0 : 1;
+  b = b * (1.0 - tt.a) + tt.rgb;
   // Segunda piel: malla lisa de dos piezas, sin detalle anatómico
   det = min(det, 1.12); float bz = smoothstep(1.6, 1.4, vK.z);
   float sup = smoothstep(interior.x, interior.x + .002, vK.y) * smoothstep(interior.y + .002, interior.y, vK.y + abs(vK.x) * -.12 );
   float inf = smoothstep(interior.z + abs(vK.x) * .55, interior.z + abs(vK.x) * .55 + .002, vK.y) * smoothstep(interior.w + .002, interior.w, vK.y);
   float seg = bz * max(sup, inf); b = mix(b, mix(base, vec3(.93, .86, .82), .5), seg);
-  vec4 tt = texture(tinta, vUv); 
   b = mix(b, pelos[vK.x > .018 ? 1 : 2] * 1.1, tapa);
-  b = mix(b, b * vec3(1.12, .72, .68), vC.b * .3);
-  b = mix(b, parpado, clamp(vC.g * 1.1, 0.0, 1.0) * .7);
+  // Rubor: mancha en diagonal sobre el pómulo
+  if (vK.z > .05 && vK.z < 1.0) { vec2 c = k2 - vec2(.046, 1.632 + cara.y * .010); c = vec2(c.x * .90 + c.y * .44, -c.x * .44 + c.y * .90); b = mix(b, b * vec3(1.10, .68, .66) + vec3(.03, 0, .005), (.24 + cara.x * .30) * exp(-dot(c * vec2(48.0, 78.0), c * vec2(48.0, 78.0)))); }
+  b = mix(b, parpado, clamp(vC.g * 1.1, 0.0, 1.0) * .42);
   float lab = smoothstep(.62, .74, vC.r);
   b = mix(b, labios, lab);
-  b = b * (1.0 - tt.a) + tt.rgb * mix(vec3(1.0), base * 1.25, .35);
+  // Cejas
+  if (k2.x < .075 && k2.y > 1.655 && k2.y < 1.72 && vK.z > .06 && vK.z < 1.0) {
+    vec4 A = cejaA[o], B = cejaB[o]; float x0 = .0112 + B.y * .0045, x1 = .0545 + B.x * .008, u = (k2.x - x0) / (x1 - x0);
+    float eje = 1.6775 + A.x * .006 + (A.w - .32) * .0065 * (u - .45) + .0060 * (1.0 + A.z * .9) * (smoothstep(0.0, .66, u) - .78 * smoothstep(.62, 1.10, u));
+    float g = .0031 * (1.0 + A.y * .62) * (.62 + .38 * smoothstep(0.0, .22, u)) * mix(1.0, .16 + .24 * (B.w + 1.0), smoothstep(.50, 1.0, u));
+    float d = (k2.y - eje) / g, sesgo = mix(.8, .25, smoothstep(0.0, .5, u));
+    // Pelitos inclinados: rompen el borde y dejan ver la piel si la ceja es rala
+    float pelo = ruido(vec2((u * 58.0 - d * sesgo * 3.0), d * .55 + 3.0)), fino = ruido(vec2(u * 100.0 - d * sesgo * 4.0, d * .8));
+    float w = max(fwidth(d), .10), cubre = 1.0 - smoothstep(1.0 - w, 1.0 + w, abs(d) + (pelo - .5) * .42 + (fino - .5) * .25);
+    cubre *= smoothstep(-.03, .10 + .10 * pelo, u) * (1.0 - smoothstep(.95, 1.03, u)); float ralo = clamp(.5 - B.z * .5, 0.0, 1.0);
+    cubre *= mix(1.0, smoothstep(.25, .72, pelo * .6 + fino * .5), .10 + ralo * .80) * mix(.90, .62, ralo) * mix(.70, 1.0, smoothstep(0.0, .3, u));
+    b = mix(b, colorCeja, cubre);
+  }
   vec3 osc = saturar(b, 1.22) * vec3(.74, .66, .66), pro = saturar(b, 1.25) * vec3(.52, .43, .45);
 #else
   float luz = nl * mix(.5, 1.0, ao);
@@ -115,7 +159,8 @@ void main() {
   float sp = max(dot(N, M), 0.0);
 #ifdef PIEL
   float bp = smoothstep(.955, .955 + borde * .35 + .028, sp) * s1;
-  col = mix(col, saturar(b, .9) * 1.28 + .07, bp * brillo * .5 * (1.0 - lab));
+  col = mix(col, saturar(b, .9) * 1.28 + .07, bp * brillo * (.5 + cara.z * .5) * (1.0 - lab));
+  float hum = smoothstep(.90, .985, sp) * s1 * max(cara.z, 0.0); col += hum * .10 * (1.0 - lab);
   float bl = smoothstep(.90, .90 + borde * .4 + .02, dot(N, normalize(vec3(-.1, .18, 1.0))));
   col = mix(col, vec3(1.0, .93, .9), bl * lab * brillo * .5);
 #endif
@@ -184,11 +229,11 @@ void main() {
 export const verticeUV = /* glsl */ `
 out vec2 vD; in vec2 plano; void main() { vD = plano; gl_Position = vec4(uv.x * 2.0 - 1.0, uv.y * 2.0 - 1.0, 0.0, 1.0); }`;
 export const fragmentoTatuaje = /* glsl */ `
-precision highp float; in vec2 vD; out vec4 o; uniform sampler2D dibujo; uniform vec2 eje; uniform float tam; uniform vec3 color; uniform float opacidad;
+precision highp float; in vec2 vD; out vec4 o; uniform sampler2D dibujo; uniform vec2 eje; uniform float tam; uniform vec3 color, piel; uniform float opacidad;
 void main() {
   vec2 p = vec2(vD.x * eje.x + vD.y * eje.y, -vD.x * eje.y + vD.y * eje.x) / tam + .5;
   if (min(p.x, p.y) < 0.0 || max(p.x, p.y) > 1.0) discard;
-  float a = texture(dibujo, p).a * opacidad; o = vec4(color * a, a);
+  float a = texture(dibujo, p).a * opacidad; o = vec4(color * mix(vec3(1.0), piel * 1.25, .35) * a, a);
 }`;
 /** Rellena el borde de las islas UV para que las costuras no se vean. */
 export const fragmentoDilatar = /* glsl */ `
@@ -199,3 +244,66 @@ void main() {
 }`;
 export const verticePlano = /* glsl */ `void main() { gl_Position = vec4(position.xy * 2.0 - 1.0, 0.0, 1.0); }`;
 export const fragmentoBlanco = /* glsl */ `precision highp float; out vec4 o; void main() { o = vec4(1.0); }`;
+
+export const verticeDetalles = /* glsl */ `
+in vec3 canon; in float brazo; out vec3 vK; out float vB; void main() { vK = canon; vB = brazo; gl_Position = vec4(uv.x * 2.0 - 1.0, uv.y * 2.0 - 1.0, 0.0, 1.0); }`;
+/** Detalles de piel y vello. Se dibujan una vez sobre la textura, en coordenadas del cuerpo base: no hay costuras y no cuestan nada al girar. */
+export const fragmentoDetalles = /* glsl */ `
+precision highp float; precision highp int; in vec3 vK; in float vB; out vec4 sal;
+uniform vec3 piel, colorVello; uniform vec4 pecas; // cantidad, alcance, lunares, acné
+uniform vec4 mancha; // vitiligo, dibujo, arrugas, estrías
+uniform vec2 ojeras; uniform vec4 barba, barba2; // barba, altura, perilla, bigote · ancho del bigote, patillas, largo, ancho
+uniform vec4 vello; // largo, pecho, brazos, piernas
+vec4 acc = vec4(0.0); void capa(vec3 c, float a) { a = clamp(a, 0.0, 1.0); acc = vec4(c * a + acc.rgb * (1.0 - a), a + acc.a * (1.0 - a)); }
+uint mez(uint x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; return x ^ (x >> 16); }
+vec3 h3(ivec3 p, uint s) { uint a = mez(uint(p.x + 4096) * 73856093u ^ uint(p.y + 4096) * 19349663u ^ uint(p.z + 4096) * 83492791u ^ s), b = mez(a), c = mez(b); return vec3(a, b, c) / 4294967295.0; }
+float r3(vec3 p, uint s) { ivec3 i = ivec3(floor(p)); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f); float r = 0.0; for (int k = 0; k < 8; k++) { ivec3 o = ivec3(k & 1, (k >> 1) & 1, k >> 2); vec3 w = mix(1.0 - f, f, vec3(o)); r += w.x * w.y * w.z * h3(i + o, s).x; } return r; }
+float nubes(vec3 p, uint s) { return r3(p, s) * .55 + r3(p * 2.1, s) * .28 + r3(p * 4.3, s) * .17; }
+/** Puntos sueltos: probabilidad por celda y radio al azar entre a y b (en metros). */
+float puntos(vec3 p, float celda, float prob, float a, float b, uint s) { vec3 q = p / celda; ivec3 i = ivec3(floor(q)); float m = 0.0; for (int k = 0; k < 27; k++) { ivec3 o = ivec3(k % 3 - 1, (k / 3) % 3 - 1, k / 9 - 1); vec3 h = h3(i + o, s); if (h.x > prob) continue; vec3 g = h3(i + o, s + 7u); float d = length((vec3(i + o) + .2 + g * .6 - q) * celda), ra = mix(a, b, h.y * h.y); m = max(m, (1.0 - smoothstep(ra * .55, ra, d)) * mix(.55, 1.0, h.z)); } return m; }
+/** Pelos cortos: puntos estirados en la dirección en que crecen. */
+float pelos(vec3 p, vec3 e, float celda, float prob, float gros, uint s) { return puntos(p * e, celda, prob, gros * .7, gros * 1.3, s); }
+float seg(vec2 p, vec2 a, vec2 b, float g) { vec2 d = b - a; float t = clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0); return (1.0 - smoothstep(g * .3, g, length(p - a - d * t))) * smoothstep(0.0, .25, t) * smoothstep(1.0, .75, t); }
+float elipse(vec2 p, vec2 c, vec2 r) { return length((p - c) / r); }
+void main() {
+  vec3 p = vK; float ax = abs(p.x); vec2 f = vec2(ax, p.y); bool cab = p.y > 1.535, frente = p.z > .055; float al = step(p.x, 0.0);
+  // Vitiligo: simétrico, alrededor de ojos y boca, manos, codos y rodillas
+  if (mancha.x > 0.0) { vec3 q = vec3(ax, p.yz) + vec3(mancha.y * 3.7, mancha.y * 1.9, 0.0); float n = nubes(q * 17.0, 11u) + (nubes(vec3(p.x + 9.0, p.yz) * 26.0, 5u) - .5) * .35, z = 0.0;
+    if (cab && frente) z = max(1.0 - elipse(f, vec2(.029, 1.660), vec2(.034, .028)), 1.0 - elipse(f, vec2(0.0, 1.590), vec2(.046, .034))); if (p.y > .42 && p.y < .60 && vB < .1) z = max(z, .4); if (ax > .55) z = max(z, .7);
+    float u = n + max(z, 0.0) * .20 - (.78 - mancha.x * .40); float bor = (r3(p * 420.0, 3u) - .5) * .02; capa(mix(vec3(.965, .845, .775), piel, .12), smoothstep(-.006, .010, u + bor) * .95); }
+  if (cab && frente) { float oj = al > .5 ? ojeras.y : ojeras.x; vec2 c = f - vec2(.028, 1.6475 - (ax - .028) * (ax - .028) * -14.0); capa(piel * vec3(.62, .46, .54), oj * .55 * exp(-dot(c / vec2(.0125, .0048), c / vec2(.0125, .0048)))); }
+  // Arrugas: líneas de expresión con quiebres
+  if (mancha.z > 0.0 && cab && frente) { vec2 q = f + (vec2(r3(p * 90.0, 21u), r3(p * 90.0, 22u)) - .5) * .0022; float l = 0.0; const float g = .0011;
+    for (int i = 0; i < 4; i++) { float y = 1.7035 + float(i) * .0085 + ax * ax * 1.6 * (i % 2 == 0 ? 1.0 : -.4), x = .040 - float(i) * .004; l = max(l, (1.0 - smoothstep(g * .4, g * 1.3, abs(q.y - y))) * smoothstep(x, x - .02, ax) * (.55 + .45 * r3(p * 60.0, 9u))); }
+    l = max(l, .7 * seg(q, vec2(.0066, 1.672), vec2(.0082, 1.686), g)); for (int i = 0; i < 3; i++) l = max(l, .9 * seg(q, vec2(.0515, 1.6605 - float(i) * .0028), vec2(.0635, 1.6680 - float(i) * .0078), g));
+    float v = (1.6235 - q.y) / .034; if (v > 0.0 && v < 1.0) l = max(l, (1.0 - smoothstep(0.0, .0022, abs(q.x - (.0200 + .0165 * v * (1.35 - .35 * v))))) * pow(sin(3.1416 * pow(v, .8)), .6)); // de la nariz a la boca
+    v = (1.5865 - q.y) / .016; if (v > 0.0 && v < 1.0) l = max(l, .6 * (1.0 - smoothstep(0.0, .0018, abs(q.x - (.0300 + .0025 * v)))) * sin(3.1416 * v));
+    l = max(l, .7 * seg(q, vec2(.0180, 1.6440), vec2(.0400, 1.6440), g)); l = max(l, .5 * seg(q, vec2(.0200, 1.6400), vec2(.0380, 1.6385), g)); capa(piel * vec3(.55, .42, .42), l * mancha.z * .40); }
+  // Estrías: cadera, muslo, vientre y costado del pecho
+  if (mancha.w > 0.0 && vB < .1) { float z = smoothstep(.09, .13, ax) * smoothstep(.70, .78, p.y) * smoothstep(1.02, .95, p.y); z = max(z, smoothstep(.035, .06, ax) * smoothstep(.95, .98, p.y) * smoothstep(1.10, 1.06, p.y) * step(.05, p.z)); z = max(z, smoothstep(.10, .12, ax) * smoothstep(1.22, 1.25, p.y) * smoothstep(1.36, 1.33, p.y));
+    float an = atan(p.x, p.z) * .16, q = p.y * 85.0 + an * 160.0 + r3(p * vec3(22.0), 31u) * 5.0, l = smoothstep(.62, .95, sin(q * 3.0) * .5 + .5) * smoothstep(.46, .66, r3(p * vec3(34.0, 95.0, 34.0), 33u)); capa(mix(piel * 1.18 + .07, vec3(.90, .66, .62), .30), l * z * mancha.w * .75); }
+  // Pecas: nariz y pómulos primero; el alcance las lleva a la cara, los hombros y el cuerpo
+  if (pecas.x > 0.0) { float z = cab && frente ? exp(-pow(length((f - vec2(.026, 1.638)) / vec2(.034, .019)), 2.0)) + exp(-pow(length((f - vec2(0.0, 1.636)) / vec2(.014, .014)), 2.0)) * .7 : 0.0; if (cab) z = max(z, smoothstep(.0, .5, pecas.y) * .55); z = max(z, smoothstep(.3, .8, pecas.y) * smoothstep(1.18, 1.40, p.y) * .6); z = max(z, smoothstep(.65, 1.0, pecas.y) * .4); z = min(z, 1.0);
+    float m = max(puntos(p, .0034, z * pecas.x * .95, .0007, .0015, 41u), puntos(p, .0055, z * pecas.x * .60, .0010, .0021, 43u)); capa(piel * vec3(.66, .46, .36), m * mix(.42, .82, smoothstep(.2, .9, z))); }
+  if (pecas.z > 0.0) capa(piel * vec3(.34, .24, .22), max(puntos(p, .034, pecas.z * .45, .0013, .0025, 51u), cab ? puntos(p, .022, pecas.z * .40, .0010, .0018, 53u) : 0.0) * .95);
+  if (pecas.w > 0.0 && cab && frente) { float z = max(exp(-pow(elipse(f, vec2(.044, 1.612), vec2(.022, .026)), 2.0)), max(exp(-pow(elipse(f, vec2(0.0, 1.712), vec2(.040, .013)), 2.0)), exp(-pow(elipse(f, vec2(0.0, 1.566), vec2(.020, .012)), 2.0)))); z *= smoothstep(1.0, 1.15, elipse(f, vec2(0.0, 1.594), vec2(.030, .0165)));
+    capa(mix(piel, vec3(.74, .20, .20), .50), max(puntos(p, .0068, z * pecas.w * .95, .0013, .0025, 61u) * .85, z * pecas.w * .10)); }
+  // Vello corporal
+  float lar = vello.x * .5 + .5;
+  if (vello.y > 0.0 && vB < .1 && p.z > .02 && p.y > .98 && p.y < 1.46) { float z = max(exp(-pow(elipse(f, vec2(.045, 1.335), vec2(.075, .070)), 2.0)), exp(-pow(ax / .017, 2.0)) * smoothstep(.98, 1.0, p.y) * smoothstep(1.34, 1.28, p.y) * .9); z = max(z, .5 * exp(-pow(elipse(f, vec2(0.0, 1.08), vec2(.06, .05)), 2.0))); capa(colorVello, max(pelos(p, vec3(1.0, .42, 1.0), .0062, z * vello.y * .85, .0008 + lar * .0003, 71u), pelos(p, vec3(.5, 1.0, .8), .0070, z * vello.y * .6, .0008 + lar * .0003, 73u)) * (.5 + lar * .4)); }
+  if (vello.z > 0.0 && vB > .5 && ax < .62) { float z = smoothstep(.30, .42, ax) * smoothstep(.62, .56, ax); capa(colorVello, pelos(p, vec3(.40, .62, 1.0), .0062, z * vello.z * .75, .0008 + lar * .0003, 75u) * (.45 + lar * .4)); }
+  if (vello.w > 0.0 && p.y < .80 && p.y > .10) { float z = smoothstep(.80, .60, p.y) * smoothstep(.10, .16, p.y); z *= 1.0 - .7 * exp(-pow((p.y - .49) / .035, 2.0)); capa(colorVello, pelos(p, vec3(1.0, .40, 1.0), .0070, z * vello.w * .70, .0009 + lar * .0003, 77u) * (.45 + lar * .4)); }
+  // Barba, bigote, perilla y patillas
+  if (barba.x + barba.z + barba.w + barba2.y > 0.0 && p.y > 1.50 && p.z > .0) {
+    float n = (r3(p * 260.0, 81u) - .5) * .004, boca = elipse(f, vec2(0.0, 1.5945), vec2(.0264, .0128)), z = 0.0;
+    float sube = mix(1.6000, 1.6480, smoothstep(.024, .064, ax)) + barba.y * .012, zona = smoothstep(sube + .004, sube - .004, p.y + n) * smoothstep(.020, .042, p.z) * smoothstep(1.538, 1.556, p.y + p.z * .06) * smoothstep(.98, 1.08, boca);
+    z = max(z, zona * barba.x);
+    float men = smoothstep(1.05, .92, elipse(f, vec2(0.0, 1.572), vec2(.0215, .030))) * smoothstep(1.5835, 1.5790, p.y + n) ; float aro = smoothstep(1.03, 1.10, boca) * smoothstep(1.12, 1.0, elipse(f, vec2(0.0, 1.5860), vec2(.0385, .0350)) + n * 20.0) * step(p.y, 1.606);
+    z = max(z, max(men, aro * smoothstep(.45, .85, barba.z)) * step(.06, p.z) * barba.z);
+    float an = .0290 + barba2.x * .0075, big = smoothstep(1.02, 1.12, boca) * smoothstep(an + .002, an - .003, ax + n) * smoothstep(1.6175 - ax * .24, 1.6145 - ax * .24, p.y + n) * smoothstep(1.597, 1.600, p.y) * mix(.55, 1.0, smoothstep(.0005, .004, ax)); z = max(z, big * step(.1, p.z) * barba.w);
+    float baja = 1.668 - (barba2.z * .5 + .5) * .040, pat = smoothstep(baja - .003, baja + .003, p.y + n) * smoothstep(1.712, 1.700, p.y) * smoothstep(.0135 + barba2.w * .005, .0095 + barba2.w * .005, abs(p.z - .079 + (p.y - 1.66) * .10)) * smoothstep(.050, .056, ax); z = max(z, pat * barba2.y);
+    float l = lar, hebra = r3(p * vec3(1500.0, 230.0, 1500.0) + r3(p * 120.0, 85u) * 2.0, 83u), corto = pelos(p, vec3(1.0, .55, 1.0), .0021, .75, .00050, 87u);
+    float tupido = z * mix(.55 + .45 * smoothstep(.30, .55, hebra), 1.0, z * .55), alras = z * (.40 + corto * .35);
+    capa(mix(mix(piel * vec3(.40, .34, .35), colorVello, .55), colorVello * (.78 + hebra * .5), l), mix(alras, tupido * .97, smoothstep(.05, .75, l))); }
+  sal = acc;
+}`;

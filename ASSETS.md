@@ -8,14 +8,14 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 
 | Recurso | Autor | Licencia | Cambios |
 |---|---|---|---|
-| Cuerpo hm08, deformaciones, piel, ojos, cejas y pestañas | [MakeHuman](https://static.makehumancommunity.org/about/license.html) | CC0 | Rasgos, pose, controles propios; piel en gris y sin detalle anatómico |
+| Cuerpo hm08, deformaciones, piel, ojos (malla) y pestañas | [MakeHuman](https://static.makehumancommunity.org/about/license.html) | CC0 | Rasgos, pose, controles propios; piel en gris y sin detalle anatómico |
 | `crude_t-shirt_female` (remera) | Joel Palmius | CC0 | Lisa, color por código, calce recalculado |
 | `female_tight_jeans` (jean) | punkduck | CC BY | Textura en gris, color por código, calce recalculado |
 | `black_cocktail_dress` (vestido) | punkduck | CC BY | Liso, color por código, calce recalculado |
 | `french_lingerie_bra` (corpiño) | punkduck | CC BY | Textura en gris, realce propio |
 | `shapewear` (faja) | punkduck | CC BY | Textura en gris, efecto modelador propio |
 | `comfortable_sneakers` (zapatillas) | punkduck | CC BY | Textura en gris, suela y tela por separado |
-| Pelo y tatuaje de flor | Propios | — | Generados por código |
+| Pelo, tatuaje de flor, cicatrices, lunar, mancha, cejas, iris y vello | Propios | — | Generados por código |
 
 ## MakeHuman: resumen
 

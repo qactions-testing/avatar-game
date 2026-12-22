@@ -1,6 +1,5 @@
 [
   { "id": "ojos", "origen": "sistema", "ruta": "eyes/high-poly" },
-  { "id": "cejas", "origen": "sistema", "ruta": "eyebrows/eyebrow001" },
   { "id": "pestanas", "origen": "sistema", "ruta": "eyelashes/eyelashes02" },
   { "id": "remera", "origen": "comunidad", "ruta": "joepal_crude_t-shirt_female" },
   { "id": "jean", "origen": "comunidad", "ruta": "punkduck_female_tight_jeans" },

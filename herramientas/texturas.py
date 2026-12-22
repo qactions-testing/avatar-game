@@ -15,8 +15,7 @@ m=Image.new('L',(2048,2048),255); m.paste(0,(0,0,1260,1700)); m=np.asarray(m.fil
 Image.fromarray((128*(1-m)+G*m).astype('uint8')).resize((1024,1024),Image.LANCZOS).save(f'{OUT}/piel.webp',quality=88)
 def con_alfa(src,n,t,c=1.0):
     im=Image.open(src).convert('RGBA').resize((t,t),Image.LANCZOS); a=np.asarray(im)[...,3]; L=lum(im); g=gris(L,c,np.median(L[a>128])); guardar(g,g*0,a,n)
-con_alfa(f'{SYS}/eyebrows/eyebrow001/eyebrow001.png','cejas',256); con_alfa(f'{SYS}/eyelashes/eyelashes02/eyelashes02.png','pestanas',512)
-Image.open(f'{SYS}/eyes/materials/brownlight_eye.png').convert('RGBA').resize((512,512),Image.LANCZOS).save(f'{OUT}/ojos.webp',quality=90,exact=True)
+con_alfa(f'{SYS}/eyelashes/eyelashes02/eyelashes02.png','pestanas',512)
 def abrir(n,f,t=1024): return Image.open(glob.glob(f'{MH}/**/{n}/{f}',recursive=True)[0]).convert('RGBA').resize((t,t),Image.LANCZOS)
 for n,ruta,f,c in (('remera','joepal_crude_t-shirt_female','CrudeFemaleTshirtDiffuse.png',1),('jean','punkduck_female_tight_jeans','tightjeans.png',.8),('vestido','punkduck_black_cocktail_dress','*.png',.5),('corpino','punkduck_french_lingerie_bra','frenchbra.png',1),('faja','punkduck_shapewear','shapewear.png',.6),('zapatillas','punkduck_comfortable_sneakers','sneakers.png',.6)):
     im=abrir(ruta,f); a=np.asarray(im).astype(float); L=lum(im); op=a[...,3]>128; G=L*0; sat=a[...,:3].max(-1)-a[...,:3].min(-1)

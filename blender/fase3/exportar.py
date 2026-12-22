@@ -43,7 +43,7 @@ for n, w in CARA.items():
     for q in ([f'l-{n[2:]}', f'r-{n[2:]}'] if n.startswith('*-') else [n]): B += w * target(q)
 
 # --- Controles: contenido/cuerpo.json. Cada uno guarda la deformación hacia -1 y hacia +1
-CTRL = json.load(open(f'{AQUI}/../../contenido/cuerpo.json'))
+CTRL = json.load(open(f'{AQUI}/../../contenido/cuerpo.json')); ROSTRO = json.load(open(f'{AQUI}/../../contenido/cara.json')); CTRL['controles'] += [k for k in ROSTRO['controles'] if not k.get('pinta')]
 base_macro = macro()[1]
 def suma(ps): return sum(w * target(q) for n, w in ps for q in ([f'l-{n[2:]}', f'r-{n[2:]}'] if n.startswith('*-') else [n]))
 def deformacion(e):
@@ -168,6 +168,11 @@ def f_dedosPie():
     for l in 'LR':
         w = sum(P(f'toe{k}-1.{l}') for k in range(1, 6)); q = (w > .3) & (np.arange(NV) < NB); D[:, 2] += w * .2 * (B[:, 2] - B[q][:, 2].min()).clip(0)
     return D
+def f_coronilla():
+    q = P('head') > .5; q[NB:] = False; top = B[q][:, 1].max(); c = np.array([0, top - .02, J['head'][2] - .035]); w = P('head') * np.exp(-(((B - c) / [.07, .06, .08]) ** 2).sum(1)); return np.stack([0 * w, .016 * w, -.004 * w], 1)
+def f_desvio():
+    w = np.linalg.norm(target('nose-trans-up'), axis=1); w /= w.max(); q = (w > .3) & (np.arange(NV) < NB); a, b = B[q][:, 1].min(), B[q][:, 1].max(); u = (B[:, 1] - a) / (b - a)
+    return np.stack([w * (.0055 * gauss(u - .62, .3) - .002 * gauss(u - .1, .2)), 0 * w, 0 * w], 1)
 FORMAS = {k[2:]: v for k, v in list(globals().items()) if k.startswith('f_')}
 delta = {}
 for k_ in CTRL['controles']:
@@ -268,6 +273,13 @@ def pintar(n, q): zona_[q] = ZD.index(n)
 pintar('torax', zona_ == 255); pintar('hombros', B[:, 1] > ys - .02); pintar('cintura', B[:, 1] < yc + .27); pintar('abdomen', (B[:, 1] < yc + .22) & ~atras & (np.abs(B[:, 0]) < .09)); pintar('cadera', (B[:, 1] < yc + .12) & (atras | (np.abs(B[:, 0]) >= .09) | (B[:, 1] < yc + .03))); pintar('busto', (MB > .22) & (N[:, 2] > -.3)); pintar('gluteos', (MGL > .3) & atras)
 pintar('muslos', (S_('upperleg01') > .5) & (B[:, 1] < yc - .05) & ~((MGL > .45) & atras)); pintar('pantorrillas', S_('lowerleg01') > .5); pintar('rodillas', (S_('upperleg01') > .5) & (np.abs(B[:, 1] - ART['l-knee'][1]) < .05)); pintar('pies', S_('foot') > .5)
 pintar('hombros', S_('clavicle') > .6); pintar('brazos', S_('upperarm01') > .75); pintar('antebrazos', S_('lowerarm01') > .5); pintar('manos', S_('wrist') > .5); pintar('cuello', P('neck01') > .5); pintar('cabeza', P('head') > .5)
+ZC = [z_['id'] for z_ in ROSTRO['directas']]; zcara = np.full(NV, 255); hd = P('head') > .4; hd[NB:] = False
+def fz(ns): a = sum(np.linalg.norm(target(q), axis=1) for n in ns for q in ([f'l-{n[2:]}', f'r-{n[2:]}'] if n.startswith('*-') else [n])); return a / a[:NB].max()
+FZ = {'zFrente': (['forehead-scale-vert-incr', 'forehead-trans-forward'], .9), 'zOjos': (['*-eye-scale-incr', '*-eye-height2-incr'], 1.5), 'zNariz': (['nose-hump-incr', 'nose-width1-incr'], 1.2), 'zPunta': (['nose-point-up', 'nose-flaring-incr', 'nose-point-width-incr'], 1.5), 'zPomulos': (['*-cheek-bones-incr'], 1), 'zMejillas': (['*-cheek-volume-incr'], .9), 'zLabioSup': (['mouth-upperlip-volume-incr', 'mouth-upperlip-height-incr'], 1.4), 'zLabioInf': (['mouth-lowerlip-volume-incr', 'mouth-lowerlip-height-incr'], 1.4), 'zMenton': (['chin-prominent-incr', 'chin-height-incr'], 1), 'zMandibula': (['chin-bones-incr'], 1), 'zOrejas': (['*-ear-scale-incr'], 1.6)}
+fv = np.stack([fz(FZ[z_][0]) * FZ[z_][1] if z_ in FZ else np.full(NV, .12) if z_ == 'zCraneo' else np.zeros(NV) for z_ in ZC], 1); zcara[hd] = fv.argmax(1)[hd]
+# Franja de las cejas: entre el párpado y la frente
+q_ = hd & (B[:, 1] > 1.6715) & (B[:, 1] < 1.692) & (np.abs(B[:, 0]) < .060) & (np.abs(B[:, 0]) > .008) & (B[:, 2] > .09); zcara[q_] = ZC.index('zCejas')
+print('PARTE zonas cara', {n: int((zcara[:NB] == i).sum()) for i, n in enumerate(ZC)})
 print('PARTE zonas', {n: int((zona_[:NB] == i).sum()) for i, n in enumerate(ZD)})
 # --- Archivos: un .bin por pieza y un índice .json
 class Bin:
@@ -278,7 +290,7 @@ class Bin:
         s.i[n] = {'tipo': a.dtype.name, 'desde': len(s.b), 'largo': int(a.size)}; s.b += a.tobytes()
 def u8(x): return (np.clip(x, 0, 1) * 255).round()
 q = Bin(); q.add('base', B, 'f4'); q.add('uv', np.stack([uv[:, 0], 1 - uv[:, 1]], 1), 'f4'); q.add('mapa', pu[:, 0], 'u2'); q.add('tri', tri, 'u2'); q.add('aristas', E, 'u2')
-q.add('color', u8(C[:NB]), 'u1'); q.add('pesos', u8(pesos), 'u1'); q.add('cabeza', u8(cabeza[:NB]), 'u1'); q.add('zona', zona_[:NB], 'u1')
+q.add('color', u8(C[:NB]), 'u1'); q.add('pesos', u8(pesos), 'u1'); q.add('cabeza', u8(cabeza[:NB]), 'u1'); q.add('zona', zona_[:NB], 'u1'); q.add('zonaCara', zcara[:NB], 'u1')
 esc = {}
 for k, d in delta.items():
     i = np.nonzero(np.abs(d).max(1) > 2e-5)[0]; e = np.abs(d).max() / 32767; esc[k] = e; q.add(k + '#i', i, 'u2'); q.add(k + '#d', np.round(d[i] / e), 'i2')

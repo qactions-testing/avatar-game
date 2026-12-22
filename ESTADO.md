@@ -4,7 +4,31 @@
 
 **Fase 3: aprobada** con la fluidez medida (ver abajo).
 
-**Fase 4 (cuerpo): entregada, espera el OK.** Muestra: `docs/fase4/muestra.jpg`.
+**Fase 4 (cuerpo): aprobada.**
+
+**Fase 5 (cara, piel y ojos): entregada, espera el OK.** Muestra: `docs/fase5/muestra.jpg`.
+
+Hecho y probado (42 pruebas automáticas; uso real en navegador, PC y celular emulado):
+- 106 controles nuevos en 11 zonas (`contenido/cara.json`), con lados por separado, candados, azar general y por zona, deshacer. 13 zonas de la cara se moldean arrastrando.
+- 40 caras predefinidas (`contenido/caras.json`, elegidas con `herramientas/caras.ts`; miniaturas con `herramientas/hoja_caras.cjs`).
+- Piel: 120 tonos en 4 subtonos, rueda RGB, código escrito. Pecas, lunares, vitiligo, acné, arrugas, estrías, rubor, brillo, ojeras. Cicatrices, lunar y mancha se ubican a mano.
+- Ojos: 64 tonos, cada ojo por separado, dos colores en un ojo, pupila, iris, brillo, blanco del ojo y velo de ojo ciego.
+- **Criterio de salida: 200 caras al azar sin pliegues ni párpados dentro del ojo; distancia media entre caras 7 mm, mínima 2,6 mm.** Revisadas a la vista.
+- Límites contra rasgos infantiles: ojos grandes, frente alta y mentón corto no se pueden llevar juntos al máximo.
+- Las cejas dejaron de ser malla: se dibujan sobre la piel. Lo guardado en la Fase 4 se convierte solo.
+
+Flojo de la Fase 5:
+- Barba y bigote son pintados, sin volumen. Barba larga: con el pelo, Fase 7.
+- Boca siempre cerrada: no hay dientes ni controles de dientes (pedidos en el PROMPT). Sin fase asignada.
+- Al azar se repiten mandíbulas cuadradas y labios gruesos; las caras masculinas conservan pestañas y labios marcados.
+- Todas las caras tienen la misma expresión.
+- El pelo tapa la cara de perfil y está escalonado junto a la sien (Fase 7).
+- `cuerpo.bin`: 5,1 MB (3 MB comprimido).
+- Medido en la nube: control de cuerpo o cara 7 ms al mover y 67 ms al soltar; con procesador 4 veces más lento, 34 ms al mover. Sin medir en equipos reales.
+
+Próximo paso: con el OK, Fase 6.
+
+## Fase 4: detalle
 
 Hecho y probado (29 pruebas automáticas; uso real en navegador, PC y celular emulado):
 - 56 controles en 7 zonas, definidos en `contenido/cuerpo.json` (lo leen el exportador de Blender y la app). Valor numérico, doble clic reinicia, altura en metros.
@@ -23,8 +47,6 @@ Flojo de la Fase 4:
 - `cuerpo.bin` pasó de 2,2 a 4,4 MB sin comprimir.
 - Fluidez no medida de nuevo en un equipo real.
 - Sin controles de pezón, por decisión de contenido.
-
-Próximo paso: con el OK, Fase 5 (cara, piel y ojos).
 
 ## Fase 3: detalle
 

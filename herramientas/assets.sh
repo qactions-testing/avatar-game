@@ -6,4 +6,4 @@ cd "$(dirname "$0")/.."
 mkdir -p public/f3
 python3 herramientas/texturas.py "$MH_SISTEMA" "$MH_PAQUETES" public/f3 & t=$!
 "$BLENDER" -b --python-exit-code 1 --python blender/fase3/exportar.py -- "$MH_SISTEMA" "$MH_PAQUETES" public/f3
-wait $t
+wait $t; python3 herramientas/marcas.py public/f3

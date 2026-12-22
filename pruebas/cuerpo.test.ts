@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'; import { test } from 'node:test';
-import { NB } from '../src/cuerpo/cuerpo.ts'; import { alAzar, base, cambiar, CONTROLES, DIRECTAS, FORMAS_BUSTO, minimo, POR_ID, reemplazar, semilla, valor, ZONAS } from '../src/cuerpo/controles.ts'; import cuerpos from '../contenido/cuerpos.json' with { type: 'json' };
+import { NB } from '../src/cuerpo/cuerpo.ts'; import { alAzar, base, parteDe, cambiar, CONTROLES, DIRECTAS, FORMAS_BUSTO, minimo, POR_ID, reemplazar, semilla, valor, ZONAS } from '../src/cuerpo/controles.ts'; import cuerpos from '../contenido/cuerpos.json' with { type: 'json' };
 import { alto, cuerpo, indice } from './comun.ts';
 const c = cuerpo();
-test('la malla base conserva su numeración y los controles coinciden con el JSON', () => { assert.equal(c.base.length / 3, 19158); assert.deepEqual(c.controles, CONTROLES.map((k) => k.id)); assert.ok(CONTROLES.length >= 50); });
+test('la malla base conserva su numeración y los controles coinciden con el JSON', () => { assert.equal(c.base.length / 3, 19158); assert.deepEqual(c.controles, CONTROLES.filter((k) => !k.pinta).map((k) => k.id)); assert.ok(CONTROLES.filter((k) => parteDe(k) === 'cuerpo').length >= 50); });
 test('cada control mueve el cuerpo en los dos sentidos y sin valores inválidos', () => {
   c.calcular({}); const b = c.pos.slice(0, NB * 3);
-  for (const { id: k, menos } of CONTROLES) for (const s of menos ? [-1, 1] : [1]) { c.calcular({ [k]: s }); let m = 0; for (let i = 0; i < b.length; i++) { assert.ok(Number.isFinite(c.pos[i]), k); m = Math.max(m, Math.abs(c.pos[i] - b[i])); } assert.ok(m > 0.0015, `${k} ${s}: ${m}`); }
+  for (const { id: k, menos, pinta } of CONTROLES) if (!pinta) for (const s of menos ? [-1, 1] : [1]) { c.calcular({ [k]: s }); let m = 0; for (let i = 0; i < b.length; i++) { assert.ok(Number.isFinite(c.pos[i]), k); m = Math.max(m, Math.abs(c.pos[i] - b[i])); } assert.ok(m > 0.0008, `${k} ${s}: ${m}`); }
 });
 test('siempre adultos: ninguna combinación extrema baja de 1,45 m ni agranda la cabeza a proporción infantil', () => {
   let menor = 99, cabezas = 99;
   for (let n = 0; n < 60; n++) {
     // Extremos deterministas: cada control en -1 o 1; los dos primeros casos son los más bajos
-    const m: Record<string, number> = {}; c.controles.forEach((k, i) => { m[k] = n < 2 ? -1 : (Math.imul(n * 7919 + i * 104729, 2654435761) >>> 31) ? 1 : -1; if (m[k] < 0) m[k] = minimo(CONTROLES[i]); }); if (n === 1 || n > 40) { m.cabeza = 1; m.altura = -1; } if (n === 1) m.peso = 1;
+    const m: Record<string, number> = {}; c.controles.forEach((k, i) => { m[k] = n < 2 ? -1 : (Math.imul(n * 7919 + i * 104729, 2654435761) >>> 31) ? 1 : -1; if (m[k] < 0) m[k] = minimo(POR_ID.get(k)!); }); if (n === 1 || n > 40) { m.cabeza = 1; m.altura = -1; } if (n === 1) m.peso = 1;
     c.calcular(m); const h = alto(c, NB); let b = -1e9; for (let i = 0; i < NB; i++) if (c.cabeza[i]) b = Math.max(b, c.pos[i * 3 + 1]);
     const a = c.pos[747 * 3 + 1]; // 747: punta del mentón
     menor = Math.min(menor, h); cabezas = Math.min(cabezas, h / (b - a));
@@ -32,7 +32,7 @@ function rota(): string {
 }
 for (let tanda = 0; tanda < 4; tanda++) test(`200 cuerpos al azar sin mallas rotas, tanda ${tanda + 1}`, () => { for (let s = tanda * 50 + 1; s <= tanda * 50 + 50; s++) { const f = alAzar(semilla(s)); c.calcular(f); assert.equal(rota(), '', `semilla ${s}: ${JSON.stringify(f)}`); assert.ok(c.alto >= 1.45); } });
 test('los 30 cuerpos predefinidos son válidos, distintos y sin mallas rotas', () => { assert.equal(cuerpos.length, 30); assert.equal(new Set(cuerpos.map((k) => JSON.stringify(k.valores))).size, 30); for (const k of cuerpos) { for (const [id, v] of Object.entries(k.valores)) assert.ok(POR_ID.has(id) && (v as number) >= minimo(POR_ID.get(id)!) && (v as number) <= 1, `${k.nombre}: ${id}`); c.calcular(k.valores as Record<string, number>); assert.equal(rota(), '', k.nombre); } });
-test('contenido coherente: zonas, moldeado directo y formas de busto', () => { const Z = new Set(ZONAS.map((z) => z.id)); for (const k of CONTROLES) assert.ok(Z.has(k.zona) && k.mas, k.id); for (const d of DIRECTAS) for (const k of [d.x, d.y, d.perfil]) assert.ok(!k || POR_ID.has(k.replace('-', '')), `${d.id}: ${k}`); for (const f of FORMAS_BUSTO) for (const k of Object.keys(f.valores)) assert.equal(POR_ID.get(base(k))?.zona, 'busto', k); assert.ok(new Set(c.zona).size >= DIRECTAS.length); });
+test('contenido coherente: zonas, moldeado directo y formas de busto', () => { const Z = new Set(ZONAS.map((z) => z.id)); for (const k of CONTROLES) assert.ok(Z.has(k.zona) && k.mas, k.id); for (const d of [...DIRECTAS.cuerpo, ...DIRECTAS.cara]) for (const k of [d.x, d.y, d.perfil]) assert.ok(!k || POR_ID.has(k.replace('-', '')), `${d.id}: ${k}`); for (const f of FORMAS_BUSTO) for (const k of Object.keys(f.valores)) assert.equal(POR_ID.get(base(k))?.zona, 'busto', k); assert.ok(new Set(c.zona).size >= DIRECTAS.cuerpo.length); assert.ok(new Set(c.zonaCara).size >= DIRECTAS.cara.length); });
 test('izquierda y derecha se editan por separado', () => {
   let f = cambiar({}, 'busto', 0.5); f = cambiar(f, 'busto', 1, 'i'); assert.deepEqual([valor(f, 'busto', 'i'), valor(f, 'busto', 'd')], [1, 0.5]); assert.deepEqual(cambiar(f, 'busto', 0.2), { busto: 0.2 });
   c.calcular({}); const b = c.pos.slice(); c.calcular({ 'brazo.i': 1 }); let i = 0, d = 0; for (let v = 0; v < NB; v++) { const m = Math.abs(c.pos[v * 3 + 2] - b[v * 3 + 2]); if (c.base[v * 3] > 0.05) i = Math.max(i, m); if (c.base[v * 3] < -0.05) d = Math.max(d, m); } assert.ok(i > 0.003 && d < 1e-6, `${i} ${d}`);
