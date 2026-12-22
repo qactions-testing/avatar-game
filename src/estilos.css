@@ -73,3 +73,6 @@ dialog { margin: auto; max-width: min(360px, 90vw); border: 0; border-radius: 18
 /* Con el dedo, las muestras de color también miden 44 px */
 @media (pointer: coarse) { .tonos, .iris { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 1px; margin-inline: -6px; } }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .15s, border-color .15s; } button:active { transform: scale(.96); } }
+/* Peluquería */
+.pelos { max-height: 420px; } .pelos button { min-width: 0; overflow-wrap: anywhere; } .pelos img { width: 100%; max-width: 76px; height: 95px; object-fit: contain; } .patrones { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); } .patrones button { padding: 4px 0; } .patrones .ancho { grid-column: 1 / -1; }
+.tijera { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; } .tijera line { stroke: #fff; stroke-width: 3; stroke-dasharray: 9 6; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }

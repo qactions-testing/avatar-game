@@ -67,7 +67,7 @@ export function caraAlAzar(r: () => number = Math.random, hombre = r() < 0.4): C
 }
 /** Detalles de piel y vello poco frecuentes: la mayoría de las caras lleva uno o ninguno. */
 function detalles(f: Forma, r: () => number, hombre: boolean, hondo: number): void {
-  const poner = (id: string, p: number, a: number, b: number) => { if (r() < p) f[id] = Math.round((a + r() * (b - a)) * 100) / 100; };
+  const poner = (id: string, p: number, a: number, b: number) => { if (r() < p) f[id] = Math.round((a + r() * (b - a)) * 100) / 100 || 0; };
   poner('pecas', hondo < 0.5 ? 0.3 : 0.08, 0.25, 0.9); poner('lunares', 0.3, 0.2, 0.7); poner('manchas', 0.04, 0.3, 0.8); poner('acne', 0.08, 0.2, 0.6); poner('arrugas', 0.12, 0.3, 0.8); poner('ojeras', 0.2, 0.2, 0.6); poner('rubor', 0.6, -0.8, 0.6); poner('brilloPiel', 0.5, -0.6, 0.6);
   if (hombre) { const q = r(); if (q < 0.25) poner('barba', 1, 0.5, 1); if (q < 0.4) { poner('bigote', 1, 0.5, 1); poner('perilla', 1, 0.5, 1); } poner('largoVello', 1, -1, 1); poner('patillas', 0.3, 0.4, 1); }
 }

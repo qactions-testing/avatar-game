@@ -1,31 +1,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as KE, type CSSProperties, type PointerEvent as PE } from 'react';
 import cuerpos from '../../contenido/cuerpos.json';
 import caras from '../../contenido/caras.json';
-import { Escena, FICHAS, type Seleccion, type Vista } from '../escena/escena.ts';
+import { Escena, FICHAS, type Avisos, type Seleccion, type Vista } from '../escena/escena.ts';
 import { alAzar, caraAlAzar, DIRECTAS, POR_ID, reemplazar, semilla, type Forma } from '../cuerpo/controles.ts';
+import { CORTES_MAX, MECHONES_MAX, ponerEstilo, SECTORES, type Peinado } from '../pelo/peinado.ts';
+import estilos from '../../contenido/pelos.json';
 import { escucharGestos, useJuego } from '../nucleo/juego.ts';
-import { INICIAL, MARCAS, type Personaje, type Tatuaje } from '../nucleo/estado.ts';
-import { SECTORES, type Mecha } from '../pelo/pelo.ts';
+import { MARCAS, type Personaje, type Tatuaje } from '../nucleo/estado.ts';
 import { EN_SU_LUGAR, type Puesta } from '../prendas/prenda.ts';
 import textos from '../textos.json';
 import { Barra } from './Barra.tsx';
 import { Mando } from './Mando.tsx';
 import { PanelForma } from './PanelForma.tsx';
 import { PanelOjos } from './PanelOjos.tsx';
+import { PanelPelo, useSalon } from './PanelPelo.tsx';
 import { TonosPiel } from './PanelPiel.tsx';
-import { confirmar, useAvisos } from './avisos.ts';
+import { avisar, useAvisos } from './avisos.ts';
 import { Color, Colores } from './Color.tsx';
 import { Dialogo } from './Dialogo.tsx';
 import { Gotero } from './Gotero.tsx';
 import { Guardados } from './Guardados.tsx';
 import { Icono } from './Iconos.tsx';
 import { Ropero } from './Ropero.tsx';
-import { ojosAlAzar, pielAlAzar, velloAlAzar } from '../nucleo/azar.ts';
+import { ojosAlAzar, peloAlAzar, pielAlAzar, velloAlAzar } from '../nucleo/azar.ts';
 import { colorMarca } from '../render/rasgos.ts';
 
-const PELOS = ['#17151a', '#3a2a30', '#7a2a1c', '#c79a55', '#c2477f'], TINTAS = ['#1d2430', '#8c2230', '#1f5a4a'];
+const TINTAS = ['#1d2430', '#8c2230', '#1f5a4a'];
 const SOLAPAS = ['cuerpo', 'cara', 'piel', 'ojos', 'pelo', 'ropa', 'tatuaje', 'guardados'] as const; type Solapa = (typeof SOLAPAS)[number];
-declare global { interface Window { juego?: { escena: Escena; leer: () => Personaje; poner: (p: Partial<Personaje>) => void; azar: (n: number) => Forma; azarCara: (n: number) => Rasgos } } }
+declare global { interface Window { juego?: { escena: Escena; leer: () => Personaje; poner: (p: Partial<Personaje>) => void; azar: (n: number) => Forma; azarCara: (n: number) => Rasgos; peinado: (e: unknown) => Peinado } } }
 
 /** Lo que cambia una cara completa: forma, piel, ojos y colores de vello. */
 type Rasgos = Pick<Personaje, 'cuerpo' | 'piel' | 'ojos' | 'tonos'>;
@@ -48,6 +50,9 @@ export function App() {
   const [sel, setSel] = useState<Seleccion>(null), [solapa, setSolapa] = useState<Solapa>('cuerpo'), [iman, setIman] = useState(false), [ayuda, setAyuda] = useState(true), [medicion, setMedicion] = useState(''), [simetria, setSimetria] = useState(true), [moldear, setMoldear] = useState(true), [alto, setAlto] = useState(0), [zona, setZona] = useState<string | null>(null), [panel, setPanel] = useState(true), [mando, setMando] = useState(true);
    const traida = useRef<{ id: string; x: number; y: number; activa: boolean; /** Con el dedo: se mantuvo apretada y ya se puede llevar en cualquier dirección. */ lista: boolean; reloj: number } | null>(null);
 
+  const herramienta = useSalon((s) => s.herramienta), [linea, setLinea] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const corte = useCallback((c: Parameters<Avisos['corte']>[0]) => { const { partes } = useSalon.getState(), a = actual.current.pelo; if (!escena.current?.cruza({ ...c, libres: SECTORES.filter((s) => !partes.includes(s)) })) { avisar(textos.pelo.sinCorte); return; } setP({ pelo: { ...a, cortes: [...a.cortes, { ...c, libres: SECTORES.filter((s) => !partes.includes(s)) }].slice(-CORTES_MAX) } }); }, []);
+  const mechon = useCallback((raiz: [number, number, number] | null) => { if (!raiz) { avisar(textos.pelo.sinMechon); return; } const { color, radio } = useSalon.getState(), a = actual.current.pelo; setP({ pelo: { ...a, mechones: [...a.mechones, { raiz, radio, color }].slice(-MECHONES_MAX) } }); }, []);
   const puesta = useCallback((id: string, q: Puesta) => setP((a) => ({ ...a, puestas: a.puestas.map((k) => (k.id === id ? q : k)) })), []);
   const quitar = useCallback((id: string) => { setP((a) => ({ ...a, puestas: a.puestas.filter((k) => k.id !== id) })); setSel(null); }, []);
   const tatuaje = useCallback((n: number, t: Partial<Tatuaje>) => setP((a) => ({ ...a, tatuajes: a.tatuajes.map((k, i) => (i === n ? { ...k, ...t } : k)) })), []);
@@ -55,9 +60,9 @@ export function App() {
   const rasgos = useCallback((r: Partial<Rasgos>) => setP(r), []), forma = useCallback((cuerpo: Forma) => setP({ cuerpo }), []);
   useEffect(() => {
     let vivo = true; let e: Escena | null = null; const fallo = (err: unknown) => { console.error(err); if (vivo) setEstado('error'); };
-    try { e = new Escena(lienzo.current!, { seleccion: (s) => { setSel(s); setMando(true); }, puesta, quitar, tatuaje, forma, zona: setZona, alto: setAlto }); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => fijar(q), azarCara: (n) => otraCara({ ...actual.current, cuerpo: {}, candados: [] }, semilla(n)), azar: (n) => alAzar(semilla(n)) }; } catch (err) { fallo(err); }
+    try { e = new Escena(lienzo.current!, { seleccion: (s) => { setSel(s); setMando(true); }, puesta, quitar, tatuaje, forma, zona: setZona, alto: setAlto, tijera: setLinea, corte, mechon }); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => fijar(q), azarCara: (n) => otraCara({ ...actual.current, cuerpo: {}, candados: [] }, semilla(n)), azar: (n) => alAzar(semilla(n)), peinado: (x) => ponerEstilo(actual.current.pelo, x) }; } catch (err) { fallo(err); }
     return () => { vivo = false; e?.liberar(); escena.current = null; };
-  }, [puesta, quitar, tatuaje, forma]);
+  }, [puesta, quitar, tatuaje, forma, corte, mechon]);
   useEffect(() => { if (estado !== 'listo') return; escena.current?.aplicar(p).catch((e: unknown) => { console.error(e); setEstado('error'); }); }, [p, estado]);
   useEffect(() => escucharGestos(window), []);
   // Deshacer puede sacar lo que estaba elegido
@@ -67,6 +72,9 @@ export function App() {
   useEffect(() => { const m = document.querySelector('.mando')?.getBoundingClientRect(), c = lienzo.current!.getBoundingClientRect(); escena.current?.correrVista(m && m.left < c.left + c.width / 2 + 70 ? m.left - c.left : undefined); }, [sel, mando, gotero, panel, estado]);
   useEffect(() => { if (escena.current) escena.current.iman = iman; }, [iman]);
   useEffect(() => { escena.current?.modelar(moldear && (solapa === 'cuerpo' || solapa === 'cara') && !sel, simetria, solapa === 'cara' ? 'cara' : 'cuerpo'); }, [moldear, solapa, simetria, sel, estado]);
+
+  // Tijera y pincel solo mientras se está en la solapa de pelo
+  useEffect(() => { escena.current?.usar(solapa === 'pelo' ? herramienta : null); if (solapa !== 'pelo') useSalon.setState({ herramienta: null }); else if (herramienta) setSel(null); }, [herramienta, solapa, estado]);
 
   // ---------- Ropa ----------
   /** Orden de capas: interior, calzado, exterior. Dentro de cada una, la última va por fuera. */
@@ -104,13 +112,12 @@ export function App() {
     window.addEventListener('keydown', t); return () => window.removeEventListener('keydown', t);
   }, [sel, correr, accion, deshacer, rehacer]);
 
-  const mecha = (s: (typeof SECTORES)[number], m: Partial<Mecha>) => setP((a) => ({ ...a, pelo: { ...a.pelo, [s]: { ...a.pelo[s], ...m } } }));
   const agregarTatuaje = () => { const e = escena.current; if (!e) return; const ancla = e.anclaInicial(); setP((a) => ({ ...a, tatuajes: [...a.tatuajes, { id: 'flor', ancla, tam: 0.12, giro: 0, color: TINTAS[0], opacidad: 0.9 }] })); setSel({ tipo: 'tatuaje', n: p.tatuajes.length }); };
   const marca = (id: string) => MARCAS.includes(id), nombres = textos.piel.nombres as Record<string, string>;
   const agregarMarca = (id: string) => { const e = escena.current; if (!e) return; const ancla = e.anclaCara(); setP((a) => ({ ...a, tatuajes: [...a.tatuajes, { id, ancla, tam: id === 'lunar' ? 0.006 : id === 'mancha' ? 0.022 : 0.034, giro: id === 'lunar' ? 0 : 0.5, color: '', opacidad: id === 'mancha' ? 0.7 : 0.85 }] })); setSel({ tipo: 'tatuaje', n: p.tatuajes.length }); e.vista('cara'); };
   const nombreTat = (n: number) => { const t = p.tatuajes[n]; return !t ? '' : marca(t.id) ? nombres[t.id] : `${textos.tatuajeN} ${n + 1}`; }, nombreSel = sel?.tipo === 'prenda' ? FICHAS.get(sel.id)?.nombre : sel ? nombreTat(sel.n) : '';
   const alCandado = (id: string) => fijar((a) => ({ ...a, candados: a.candados.includes(id) ? a.candados.filter((k) => k !== id) : [...a.candados, id] }));
-  const irA = (s: Solapa) => { setSolapa(s); setPanel(true); if (s === solapa) return; if (s === 'cara' || s === 'ojos') escena.current?.vista('cara'); else if ((s === 'cuerpo' || s === 'ropa') && (solapa === 'cara' || solapa === 'ojos' || solapa === 'piel')) escena.current?.vista('frente'); };
+  const irA = (s: Solapa) => { setSolapa(s); setPanel(true); if (s === solapa) return; if (s === 'cara' || s === 'ojos') escena.current?.vista('cara'); else if (s === 'pelo') escena.current?.vista('pelo'); else if ((s === 'cuerpo' || s === 'ropa') && (solapa === 'pelo' || solapa === 'cara' || solapa === 'ojos' || solapa === 'piel')) escena.current?.vista('frente'); };
   const flechas = (e: KE) => { const d = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0; if (!d) return; e.preventDefault(); const s = SOLAPAS[(SOLAPAS.indexOf(solapa) + d + SOLAPAS.length) % SOLAPAS.length]; irA(s); document.getElementById(`solapa-${s}`)?.focus(); };
   const imagen = useMemo(() => (gotero ? escena.current?.pixeles() ?? null : null), [gotero]);
   const comun = { forma: p.cuerpo, candados: p.candados, simetria, moldear, alto, alCambiar: forma, alCandado, alSimetria: setSimetria, alMoldear: setMoldear };
@@ -135,11 +142,7 @@ export function App() {
           {solapa === 'ojos' && <PanelOjos ojos={p.ojos} candado={p.candados.includes('ojos')} alCandado={() => alCandado('ojos')} alCambiar={(ojos) => rasgos({ ojos })} azar={() => rasgos({ ojos: ojosAlAzar(Math.random, Math.random(), true) })} />}
           {solapa === 'ropa' && <Ropero puestas={p.puestas} elegida={sel?.tipo === 'prenda' ? sel.id : null} iman={iman} alIman={setIman} tomar={tomar} tocar={(id) => { if (!p.puestas.some((k) => k.id === id)) poner(id); setSel({ tipo: 'prenda', id }); setMando(!chica()); }}
             pintar={(id, color) => { const q = p.puestas.find((k) => k.id === id); if (q) puesta(id, { ...q, color }); }} quitar={quitar} sacarTodo={() => { setP({ puestas: [] }); setSel(null); }} />}
-          {solapa === 'pelo' && <>{SECTORES.map((s) => <section key={s}><h2>{textos.sectores[s]}</h2>
-            <Barra nombre={textos.mecha.largo} valor={p.pelo[s].largo} min={0.01} max={s === 'flequillo' ? 0.5 : 1.1} inicial={INICIAL.pelo[s].largo} alCambiar={(largo) => mecha(s, { largo })} />
-            <Barra nombre={textos.mecha.volumen} valor={p.pelo[s].volumen} min={0} max={1} inicial={INICIAL.pelo[s].volumen} alCambiar={(volumen) => mecha(s, { volumen })} />
-            <Barra nombre={textos.mecha.onda} valor={p.pelo[s].onda} min={0} max={1} inicial={INICIAL.pelo[s].onda} alCambiar={(onda) => mecha(s, { onda })} />
-            <Colores nombre={`${textos.mecha.color}, ${textos.sectores[s]}`} lista={PELOS} valor={p.pelo[s].color} alCambiar={(color) => mecha(s, { color })} /></section>)}<div className="botonera"><button className="ancho" onClick={() => void confirmar(textos.pelo.restablecerP, textos.cuerpo.reiniciar).then((ok) => { if (ok) setP({ pelo: INICIAL.pelo }); })}>{textos.pelo.restablecer}</button></div></>}
+          {solapa === 'pelo' && <PanelPelo pelo={p.pelo} alCambiar={(f) => setP((a) => ({ ...a, pelo: f(a.pelo) }))} azar={() => setP({ pelo: peloAlAzar(Math.random, estilos) })} />}
           {solapa === 'guardados' && <Guardados foto={() => escena.current?.miniatura(120, 200) ?? ''} />}
           {solapa === 'tatuaje' && <>
             <p>{textos.tatuajeAyuda}</p><button onClick={agregarTatuaje}>{textos.agregar}</button>
@@ -150,9 +153,10 @@ export function App() {
       </aside>
       <div className="lienzo" onPointerDown={() => setAyuda(false)}>
         <canvas ref={lienzo} role="img" aria-label={textos.personaje} />
-        <nav aria-label={textos.panel.vistas}>{(Object.keys(textos.vistas) as Vista[]).map((v) => <button key={v} onClick={() => escena.current?.vista(v)}>{textos.vistas[v]}</button>)}</nav>
-        {estado !== 'listo' ? <p className="aviso" role="status">{(estado === 'cargando' && medicion) || textos[estado]}</p> : zona ? <p className="pista">{pistaZona(zona)}</p> : !sel && ayuda && <p className="pista">{solapa === 'cuerpo' && moldear ? textos.cuerpo.ayuda : solapa === 'cara' && moldear ? textos.cuerpo.ayudaCara : textos.ayuda}</p>}
+        <nav aria-label={textos.panel.vistas}>{(Object.keys(textos.vistas) as Exclude<Vista, 'pelo'>[]).map((v) => <button key={v} onClick={() => escena.current?.vista(v)}>{textos.vistas[v]}</button>)}</nav>
+        {estado !== 'listo' ? <p className="aviso" role="status">{(estado === 'cargando' && medicion) || textos[estado]}</p> : herramienta && solapa === 'pelo' ? <p className="pista">{herramienta === 'cortar' ? textos.pelo.tijeraPista : textos.pelo.pintarAyuda}</p> : zona ? <p className="pista">{pistaZona(zona)}</p> : !sel && ayuda && <p className="pista">{solapa === 'cuerpo' && moldear ? textos.cuerpo.ayuda : solapa === 'cara' && moldear ? textos.cuerpo.ayudaCara : textos.ayuda}</p>}
         <div className="pasos" role="group" aria-label={textos.panel.herramientas}>{([['panel', () => setPanel(!panel), true, panel ? textos.panel.ocultar : textos.panel.mostrar], ['deshacer', deshacer, antes.length > 0, textos.cuerpo.deshacer], ['rehacer', rehacer, despues.length > 0, textos.cuerpo.rehacer]] as const).map(([k, f, si, n]) => <button key={k} className={`redondo b-${k}`} aria-label={n} title={n} disabled={!si || estado !== 'listo'} onClick={f}><Icono de={k} /></button>)}</div>
+        {linea && <svg className="tijera" aria-hidden="true"><line {...{ x1: linea.x0, y1: linea.y0, x2: linea.x1, y2: linea.y1 }} /></svg>}
         {gotero && imagen && <Gotero imagen={imagen} responder={gotero} />}
         {sel && estado === 'listo' && !gotero && (mando ? <Mando nombre={nombreSel ?? ''} correr={correr} accion={accion} /> : <button className="abrir-mando" onClick={() => setMando(true)}><Icono de="moldear" />{textos.mando.abrir}</button>)}
       </div>

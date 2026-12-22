@@ -4,7 +4,9 @@ import { Cuerpo, NB } from '../cuerpo/cuerpo.ts';
 import { cambiar, DIRECTAS, geometria, igual, valor, type Directa, type Forma } from '../cuerpo/controles.ts';
 import type { Indice } from '../nucleo/binario.ts';
 import { MARCAS, type Personaje, type Tatuaje } from '../nucleo/estado.ts';
-import { Pelo, SECTORES } from '../pelo/pelo.ts';
+import { lineaDe, obstaculoDe, Pelo, type Obstaculo } from '../pelo/pelo.ts';
+import { mismaForma, SECTORES, type Corte, type Peinado } from '../pelo/peinado.ts';
+import { Grilla } from '../cuerpo/grilla.ts';
 import type { Ancla } from '../pintura/desplegar.ts';
 import { Capas, EN_SU_LUGAR, Prenda, type Puesta, type Tela } from '../prendas/prenda.ts';
 import { Relieve } from '../render/relieve.ts';
@@ -14,25 +16,25 @@ import { Tinta } from '../render/tinta.ts';
 
 // Los colores se eligen y se mezclan tal como se ven en pantalla, como en una ilustración.
 THREE.ColorManagement.enabled = false;
-export type Vista = 'frente' | 'espalda' | 'izquierda' | 'derecha' | 'arriba' | 'abajo' | 'cara' | 'manos' | 'pies';
+export type Vista = 'frente' | 'espalda' | 'izquierda' | 'derecha' | 'arriba' | 'abajo' | 'cara' | 'manos' | 'pies' | 'pelo';
 export type Seleccion = { tipo: 'prenda'; id: string } | { tipo: 'tatuaje'; n: number } | null;
 export const FICHAS = new Map(catalogo.map((f) => [f.id, f]));
 const FIJAS = { ojos: { modo: 'OJO', zona: 0.88 }, pestanas: { modo: 'RECORTE', zona: 0.96 } } as const;
 interface Pieza { prenda: Prenda; malla: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; relieve?: Relieve; /** Prendas que había debajo al dibujar el relieve. */ sobre?: string; /** Ya tuvo un cálculo completo. */ lista?: boolean }
 const RADIO = 0.62, LEJOS = 0.4;
-export interface Avisos { seleccion(s: Seleccion): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; quitar(id: string): void; forma(f: Forma): void; zona(z: string | null): void; alto(m: number): void }
+export interface Avisos { seleccion(s: Seleccion): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; quitar(id: string): void; forma(f: Forma): void; zona(z: string | null): void; alto(m: number): void; /** Línea que se está dibujando con la tijera. */ tijera(l: { x0: number; y0: number; x1: number; y1: number } | null): void; corte(c: Omit<Corte, 'libres'>): void; mechon(raiz: [number, number, number] | null): void }
 
 export class Escena {
   private render: THREE.WebGLRenderer; private escena = new THREE.Scene(); private grupo = new THREE.Group();
   private camara = new THREE.PerspectiveCamera(24, 1, 0.1, 20); private destino: THREE.WebGLRenderTarget; private final: THREE.ShaderMaterial;
   private cuadro = new THREE.Scene(); private camaraCuadro = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private observador: ResizeObserver;
-  private pedido = 0; private antes = 0; private sucio = { cuerpo: true, ropa: true, pelo: true, tinta: true };
+  private pedido = 0; private antes = 0; private sucio = { cuerpo: true, ropa: true, pelo: true, tinta: true, tinte: false };
   cuerpo!: Cuerpo; private capas = new Capas(); private pelo!: Pelo; private tinta!: Tinta; private piezas = new Map<string, Pieza>(); private piel!: Pieza['malla']; private melena!: Pieza['malla'];
   private texturas = new Map<string, THREE.Texture>(); private indice!: Indice; private piso!: THREE.Mesh; private pj: Personaje | null = null; private pendientes = new Set<string>();
   // Cámara: giro de plataforma, altura (-90° nadir, 90° cenital), distancia y punto de mira
   private cam = { giro: 0, alto: 0, dist: 5, y: 0.9, x: 0 }; private meta = { ...this.cam }; private vel = 0; private animando = false; private vista_: Vista = 'frente';
   seleccion: Seleccion = null; iman = false; readonly tiempos = { cuerpo: 0, ropa: 0, pelo: 0, tinta: 0, dibujo: 0, cuadros: 0 };
-  private punteros = new Map<number, { x: number; y: number }>(); private gesto: { modo: 'girar' | 'mover' | 'moldear'; eje?: 'x' | 'y'; f0?: Forma; signo?: number; x0: number; y0: number; movio: boolean; x: number; y: number; t: number } | null = null; private pinza = 0; private pinzaY = 0;
+  private punteros = new Map<number, { x: number; y: number }>(); private gesto: { modo: 'girar' | 'mover' | 'moldear' | 'cortar' | 'pintar'; eje?: 'x' | 'y'; f0?: Forma; signo?: number; x0: number; y0: number; movio: boolean; x: number; y: number; t: number } | null = null; private pinza = 0; private pinzaY = 0;
   private vivo = true;
 
   constructor(private lienzo: HTMLCanvasElement, private avisos: Avisos) {
@@ -53,14 +55,13 @@ export class Escena {
     const [datos] = await Promise.all([bin(this.indice.cuerpo.archivo), ...['piel', 'pelo', 'tatuaje_flor', ...MARCAS.map((m) => `tatuaje_${m}`)].map((n) => this.textura(n))]);
     this.cuerpo = new Cuerpo(datos, this.indice.cuerpo); const c = this.cuerpo;
     this.pelo = new Pelo(c); this.tinta = new Tinta(c, Object.fromEntries(['flor', ...MARCAS].map((m) => [m, this.texturas.get(`tatuaje_${m}`)!])));
-    const n = c.mapa.length, col = new Uint8Array(n * 4), casco = new Float32Array(n), canon = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) { const v = c.mapa[i]; for (let k = 0; k < 4; k++) col[i * 4 + k] = c.color[v * 4 + k]; casco[i] = this.pelo.casco[v]; for (let k = 0; k < 3; k++) canon[i * 3 + k] = c.base[v * 3 + k]; if (c.pesos[v * 6] + c.pesos[v * 6 + 1] + c.pesos[v * 6 + 2] + c.pesos[v * 6 + 3] > 100) canon[i * 3 + 2] = 3; /* los brazos no llevan segunda piel */ }
-    const g = this.geometria(n, c.uv, c.tri); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('cascoV', new THREE.BufferAttribute(casco, 1)); g.setAttribute('canon', new THREE.BufferAttribute(canon, 3));
+    const n = c.mapa.length, col = new Uint8Array(n * 4), canon = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const v = c.mapa[i]; for (let k = 0; k < 4; k++) col[i * 4 + k] = c.color[v * 4 + k]; for (let k = 0; k < 3; k++) canon[i * 3 + k] = c.base[v * 3 + k]; if (c.pesos[v * 6] + c.pesos[v * 6 + 1] + c.pesos[v * 6 + 2] + c.pesos[v * 6 + 3] > 100) canon[i * 3 + 2] = 3; /* los brazos no llevan segunda piel */ }
+    const g = this.geometria(n, c.uv, c.tri); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('canon', new THREE.BufferAttribute(canon, 3));
     this.piel = new THREE.Mesh(g, this.material('PIEL', 0.2, 'piel', THREE.FrontSide));
     let by = 0, bz = -9; for (let i = 0; i < NB; i++) { const y = c.base[i * 3 + 1], z = c.base[i * 3 + 2]; if (y > 1.2 && y < 1.4 && Math.abs(c.base[i * 3]) < 0.15 && z > bz) { bz = z; by = y; } }
     const u = this.piel.material.uniforms; (u.interior.value as THREE.Vector4).set(by - 0.075, by + 0.04, 0.8, 0.99); u.tinta.value = this.tinta.destino.texture;
-    const p = this.pelo, gp = new THREE.BufferGeometry(), nv = p.uv.length / 2, cp = new Float32Array(nv * 4).fill(1); for (let i = 0; i < nv; i++) cp[i * 4] = p.sector[i] / 2;
-    gp.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); gp.setAttribute('normal', new THREE.BufferAttribute(p.normal, 3)); gp.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2)); gp.setAttribute('color', new THREE.BufferAttribute(cp, 4)); gp.setIndex(new THREE.BufferAttribute(p.tri, 1));
+    const p = this.pelo, gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); gp.setAttribute('normal', new THREE.BufferAttribute(p.normal, 3)); gp.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2)); gp.setAttribute('color', new THREE.BufferAttribute(p.color, 4, true)); gp.setIndex(new THREE.BufferAttribute(p.tri, 1)); for (const k of ['position', 'normal', 'uv', 'color']) (gp.getAttribute(k) as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
     this.melena = new THREE.Mesh(gp, this.material('PELO', 0.6, 'pelo', THREE.DoubleSide));
     this.piso = new THREE.Mesh(new THREE.CylinderGeometry(RADIO, RADIO, 0.05, 72, 1).translate(0, -0.0255, 0), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertice, fragmentShader: fragmentoPiso, blending: THREE.NoBlending, side: THREE.DoubleSide, uniforms: { desdeAbajo: { value: 0 }, radio: { value: RADIO }, capa: { value: 0 } } }));
     for (const m of [this.piel, this.melena, this.piso]) { m.frustumCulled = false; this.grupo.add(m); }
@@ -85,7 +86,7 @@ export class Escena {
     const C = (c: string) => ({ value: new THREE.Color(c) });
     return new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertice, fragmentShader: fragmento, side: lados, blending: THREE.NoBlending, defines: { [modo]: '' }, uniforms: {
       mapa: { value: this.texturas.get(mapa) }, tinta: { value: null }, relieve: { value: null }, hayRelieve: { value: 0 }, fuerza: { value: 0 }, difuso: { value: 0 }, base: C('#1c1210'), base2: C('#ffffff'), seleccion: C('#000000'), labios: C('#c4504a'), parpado: C('#4a2a22'),
-      interior: { value: new THREE.Vector4() }, casco: { value: 1 }, pelos: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color()] }, zona: { value: zona }, satinado: { value: 1 }, textura: { value: 1 }, capa: { value: 0 }, giroCuerpo: { value: this.grupo.matrixWorld }, ...(modo === 'PIEL' || modo === 'OJO' ? unirRasgos() : {}) } });
+      interior: { value: new THREE.Vector4() }, corona: { value: new THREE.Vector4(9, 0, 0.5, 0) }, linea: { value: new Array(10).fill(9) }, cobertura: { value: new Array(8).fill(0) }, pelos: { value: SECTORES.map(() => new THREE.Color()) }, zona: { value: zona }, satinado: { value: 1 }, textura: { value: 1 }, capa: { value: 0 }, giroCuerpo: { value: this.grupo.matrixWorld }, ...(modo === 'PIEL' || modo === 'OJO' ? unirRasgos() : {}) } });
   }
   /** Las prendas se bajan recién cuando se usan. */
   private async pieza(id: string): Promise<void> {
@@ -110,11 +111,22 @@ export class Escena {
       if (a) this.apurar();
     }
     if (cambio('puestas')) { this.sucio.ropa = true; if (a && a.puestas.length === p.puestas.length) this.apurar(); }
-    if (cambio('pelo')) this.sucio.pelo = true;
+    if (cambio('pelo')) { if (a && !this.sucio.pelo && mismaForma(a.pelo, p.pelo)) this.sucio.tinte = true; else this.sucio.pelo = true; }
     const clave = claveDetalles(p); if (cambio('tatuajes') || clave !== this.clave) { this.sucio.tinta = true; this.clave = clave; }
     const u = this.piel.material.uniforms; ponerPiel(u, p); const ojos = this.piezas.get('ojos'); if (ojos) ponerOjos(ojos.malla.material.uniforms, p); (this.piezas.get('pestanas')?.malla.material.uniforms.base.value as THREE.Color | undefined)?.set(entonar(p.tonos.cejas, 0.35, 0.35, 0.35)); (u.base.value as THREE.Color).set(p.piel); (u.parpado.value as THREE.Color).set(entonar(p.piel, 0.52, 0.36, 0.34));
-    for (const m of [this.piel, this.melena]) SECTORES.forEach((s, i) => (m.material.uniforms.pelos.value as THREE.Color[])[i].set(p.pelo[s].color));
+    if (cambio('pelo')) this.ponerCuero(p.pelo);
     this.pedir(); await Promise.all(p.puestas.map((q) => this.pieza(q.id)));
+  }
+  /** Lo que se pinta sobre el cráneo: línea de nacimiento, rapado y raya. */
+  private ponerCuero(q: Peinado): void {
+    const u = this.piel.material.uniforms, w = this.melena.material.uniforms, afro = SECTORES.some((s) => (q.sectores[s].patron ?? q.fibra.patron) > 8 || q.sectores[s].forma === 'afuera'); u.linea.value = lineaDe(q.nacimiento);
+    u.cobertura.value = SECTORES.map((s) => { const l = q.sectores[s].largo; return l < 0.0005 ? 0 : q.tejido !== 'suelto' ? 0.7 : l < 0.006 ? 0.42 + (l / 0.006) * 0.4 : 0.96; }); SECTORES.forEach((s, i) => (u.pelos.value as THREE.Color[])[i].set((q.sectores[s].tinte ?? q.tinte).raiz));
+    (u.corona.value as THREE.Vector4).set(afro || q.sectores.coronilla.largo < 0.09 || q.sectores.flequilloC.forma !== 'cortina' ? 9 : q.raya * 0.05, q.degrade, q.fibra.brillo, 0); (w.corona.value as THREE.Vector4).z = q.fibra.brillo;
+  }
+  private ropaGrilla = new Grilla();
+  /** Las prendas puestas, juntas, como superficie contra la que cae el pelo. */
+  private obstaculo(): Obstaculo | null {
+    return obstaculoDe(this.pj!.puestas.filter((q) => FICHAS.get(q.id)?.capa === 'exterior').map((q) => this.piezas.get(q.id)?.prenda).filter((q) => !!q), this.cuerpo, this.ropaGrilla);
   }
   private enSuLugar(q: Puesta): boolean { return Math.hypot(q.dx, q.dy, q.dz) < 0.04; }
   elegir(s: Seleccion): void { this.seleccion = s; this.pedir(); }
@@ -149,9 +161,14 @@ export class Escena {
     });
     // Durante un arrastre el pelo espera a que se suelte la prenda
     const tope = this.pelo.tope(c); if (this.borrador && !s.pelo) this.melena.position.set(0, tope[0] - this.anclaPelo[0], tope[1] - this.anclaPelo[1]);
-    else if (s.pelo || (s.ropa && this.gesto?.modo !== 'mover')) crono('pelo', () => { this.anclaPelo = tope; this.melena.position.set(0, 0, 0); this.pelo.generar(c, this.capas, p.pelo); for (const k of ['position', 'normal']) (this.melena.geometry.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true; });
+    else if (s.pelo || (s.ropa && this.gesto?.modo !== 'mover')) crono('pelo', () => { this.anclaPelo = tope; this.melena.position.set(0, 0, 0); this.pelo.generar(c, this.capas, p.pelo, this.obstaculo()); this.subirPelo(); });
+    else if (s.tinte) crono('pelo', () => { this.pelo.tejer(p.pelo); this.subirPelo(); });
     if (s.tinta) crono('tinta', () => this.tinta.dibujar(this.render, p.tatuajes, p));
-    this.sucio = { cuerpo: false, ropa: false, pelo: false, tinta: false };
+    this.sucio = { cuerpo: false, ropa: false, pelo: false, tinta: false, tinte: false };
+  }
+  private subirPelo(): void {
+    const g = this.melena.geometry, { vertices: v, indices: i } = this.pelo; for (const [k, m] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 4]] as const) { const a = g.getAttribute(k) as THREE.BufferAttribute; a.clearUpdateRanges(); a.addUpdateRange(0, v * m); a.needsUpdate = true; }
+    const x = g.index!; x.clearUpdateRanges(); x.addUpdateRange(0, i); x.needsUpdate = true; g.setDrawRange(0, i); this.melena.visible = i > 0;
   }
   private subir(z: Pieza): void {
     const q = z.prenda, g = z.malla.geometry, A = (n: string) => g.getAttribute(n) as THREE.BufferAttribute, P = A('position'), N = A('normal'), K = A('canon'), C = A('color'), col = this.cuerpo.color;
@@ -165,7 +182,7 @@ export class Escena {
     const tan = Math.tan((this.camara.fov * Math.PI) / 360), asp = this.camara.aspect, d = (alto: number, ancho: number) => Math.max(alto, ancho / asp) / 2 / tan; my = tope / 2;
     // Aire arriba para los botones de vista y abajo para la plataforma
     const alto = Math.max(200, this.lienzo.clientHeight), F = (alto / (alto - 84)) * 1.1, ent = d(tope * F, 1.1), ym = my + (16 / alto) * tope * F;
-    const G: Record<Vista, [number, number, number, number]> = { frente: [0, 0, ym, ent], espalda: [180, 0, ym, ent], izquierda: [90, 0, ym, ent], derecha: [-90, 0, ym, ent], arriba: [0, 90, my, d(1.5, 1.4) + my], abajo: [0, -90, my, d(1.5, 1.4) + my], cara: [0, 0, tope - 0.16, d(0.46, 0.42)], manos: [0, 5, tope * 0.46, d(0.5, 1.05)], pies: [25, 18, 0.12, d(0.42, 0.6)] };
+    const G: Record<Vista, [number, number, number, number]> = { frente: [0, 0, ym, ent], espalda: [180, 0, ym, ent], izquierda: [90, 0, ym, ent], derecha: [-90, 0, ym, ent], arriba: [0, 90, my, d(1.5, 1.4) + my], abajo: [0, -90, my, d(1.5, 1.4) + my], cara: [0, 0, tope - 0.16, d(0.46, 0.42)], pelo: [18, 4, tope - 0.27, d(1, 0.72)], manos: [0, 5, tope * 0.46, d(0.5, 1.05)], pies: [25, 18, 0.12, d(0.42, 0.6)] };
     const [g, a, y, r] = G[v]; const vuelta = Math.round((this.meta.giro - g) / 360) * 360; Object.assign(this.meta, { giro: g + vuelta, alto: a, y, dist: r }); this.vel = 0; this.animando = true; this.pedir();
   }
   /** Lugar libre a la izquierda, en píxeles: el personaje se centra ahí. Sin valor, vuelve al medio. */
@@ -251,9 +268,24 @@ export class Escena {
     if (this.pj!.candados.includes(id)) return; const lado = this.moldeo.simetria ? undefined : q.lado; this.avisos.forma(cambiar(g.f0, id, valor(g.f0, id, lado) + n / 180, lado));
   }
 
+  // ---------- Tijera y pincel de pelo ----------
+  private herramienta: 'cortar' | 'pintar' | null = null;
+  usar(h: 'cortar' | 'pintar' | null): void { this.herramienta = h; this.lienzo.style.cursor = h ? 'crosshair' : ''; if (h) this.iluminar(null); }
+  /** Corte recto entre dos puntos de la pantalla, en medidas relativas a la coronilla. */
+  corteEntre(x0: number, y0: number, x1: number, y1: number): Omit<Corte, 'libres'> {
+    const { tope, topeZ } = this.pelo.marco, rel = (v: THREE.Vector3): [number, number, number] => { const l = this.grupo.worldToLocal(v); return [l.x, l.y - tope, l.z - topeZ]; }, a = this.rayo(x0, y0).ray, b = this.rayo(x1, y1).ray;
+    return { ojo: rel(a.origin.clone()), a: rel(a.at(3, new THREE.Vector3())), b: rel(b.at(3, new THREE.Vector3())) };
+  }
+  cruza(c: Corte): boolean { return this.pelo.cruza(c); }
+  /** Raíz del mechón que se ve en un punto de la pantalla. */
+  mechonEn(x: number, y: number): [number, number, number] | null {
+    if (!this.melena.visible) return null; for (const m of [this.melena, this.piel]) m.geometry.boundingSphere = null; const h = this.rayo(x, y).intersectObjects([this.melena, this.piel], false)[0]; return h?.object === this.melena && h.face ? this.pelo.raizDe(h.face.a) : null;
+  }
+
   private abajo = (e: PointerEvent) => {
     if (!this.pj) return; this.lienzo.setPointerCapture(e.pointerId); this.punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (this.punteros.size === 2) { this.gesto = null; this.pinza = this.separacion(); this.pinzaY = this.medio(); return; }
+    if (this.punteros.size === 2) { this.avisos.tijera(null); this.gesto = null; this.pinza = this.separacion(); this.pinzaY = this.medio(); return; }
+    if (this.herramienta) { this.gesto = { modo: this.herramienta, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, movio: false, t: e.timeStamp }; this.vel = 0; return; }
     // Solo se arrastra lo que ya está seleccionado; todo lo demás gira la plataforma
     const s = this.seleccion, t = s ? this.tocar(e.clientX, e.clientY).s : null, igual = s && t && (s.tipo === 'prenda' ? t.tipo === 'prenda' && t.id === s.id : t.tipo === 'tatuaje' && t.n === s.n);
     this.gesto = { modo: igual ? 'mover' : 'girar', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, movio: false, t: e.timeStamp }; this.vel = 0;
@@ -265,6 +297,7 @@ export class Escena {
     if (this.punteros.size === 2) { const d = this.separacion(), m = this.medio(); this.subirMira((m - this.pinzaY) * this.porPixel(this.meta.dist)); this.acercar(this.pinza / d, m); this.pinza = d; this.pinzaY = m; return; }
     const g = this.gesto; if (!g) return; if (!g.movio && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 4) return; g.movio = true;
     const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY;
+    if (g.modo === 'cortar') { this.avisos.tijera({ x0: g.x0, y0: g.y0, x1: g.x, y1: g.y }); return; } if (g.modo === 'pintar') return;
     if (g.modo === 'moldear') { this.moldear(g, e.clientX, e.clientY); return; }
     if (g.modo === 'girar') { const k = 0.35 * Math.min(1, this.cam.dist / 3); this.meta.giro -= dx * k; this.meta.alto = Math.max(-90, Math.min(90, this.meta.alto + dy * k)); this.vel = (-dx * k) / Math.max(1, e.timeStamp - g.t); g.t = e.timeStamp; this.cam.giro = this.meta.giro; this.cam.alto = this.meta.alto; this.pedir(); return; }
     const s = this.seleccion; if (s?.tipo === 'prenda') { const q = this.pj!.puestas.find((k) => k.id === s.id); if (q) this.avisos.puesta(s.id, this.correr(q, dx, dy)); }
@@ -272,6 +305,8 @@ export class Escena {
   };
   private arriba = (e: PointerEvent) => {
     if (!this.punteros.delete(e.pointerId)) return; const g = this.gesto; this.gesto = null; if (this.bajo && e.pointerType !== 'mouse') this.iluminar(null); if (!g || !this.pj) return;
+    if (g.modo === 'cortar') { this.avisos.tijera(null); if (g.movio && e.type === 'pointerup' && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) > 12) this.avisos.corte(this.corteEntre(g.x0, g.y0, e.clientX, e.clientY)); return; }
+    if (g.modo === 'pintar') { if (!g.movio && e.type === 'pointerup') this.avisos.mechon(this.mechonEn(e.clientX, e.clientY)); return; }
     if (!g.movio) { this.avisos.seleccion(this.tocar(e.clientX, e.clientY).s); return; }
     if (g.modo === 'mover') { const s = this.seleccion, q = s?.tipo === 'prenda' && this.pj.puestas.find((k) => k.id === s.id); if (q) this.soltar(q); this.sucio.ropa = true; } else if (g.modo === 'moldear') this.vel = 0; else if (e.timeStamp - g.t > 80) this.vel = 0;
     this.pedir();

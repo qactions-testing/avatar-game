@@ -8,7 +8,7 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 
 | Recurso | Autor | Licencia | Cambios |
 |---|---|---|---|
-| Cuerpo hm08, deformaciones, piel, ojos (malla) y pestañas | [MakeHuman](https://static.makehumancommunity.org/about/license.html) | CC0 | Rasgos, pose, controles propios; piel en gris y sin detalle anatómico |
+| Cuerpo hm08, deformaciones, piel, ojos (malla) y pestañas | [MakeHuman](https://static.makehumancommunity.org/about/license.html) | CC0 | Rasgos, pose, controles propios; piel en gris y sin detalle anatómico; borrado el cuero cabelludo rapado que venía pintado en la textura (`herramientas/texturas.py`) |
 | `crude_t-shirt_female` (remera) | Joel Palmius | CC0 | Lisa, color por código, calce recalculado |
 | `female_tight_jeans` (jean) | punkduck | CC BY | Textura en gris, color por código, calce recalculado |
 | `black_cocktail_dress` (vestido) | punkduck | CC BY | Liso, color por código, calce recalculado |

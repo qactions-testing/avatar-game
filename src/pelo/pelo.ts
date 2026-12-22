@@ -1,106 +1,191 @@
 import { NB, type Cuerpo } from '../cuerpo/cuerpo.ts';
-import type { Capas } from '../prendas/prenda.ts';
+import { Grilla } from '../cuerpo/grilla.ts';
+import type { Capas, Prenda } from '../prendas/prenda.ts';
+import { SECTORES, type Corte, type FormaPelo, type Mecha, type Peinado, type Tinte } from './peinado.ts';
 
-export const SECTORES = ['flequillo', 'izquierda', 'derecha'] as const;
-export type Sector = (typeof SECTORES)[number];
-/** Largo en metros; volumen y onda, de 0 a 1. */
-export interface Mecha { largo: number; volumen: number; onda: number; color: string }
-export type Peinado = Record<Sector, Mecha>;
-interface Raiz { v: number; sector: number; alto: number; azar: number }
-const SEG = 22, ANCHO = 3;
+interface Raiz { v: [number, number, number]; w: [number, number, number]; /** Lugar en la cabeza de referencia. */ x: number; y: number; z: number; nivel: number; azar: number; azar2: number }
+/** Un mechón ya peinado: recorrido desde la raíz hasta la punta. */
+interface Hebra { r: Raiz; s: number; n: number; ini: number; paso: number; largo: number; ext: boolean; alto: number; patron: number; capa: number; bola: boolean }
+/** Prendas puestas, como superficie contra la que choca el pelo. */
+export interface Obstaculo { grilla: Grilla; pos: Float32Array; normal: Float32Array; n: number }
 
-/** ¿El punto (en cuerpo base) es cuero cabelludo? Línea de nacimiento según el ángulo alrededor de la cabeza. */
-export function cuero(c: Cuerpo, x: number, y: number, z: number): number {
-  const [, oy, oz] = c.ojos, cy = oy + 0.012, cz = oz - 0.1, a = Math.abs(Math.atan2(x, z - cz)) * (180 / Math.PI);
-  // Altura de la línea: frente, sien, por detrás de la oreja, nuca
-  const L: [number, number][] = [[0, 0.07], [28, 0.066], [46, 0.045], [62, 0.022], [82, 0.02], [98, 0.012], [112, -0.03], [140, -0.075], [180, -0.085]];
-  let h = L[L.length - 1][1]; for (let i = 1; i < L.length; i++) if (a <= L[i][0]) { const [a0, h0] = L[i - 1], [a1, h1] = L[i]; h = h0 + ((a - a0) / (a1 - a0)) * (h1 - h0); break; }
-  return (y - cy - h) / 0.012;
+/** Junta las prendas en una sola superficie. El forro mira hacia la piel y no cuenta: empujaría el pelo hacia adentro. */
+export function obstaculoDe(l: Prenda[], c: Cuerpo, grilla: Grilla): Obstaculo | null {
+  const pos = new Float32Array(l.reduce((s, q) => s + q.cantidad, 0) * 3), normal = new Float32Array(pos.length), N = c.normal; let n = 0;
+  for (const q of l) for (let i = 0; i < q.cantidad; i++) { const a = i * 3, b = q.cerca[i] * 3; if (b >= 0 && q.normal[a] * N[b] + q.normal[a + 1] * N[b + 1] + q.normal[a + 2] * N[b + 2] < 0) continue; for (let k = 0; k < 3; k++) { pos[n * 3 + k] = q.pos[a + k]; normal[n * 3 + k] = q.normal[a + k]; } n++; }
+  if (!n || n > 65000) return null; grilla.armar(pos, n); return { grilla, pos, normal, n };
 }
-const RAYA = 0.018;
 
-/** Genera tiras de pelo desde guías sobre el cuero cabelludo, sector por sector. */
-export class Pelo {
-  readonly raices: Raiz[] = [];
-  readonly pos: Float32Array; readonly normal: Float32Array; readonly uv: Float32Array; readonly sector: Float32Array; readonly tri: Uint32Array;
-  /** Tapa del cráneo: cuánto se pinta de color de pelo cada vértice de piel. */
-  readonly casco = new Float32Array(NB);
-  constructor(c: Cuerpo) {
-    const cand: number[] = [], [, oy, oz] = c.ojos, B = c.base;
-    for (let i = 0; i < NB; i++) { if (!c.cabeza[i] || B[i * 3 + 1] < oy - 0.12) continue; const k = cuero(c, B[i * 3], B[i * 3 + 1], B[i * 3 + 2]); this.casco[i] = Math.max(0, Math.min(1, k * 0.7 + 0.3)); if (k > 0.1) cand.push(i); }
-    // Reparto parejo: se toma un punto solo si está lejos de los ya elegidos. Sin azar: el mismo pelo siempre
-    const orden = cand.map((v) => ({ v, r: azar(v) })).sort((a, b) => a.r - b.r);
-    for (const { v, r } of orden) {
-      const x = B[v * 3], y = B[v * 3 + 1], z = B[v * 3 + 2];
-      if (this.raices.some((q) => Math.hypot(B[q.v * 3] - x, B[q.v * 3 + 1] - y, B[q.v * 3 + 2] - z) < 0.0115)) continue;
-      const frente = z > oz - 0.055 && y > oy + 0.07 && Math.abs(x) < 0.055;
-      this.raices.push({ v, sector: frente ? 0 : x > RAYA ? 1 : 2, alto: Math.max(0, Math.min(1, (y - (oy - 0.08)) / 0.2)), azar: r });
-    }
-    this.raices.sort((a, b) => a.alto - b.alto);
-    const n = this.raices.length, F = SEG + 1;
-    this.pos = new Float32Array(n * F * ANCHO * 3); this.normal = new Float32Array(n * F * ANCHO * 3); this.uv = new Float32Array(n * F * ANCHO * 2); this.sector = new Float32Array(n * F * ANCHO);
-    const tri: number[] = [];
-    for (let r = 0; r < n; r++) for (let s = 0; s < F; s++) for (let a = 0; a < ANCHO; a++) {
-      const i = (r * F + s) * ANCHO + a; const m = Math.floor(this.raices[r].azar * 4);
-      this.uv[i * 2] = (m + (a / (ANCHO - 1)) * 0.96 + 0.02) / 4; this.uv[i * 2 + 1] = (s / SEG) * 0.8; this.sector[i] = this.raices[r].sector;
-      if (s < SEG && a < ANCHO - 1) tri.push(i, i + 1, i + ANCHO, i + 1, i + ANCHO + 1, i + ANCHO);
-    }
-    this.tri = new Uint32Array(tri);
-  }
-
-  /** Altura y profundidad de la coronilla: marco que sigue el pelo. */
-  private corona = -1;
-  tope(c: Cuerpo): [number, number] { if (this.corona < 0) { this.corona = 0; for (let i = 0; i < NB; i++) if (c.base[i * 3 + 1] > c.base[this.corona * 3 + 1]) this.corona = i; } const t = this.corona; return [c.pos[t * 3 + 1], c.pos[t * 3 + 2]]; }
-  generar(c: Cuerpo, capas: Capas, p: Peinado): void {
-    const P = c.pos, N = c.normal, [, oyb, ozb] = c.ojos, B = c.base;
-    // Marco de la cabeza actual: se mide con el vértice más alto
-    let tope = 0; for (let i = 0; i < NB; i++) if (B[i * 3 + 1] > B[tope * 3 + 1]) tope = i;
-    const subY = P[tope * 3 + 1] - B[tope * 3 + 1], subZ = P[tope * 3 + 2] - B[tope * 3 + 2], oy = oyb + subY, oz = ozb + subZ, cx = 0, cz = oz - 0.1;
-    const G = new Float64Array((SEG + 1) * 3), M = new Float64Array((SEG + 1) * 3);
-    this.raices.forEach((r, k) => {
-      const m = p[SECTORES[r.sector]], i = r.v * 3, lado = r.sector === 0 ? (B[i] > RAYA ? 1 : -1) : r.sector === 1 ? 1 : -1;
-      let x = P[i], y = P[i + 1], z = P[i + 2], nx = N[i], ny = N[i + 1], nz = N[i + 2];
-      const atras = Math.max(0, Math.min(1, (cz + 0.02 - z) / 0.08)), fle = r.sector === 0;
-      // Dirección de peinado: de la raya hacia el costado; en la nuca, hacia abajo
-      let dx = lado * (fle ? 0.95 : 1 - atras * 0.93), dy = fle ? -0.25 : -0.35 - atras * 0.7, dz = fle ? 0.25 : -0.42 + atras * 0.2;
-      const largo = Math.max(0.012, m.largo * (fle ? 0.85 + r.azar * 0.3 : 0.86 + 0.14 * r.alto + (r.azar - 0.5) * 0.1)), ds = largo / SEG;
-      const capa = 0.006 + r.alto * (0.006 + m.volumen * 0.022) + r.azar * 0.003;
-      const fase = Math.floor(r.azar * 7) * 0.9 + lado, ancho0 = 0.0105 + r.azar * 0.004;
-      for (let s = 0; s <= SEG; s++) {
-        const t = s / SEG, rec = s * ds; G[s * 3] = x; G[s * 3 + 1] = y; G[s * 3 + 2] = z; M[s * 3] = nx; M[s * 3 + 1] = ny; M[s * 3 + 2] = nz;
-        // Caída: al principio manda el peinado; después, el peso
-        const g = Math.min(1, rec / 0.16) * 0.55 * Math.min(1, ds / 0.02) + 0.02; dy -= g;
-        if (rec > 0.07) { dx *= 0.84; dz *= 0.84; }
-        const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l; x += dx * ds; y += dy * ds; z += dz * ds;
-        const b = c.grilla.cercano(x, y, z, 0.07);
-        if (b >= 0) {
-          const j = b * 3, h = (x - P[j]) * N[j] + (y - P[j + 1]) * N[j + 1] + (z - P[j + 2]) * N[j + 2], min = Math.min(capa, 0.002 + rec * 0.35) + capas.alto[b];
-          if (h < min) { const f = min - h; x += N[j] * f; y += N[j + 1] * f; z += N[j + 2] * f; const v = dx * N[j] + dy * N[j + 1] + dz * N[j + 2]; if (v < 0) { dx -= v * N[j]; dy -= v * N[j + 1]; dz -= v * N[j + 2]; }
-            // Sobre el hombro el pelo cae hacia adelante o hacia atrás, no hacia afuera
-            if (y < oy - 0.15) { dx *= 0.55; dz += (z > cz + 0.01 ? 0.35 : -0.35); } }
-        }
-        // La cara queda despejada, salvo para el flequillo
-        if (!fle && z > cz + 0.02 && y < oy + 0.075 && y > oy - 0.16) { const lim = 0.071 - Math.max(0, oy - 0.03 - y) * 0.12 + capa * 0.5; if (x * lado < lim) x += (lado * lim - x) * 0.6; }
-        if (fle && y < oy + 0.012 && Math.abs(x) < 0.06) x += lado * 0.006;
-        if (y < 0.01) y = 0.01;
-        const qx = x - cx, qz = z - (y > oy - 0.13 ? cz : cz + 0.02), q = Math.hypot(qx, qz) || 1, up = Math.max(0, Math.min(1, (y - oy - 0.02) / 0.09));
-        nx = (qx / q) * (1 - up * 0.6); nz = (qz / q) * (1 - up * 0.6); ny = up; const ln = Math.hypot(nx, ny, nz); nx /= ln; ny /= ln; nz /= ln;
-        void t;
-      }
-      for (let s = 0; s <= SEG; s++) {
-        const a = Math.max(0, s - 1) * 3, b = Math.min(SEG, s + 1) * 3, j = s * 3, t = s / SEG, rec = s * ds;
-        let tx = G[b] - G[a], ty = G[b + 1] - G[a + 1], tz = G[b + 2] - G[a + 2]; const lt = Math.hypot(tx, ty, tz) || 1; tx /= lt; ty /= lt; tz /= lt;
-        let sx = ty * M[j + 2] - tz * M[j + 1], sy = tz * M[j] - tx * M[j + 2], sz = tx * M[j + 1] - ty * M[j]; const ls = Math.hypot(sx, sy, sz) || 1; sx /= ls; sy /= ls; sz /= ls;
-        const am = m.onda * Math.min(1, rec / 0.14) * 0.016, o = Math.sin(rec * 38 + fase) * am, o2 = Math.cos(rec * 38 + fase) * am * 0.6, w = ancho0 * (0.75 + 0.6 * Math.min(1, t * 3)) * (1 - 0.45 * t * t);
-        for (let e = 0; e < ANCHO; e++) {
-          const u = e / (ANCHO - 1) * 2 - 1, q = ((k * (SEG + 1) + s) * ANCHO + e) * 3, cv = (1 - u * u) * w * 0.35;
-          for (let h = 0; h < 3; h++) {
-            const S = [sx, sy, sz][h], nn = M[j + h]; this.pos[q + h] = G[j + h] + S * (u * w + o) + nn * (cv + o2 + am * 0.6);
-            this.normal[q + h] = nn + S * (u * 0.35 + Math.cos(rec * 38 + fase) * m.onda * 0.35);
-          }
-        }
-      }
-    });
-  }
-}
+// Por patrón, de 1A a 4C: ancho de la onda o radio del rulo, distancia entre vueltas, y cuánto pesa (cae) el pelo
+const AMP = [0, 0.0012, 0.003, 0.006, 0.009, 0.012, 0.0125, 0.0095, 0.0072, 0.0056, 0.0048, 0.0043], VUELTA = [0.3, 0.2, 0.16, 0.115, 0.088, 0.068, 0.042, 0.03, 0.0215, 0.016, 0.0135, 0.0115], PESO = [1, 1, 0.95, 0.85, 0.8, 0.7, 0.55, 0.42, 0.32, 0.13, 0.08, 0.05];
+const RULO = 6, NODOS = 200, TOPE_V = 150000, TOPE_I = 660000, NIVELES = [0.0145, 0.0115, 0.0086, 0.0066, 0.0053];
+/** Línea de nacimiento: ángulo alrededor de la cabeza (0 al frente) y altura sobre los ojos. La misma tabla va al shader. */
+export const LINEA_A = [0, 14, 28, 46, 62, 82, 98, 112, 140, 180], LINEA_H = [0.082, 0.081, 0.077, 0.055, 0.03, 0.01, 0.012, -0.018, -0.063, -0.073];
+export function lineaDe(p: Peinado['nacimiento']): number[] { return LINEA_H.map((h, i) => h - (i < 5 ? p.alto * 0.014 : 0) - (i === 0 ? p.pico * 0.018 : 0) + (i === 2 || i === 3 ? p.entradas * 0.03 : 0)); }
+const interp = (L: number[], a: number) => { for (let i = 1; i < L.length; i++) if (a <= LINEA_A[i]) return L[i - 1] + ((a - LINEA_A[i - 1]) / (LINEA_A[i] - LINEA_A[i - 1])) * (L[i] - L[i - 1]); return L[L.length - 1]; };
+const lim = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x), suave = (a: number, b: number, x: number) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 function azar(n: number): number { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+const rgb = (h: string): [number, number, number] => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+
+export class Pelo {
+  readonly raices: Raiz[] = []; private hebras: Hebra[] = [];
+  readonly pos = new Float32Array(TOPE_V * 3); readonly normal = new Float32Array(TOPE_V * 3); readonly uv = new Float32Array(TOPE_V * 2); readonly color = new Uint8Array(TOPE_V * 4); readonly tri = new Uint32Array(TOPE_I);
+  /** Mechón al que pertenece cada vértice. */ private de = new Uint16Array(TOPE_V);
+  vertices = 0; indices = 0; private caminos = new Float32Array(1500 * NODOS * 3); private afuera = new Float32Array(1500 * NODOS * 3); private hitos: Record<'tope' | 'ojo' | 'oreja' | 'nuca' | 'frente', number>;
+  /** Marco de la cabeza actual: ojos, centro y escala. */ marco = { oy: 0, cz: 0, ky: 1, tope: 0, topeZ: 0 };
+
+  constructor(c: Cuerpo) {
+    const B = c.base, [, oy, oz] = c.ojos, cz = oz - 0.1, T = c.triForma, cand: Raiz[] = [];
+    const mejor = (f: (x: number, y: number, z: number) => number) => { let m = 0, md = 1e9; for (let i = 0; i < NB; i++) if (c.cabeza[i]) { const d = f(B[i * 3], B[i * 3 + 1], B[i * 3 + 2]); if (d < md) { md = d; m = i; } } return m; };
+    this.hitos = { tope: mejor((_x, y) => -y), ojo: mejor((x, y, z) => Math.hypot(x, y - oy, z - oz - 0.01)), oreja: mejor((x, y) => (Math.abs(y - oy) < 0.05 ? -x : 9)), nuca: mejor((x, y, z) => (Math.abs(y - oy - 0.03) < 0.02 ? z + Math.abs(x) : 9)), frente: mejor((x, y, z) => Math.hypot(x, y - oy - 0.05, (z - 0.2) * 0.2)) };
+    // Siembra: muchos puntos al azar (siempre los mismos) sobre los triángulos del cráneo, y después un reparto parejo de ralo a tupido
+    for (let t = 0, k = 1; t < T.length; t += 3) {
+      const a = T[t] * 3, b = T[t + 1] * 3, d = T[t + 2] * 3; if (!c.cabeza[T[t]] || B[a + 1] < oy - 0.13) continue;
+      const ux = B[b] - B[a], uy = B[b + 1] - B[a + 1], uz = B[b + 2] - B[a + 2], vx = B[d] - B[a], vy = B[d + 1] - B[a + 1], vz = B[d + 2] - B[a + 2], area = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+      const cuantos = area * 9e4; for (let q = 0; q < cuantos; q++) {
+        k++; if (q + 1 > cuantos && azar(k * 1.7) > cuantos - q) continue; let e = azar(k), f = azar(k + 0.37); if (e + f > 1) { e = 1 - e; f = 1 - f; } const g = 1 - e - f, x = g * B[a] + e * B[b] + f * B[d], y = g * B[a + 1] + e * B[b + 1] + f * B[d + 1], z = g * B[a + 2] + e * B[b + 2] + f * B[d + 2];
+        const an = Math.abs(Math.atan2(x, z - cz)) * 57.2958; if (y - oy - interp(LINEA_H, an) < -0.022 || (Math.abs(x) > 0.078 && y < oy + 0.014 && z > cz - 0.035 && z < cz + 0.03)) continue; // la oreja no lleva pelo
+        cand.push({ v: [T[t], T[t + 1], T[t + 2]], w: [g, e, f], x, y, z, nivel: 0, azar: azar(k + 0.71), azar2: azar(k + 0.13) });
+      }
+    }
+    cand.sort((a, b) => a.azar2 - b.azar2); const puestas = new Set<Raiz>(), celdas = new Map<string, Raiz[]>(), K = 0.0165, cl = (r: Raiz, i = 0, j = 0, l = 0) => `${Math.floor(r.x / K) + i},${Math.floor(r.y / K) + j},${Math.floor(r.z / K) + l}`;
+    NIVELES.forEach((d, nivel) => { for (const r of cand) { if (puestas.has(r)) continue; let ok = true; for (let i = -1; ok && i < 2; i++) for (let j = -1; ok && j < 2; j++) for (let l = -1; ok && l < 2; l++) for (const q of celdas.get(cl(r, i, j, l)) ?? []) if (Math.hypot(q.x - r.x, q.y - r.y, q.z - r.z) < d) { ok = false; break; } if (!ok) continue; r.nivel = nivel; puestas.add(r); const k = cl(r), a = celdas.get(k); if (a) a.push(r); else celdas.set(k, [r]); this.raices.push(r); } });
+    this.raices.sort((a, b) => a.y - b.y); this.raices.forEach((r, i) => { r.azar2 = azar(i + 0.5); });
+  }
+
+  tope(c: Cuerpo): [number, number] { const t = this.hitos.tope * 3; return [c.pos[t + 1], c.pos[t + 2]]; }
+  private static sector(x: number, y: number, z: number, oy: number, oz: number, sobre: number, ang: number): number {
+    if (z > oz - 0.058 && y > oy + 0.06 && Math.abs(x) < 0.052) return x > 0.017 ? 0 : x < -0.017 ? 2 : 1;
+    if (ang > 72 && sobre < 0.032) return 7;
+    if (y > oy + 0.095) return 5; return ang > 118 ? 6 : x >= 0 ? 3 : 4;
+  }
+
+  /** Peina todos los mechones: de la raíz hacia la punta, chocando contra piel, ropa y piso. */
+  peinar(c: Cuerpo, capas: Capas, p: Peinado, ropa: Obstaculo | null = null): void {
+    const P = c.pos, N = c.normal, B = c.base, H = this.hitos, [, oyb, ozb] = c.ojos, czb = ozb - 0.1, y0 = (i: number) => P[i * 3 + 1];
+    const ky = Math.max(0.7, Math.min(1.5, (y0(H.tope) - y0(H.ojo)) / (B[H.tope * 3 + 1] - B[H.ojo * 3 + 1]))), oy = y0(H.ojo) + (oyb - B[H.ojo * 3 + 1]) * ky, kz = (P[H.frente * 3 + 2] - P[H.nuca * 3 + 2]) / (B[H.frente * 3 + 2] - B[H.nuca * 3 + 2]), cz = P[H.nuca * 3 + 2] + (czb - B[H.nuca * 3 + 2]) * kz, kx = P[H.oreja * 3] / B[H.oreja * 3];
+    this.marco = { oy, cz, ky, tope: y0(H.tope), topeZ: P[H.tope * 3 + 2] };
+    const linea = lineaDe(p.nacimiento), tejido = p.tejido !== 'suelto', rx = p.raya * 0.05, mx = p.remolino.x * 0.045, mz = czb - 0.045 + p.remolino.z * 0.04, G = this.caminos, M = this.afuera; this.hebras.length = 0;
+    const caraZ = cz + 0.052 * kz, menton = oy - 0.135 * ky, hombro = oy - 0.15 * ky, ex = p.extensiones;
+    const una = (r: Raiz, m: Mecha, s: number, ext: boolean, sobre: number) => {
+      const h = this.hebras.length; if (h >= 1500) return; const ini = h * NODOS * 3, pt = m.patron ?? p.fibra.patron, fle = s < 3, corto = m.largo < 0.09 && !(fle && (m.forma === 'abajo' || m.forma === 'cortina')), peso = tejido ? 0.75 : m.forma === 'afuera' && pt < RULO ? Math.min(0.5, PESO[pt]) : PESO[pt];
+      let largo = m.largo; if (p.degrade > 0 && !fle && s !== 5) largo *= 1 - p.degrade * (1 - suave(0.005, 0.075, sobre)); if (largo < 0.006) return;
+      let x = 0, y = 0, z = 0, nx = 0, ny = 0, nz = 0; for (let k = 0; k < 3; k++) { const v = r.v[k] * 3, w = r.w[k]; x += P[v] * w; y += P[v + 1] * w; z += P[v + 2] * w; nx += N[v] * w; ny += N[v + 1] * w; nz += N[v + 2] * w; } const l0 = Math.hypot(nx, ny, nz) || 1; nx /= l0; ny /= l0; nz /= l0;
+      // ---- Hacia dónde se peina ----
+      const lado = r.x > rx ? 1 : -1, atras = lim((czb + 0.02 - r.z) / 0.08); let dx: number, dy: number, dz: number; const F: FormaPelo = m.forma;
+      if (F === 'afuera') { dx = nx; dy = ny + 0.12; dz = nz; } else if (F === 'atras') { dx = r.x * 3; dy = 0.05; dz = -1; } else if (F === 'adelante') { dx = lado * 0.15; dy = -0.3; dz = 1; } else if (F === 'izquierda' || F === 'derecha') { dx = F === 'izquierda' ? 1 : -1; dy = -0.3; dz = fle ? 0.45 : -0.1; }
+      else if (F === 'cortina' && fle) { const l = suave(0.12, 0.22, largo); dx = lado; dy = -0.15 + l * 0.3; dz = 0.35 - l * 0.6; } else if (fle) { dx = r.x * 5; dy = -0.8; dz = 0.7; } else { dx = lado * (1 - atras * 0.93); dy = -0.35 - atras * 0.7; dz = -0.42 + atras * 0.2; }
+      if (s >= 5 && F !== 'afuera') { const qx = r.x - mx, qz = r.z - mz, q = Math.hypot(qx, qz) || 1, f = (1 - suave(0.02, 0.075, q)) * (F === 'abajo' || F === 'cortina' ? 1 - suave(-0.015, 0.025, qz) : 0.35) * (corto ? suave(0.004, 0.03, q) : 1), g = p.remolino.giro * 1.4; dx += ((qx - qz * g) / q - dx) * f; dz += ((qz + qx * g) / q - dz) * f; }
+      { const v = dx * nx + dy * ny + dz * nz, cerca = Math.hypot(r.x - mx, r.z - mz), alza = F === 'afuera' ? 1 : corto ? (0.06 + m.volumen * 0.4) * (s >= 5 ? 0.25 + 0.75 * suave(0.01, 0.04, cerca) : 1) : 0.1; dx += nx * (alza - v); dy += ny * (alza - v); dz += nz * (alza - v); if (pt >= RULO || F === 'afuera') { const j = pt >= RULO ? 0.5 : 0.25; dx += (azar(r.azar * 91) - 0.5) * j; dy += (azar(r.azar * 57) - 0.5) * j; dz += (azar(r.azar * 33) - 0.5) * j; } }
+      // ---- Largo ----
+      const recto = suave(0.045, 0.1, largo) * (fle && F !== 'abajo' && F !== 'cortina' ? 0.4 : 1) * suave(0.1, 0.45, peso) * (F === 'afuera' ? 0.3 : 1), desf = 1 - (r.azar - 0.35) * (0.05 + p.puntas.desfilado * 0.16), hasta = fle ? oy + 0.075 * ky - largo * desf : oy + 0.02 - (largo - 0.02) * desf - (r.azar2 - 0.5) * p.puntas.desfilado * 0.03;
+      const maxL = Math.min(NODOS * 0.02, largo * desf * 1.05 + (recto > 0 ? 0.3 : 0)), paso = maxL > 1.2 ? 0.0165 : maxL > 0.5 ? 0.0125 : Math.max(0.0035, Math.min(0.0095, maxL / 9)), tope = Math.min(NODOS - 1, Math.ceil(maxL / paso));
+      const amp = tejido ? 0.005 : AMP[pt] * (pt < RULO ? 0.75 : 1.05), alto = lim((r.y - (oyb - 0.08)) / 0.2), orden = ext ? 0 : alto; const capa = 0.0035 + orden * (0.005 + m.volumen * 0.019) + r.azar * 0.0035 + (tejido ? 0.004 : 0), minimo = capa + amp;
+      const alFrente = Math.abs(r.x) > 0.02 && r.z > czb - (ext ? 0 : 0.022) + (r.azar - 0.5) * 0.05, latX = lado; let pista = r.v[0], pr = -1, sBlunt = maxL, n = 0;
+      for (let i = 0; i <= tope; i++) {
+        const j = ini + i * 3, rec = i * paso; G[j] = x; G[j + 1] = y; G[j + 2] = z; M[j] = nx; M[j + 1] = ny; M[j + 2] = nz; n = i; if (i === tope) break;
+        if (y < hasta && rec > 0.03 && recto > 0) { sBlunt = rec; break; }
+        const g = (paso / 0.0125) * (fle && F === 'abajo' ? 2 : 1) * (Math.min(1, rec / 0.12 + 0.12) * 0.26 * peso + (peso < 0.6 ? rec * 0.12 * peso : 0)); dy -= g; if (rec > 0.07 && F !== 'afuera') { const f = Math.pow(0.9, paso / 0.0125); dx *= f; dz *= f; }
+        if (pt >= RULO && !tejido) { const k = (pt > 8 ? 0.2 : 0.1) * Math.sqrt(paso / 0.0125); dx += Math.sin(rec * 55 + r.azar * 60) * k; dy += Math.sin(rec * 47 + r.azar2 * 60) * k; dz += Math.cos(rec * 51 + r.azar * 90) * k; }
+        let l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l; x += dx * paso; y += dy * paso; z += dz * paso;
+        // Cara despejada: lo que no es flequillo pasa por delante de la oreja, no por la mejilla
+        if (!fle && y < oy + 0.062 * ky && y > menton - 0.03 && F !== 'afuera') { const zl = caraZ - r.azar2 * 0.02; if (z > zl && Math.abs(x) < 0.13) { const f = Math.min(1, paso / 0.012) * 0.75; z += Math.max(-paso * 0.8, (zl - z) * f); if (dz > -0.15) dz = -0.15; const mn = 0.07 * kx; if (x * latX < mn) x += latX * Math.min(paso * 1.3, (mn - x * latX) * f); } }
+        if (fle && F !== 'adelante' && F !== 'abajo' && y < oy + 0.045 * ky && y > menton) { const mn = (0.066 + r.azar2 * 0.012) * kx, sg = F === 'izquierda' ? 1 : F === 'derecha' ? -1 : latX; if (x * sg < mn) { x += sg * Math.min(paso * 0.9, mn - x * sg); dx += sg * 0.12; } else if (z > caraZ) { z += (caraZ - r.azar2 * 0.015 - z) * Math.min(1, paso / 0.012) * 0.22; if (dz > 0) dz *= 0.6; } }
+        const alza = Math.min(minimo, 0.0015 + rec * (amp > 0.004 ? 0.6 : 0.4) + (corto ? m.volumen * rec * 0.5 : 0));
+        if (F !== 'afuera' && !corto && !fle && y < oy + 0.11 && y > oy - 0.07 && z > cz - 0.06 && z < cz + 0.06) { const mn = (0.066 + 0.028 * suave(oy + 0.11, oy + 0.03, y)) * kx + capa * 0.6; if (x * latX < mn && x * latX > 0.03) x += (latX * mn - x) * Math.min(1, paso / 0.012) * 0.45; }
+        // A la altura del cuello se reparte: por delante o por detrás del hombro
+        if (F !== 'afuera' && y < menton + 0.045 && y > hombro - 0.05) { const zt = alFrente ? cz + 0.062 : cz - 0.105, f = Math.min(1, paso / 0.012) * 0.17; if (alFrente ? z < zt : z > zt) z += (zt - z) * f; const mn = alFrente ? (0.064 + r.azar2 * 0.02) * kx : 0; if (Math.abs(x) < mn) x += (latX * mn - x) * f; }
+        if (F !== 'afuera' && !corto && y < oy + 0.01 && y > hombro - 0.05) { const mx = 0.095 * kx + capa * 1.2 + amp; if (Math.abs(x) > mx) { x += (Math.sign(x) * mx - x) * Math.min(1, paso / 0.012) * 0.3; if (dx * x > 0) dx *= 0.6; } }
+        if (ropa && y < hombro + 0.08) { const b = ropa.grilla.cercano(x, y, z, 0.045, pr); pr = b; if (b >= 0) { const a = b * 3, R = ropa.pos, Q = ropa.normal, hh = (x - R[a]) * Q[a] + (y - R[a + 1]) * Q[a + 1] + (z - R[a + 2]) * Q[a + 2], mn = 0.004 + amp + orden * 0.006; if (hh < mn && hh > -0.03 && (x - R[a]) ** 2 + (y - R[a + 1]) ** 2 + (z - R[a + 2]) ** 2 - hh * hh < 3e-4) { const f = mn - hh; x += Q[a] * f; y += Q[a + 1] * f; z += Q[a + 2] * f; const v = dx * Q[a] + dy * Q[a + 1] + dz * Q[a + 2]; if (v < 0) { dx -= v * Q[a]; dy -= v * Q[a + 1]; dz -= v * Q[a + 2]; } } } }
+        for (let vez = 0; vez < 2; vez++) {
+          const b = c.grilla.cercano(x, y, z, 0.07, pista); if (b < 0) break; pista = b; const a = b * 3, hh = (x - P[a]) * N[a] + (y - P[a + 1]) * N[a + 1] + (z - P[a + 2]) * N[a + 2], mn = alza + capas.alto[b]; if (hh >= mn) { if (F !== 'afuera' && !corto && hh > mn && y > oy + 0.015) { const f = (hh - mn) * Math.min(1, paso / 0.012) * 0.55; x -= N[a] * f; y -= N[a + 1] * f; z -= N[a + 2] * f; } break; }
+          const f = mn - hh; x += N[a] * f; y += N[a + 1] * f; z += N[a + 2] * f; const v = dx * N[a] + dy * N[a + 1] + dz * N[a + 2]; if (v < 0) { dx -= v * N[a]; dy -= v * N[a + 1]; dz -= v * N[a + 2]; }
+          // Sobre el hombro cae adelante o atrás, no hacia afuera
+          if (y < hombro && N[a + 1] > 0.25) { dx *= 0.5; dz += alFrente ? 0.4 : -0.4; }
+        }
+        // En el piso se acuesta hacia afuera
+        const suelo = 0.006 + amp + orden * 0.01 + r.azar * 0.006; if (y < suelo) { y = suelo; dy = 0; const q = Math.hypot(x, z) || 1; dx = (x / q) * 0.6 + (r.azar - 0.5); dz = z / q + (r.azar2 - 0.5) * 0.7; }
+        const zc = y > oy - 0.13 ? cz : cz + 0.02, qx = x, qz = z - zc, q = Math.hypot(qx, qz) || 1, up = lim((y - oy - 0.02) / 0.09); nx = (qx / q) * (1 - up * 0.6); nz = (qz / q) * (1 - up * 0.6); ny = up; l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+      }
+      // Recto: todo termina a la misma altura. En capas: cada mechón mide lo mismo desde su raíz
+      const enCapas = Math.min(sBlunt, (largo + 0.05) * desf), fin = Math.min(n * paso, largo * desf + (sBlunt + (enCapas - sBlunt) * p.capas - largo * desf) * recto);
+      this.hebras.push({ r, s, n, ini, paso, largo: Math.max(0.004, fin), ext, alto: orden, patron: pt, capa, bola: F === 'afuera' && pt >= RULO });
+    };
+    const nivel = tejido ? 0 : p.fibra.densidad < 0.12 ? 0 : p.fibra.densidad < 0.4 ? 1 : 2;
+    for (const r of this.raices) {
+      const ang = Math.abs(Math.atan2(r.x, r.z - czb)) * 57.2958, sobre = r.y - oyb - interp(linea, ang); if (sobre < 0) continue; const s = Pelo.sector(r.x, r.y, r.z, oyb, ozb, sobre, ang), m = p.sectores[SECTORES[s]], pt = m.patron ?? p.fibra.patron;
+      const tupido = tejido ? nivel : nivel + (pt >= 9 ? 2 : m.largo < 0.09 || pt > 6 ? 1 : 0); if (r.nivel <= tupido) una(r, m, s, false, sobre);
+      // Extensiones: hileras debajo del pelo propio
+      if (ex.lado !== 'no' && ang > 84 && sobre > 0.006 && sobre < 0.055 && r.nivel <= (ex.cantidad > 0.75 ? 3 : ex.cantidad > 0.5 ? 2 : 1) && (ex.cantidad > 0.33 || r.azar < 0.55) && (ex.lado === 'ambos' || (ex.lado === 'i') === r.x >= 0)) una(r, { largo: ex.largo, volumen: 0, forma: 'abajo', patron: ex.patron ?? pt, tinte: ex.tinte }, 7, true, sobre);
+    }
+    this.cortar(p); this.curvar(c, capas, p);
+  }
+
+  /** Termina cada mechón en el primer corte que cruza. */
+  private cortar(p: Peinado): void { for (const k of p.cortes) this.corte(k, false); }
+  /** Si un corte acortaría algún mechón de los peinados ahora. */
+  cruza(k: Corte): boolean { return this.corte(k, true); }
+  private corte(k: Corte, probar: boolean): boolean {
+    const G = this.caminos, { tope, topeZ } = this.marco;
+      const E = [k.ojo[0], k.ojo[1] + tope, k.ojo[2] + topeZ], a = [0, 1, 2].map((i) => k.a[i] - k.ojo[i]), b = [0, 1, 2].map((i) => k.b[i] - k.ojo[i]), n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nn = n[0] ** 2 + n[1] ** 2 + n[2] ** 2; if (nn < 1e-12) return false;
+      const det = (u: number[], v: number[]) => ((u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2]) / nn;
+      for (const h of this.hebras) {
+        if (k.libres.includes(SECTORES[h.s])) continue; let d0 = 0; const fin = Math.min(h.n, Math.ceil(h.largo / h.paso));
+        for (let i = 0; i <= fin; i++) { const j = h.ini + i * 3, d = (G[j] - E[0]) * n[0] + (G[j + 1] - E[1]) * n[1] + (G[j + 2] - E[2]) * n[2]; if (i && d * d0 <= 0 && d !== d0) { const t = d0 / (d0 - d), X = [0, 1, 2].map((q) => G[j - 3 + q] + (G[j + q] - G[j - 3 + q]) * t - E[q]); if (det(X, b) >= 0 && det(a, X) >= 0) { if (probar) return true; h.largo = Math.min(h.largo, Math.max(0.004, (i - 1 + t) * h.paso)); break; } } d0 = d; }
+      }
+    return false;
+  }
+  /** Puntas hacia adentro o hacia afuera. */
+  private curvar(c: Cuerpo, capas: Capas, p: Peinado): void {
+    const k = p.puntas.curva; if (Math.abs(k) < 0.02 || p.tejido !== 'suelto') return; const G = this.caminos, M = this.afuera, P = c.pos, N = c.normal, Z = 0.07;
+    for (const h of this.hebras) { if (h.largo < 0.09) continue; for (let i = Math.max(1, Math.floor((h.largo - Z) / h.paso)); i <= Math.min(h.n, Math.ceil(h.largo / h.paso)); i++) {
+      const j = h.ini + i * 3, t = Math.max(0, 1 - (h.largo - i * h.paso) / Z), d = k * t * t * 0.045; for (let q = 0; q < 3; q++) G[j + q] += M[j + q] * d; G[j + 1] += Math.abs(k) * t * t * 0.016;
+      const b = c.grilla.cercano(G[j], G[j + 1], G[j + 2], 0.05); if (b >= 0) { const a = b * 3, f = h.capa + capas.alto[b] + AMP[h.patron] - ((G[j] - P[a]) * N[a] + (G[j + 1] - P[a + 1]) * N[a + 1] + (G[j + 2] - P[a + 2]) * N[a + 2]); if (f > 0) for (let q = 0; q < 3; q++) G[j + q] += N[a + q] * f; }
+    } }
+  }
+
+  /** Convierte los mechones peinados en malla: cintas, tirabuzones o cordones, con su color. */
+  tejer(p: Peinado): void {
+    const G = this.caminos, M = this.afuera, X = this.pos, Q = this.normal, U = this.uv, C = this.color, I = this.tri, tej = p.tejido, grueso = 0.7 + p.fibra.grosor * 0.6, fz = p.fibra.frizz; let nv = 0, ni = 0;
+    const tipo = (h: Hebra) => (tej !== 'suelto' ? 2 : h.patron >= RULO ? 1 : 0), filas = (h: Hebra, e: number) => { const t = tipo(h); const v = t === 2 ? 0.0052 : t === 1 ? VUELTA[h.patron] / 7 : h.patron > 1 ? Math.min(0.02, VUELTA[h.patron] / 7) : 0.02; return Math.max(3, Math.min(t === 0 ? 110 : 200, Math.ceil(h.largo / (v * e)))) + 1; }, ancho = (h: Hebra) => [3, 2, 5][tipo(h)];
+    // Si no entra todo, se espacian los puntos de cada mechón: nunca faltan mechones
+    let e = 1; for (let k = 0; k < 6; k++) { let v = 0, t = 0; for (const h of this.hebras) { const f = filas(h, e), a = ancho(h); v += f * a; t += (f - 1) * (a === 5 ? 5 : a - 1) * 6; } if (v <= TOPE_V && t <= TOPE_I) break; e *= Math.max(v / TOPE_V, t / TOPE_I) * 1.04; }
+    const tk = p.tecnica, k2 = rgb(tk.color), cache = new Map<Tinte, [number, number, number][]>(), pinta = (t: Tinte) => { let v = cache.get(t); if (!v) cache.set(t, (v = [rgb(t.raiz), rgb(t.medios), rgb(t.puntas)])); return v; }, rx = p.raya * 0.05;
+    const o = [0, 0, 0], m = [0, 0, 0], tg = [0, 0, 0], S = [0, 0, 0], W = [0, 0, 0], col = [0, 0, 0];
+    this.hebras.forEach((h, hi) => {
+      const f = filas(h, e), t = tipo(h), A = ancho(h), { r } = h, [c0, c1, c2] = pinta((h.ext ? p.extensiones.tinte : p.sectores[SECTORES[h.s]].tinte) ?? p.tinte), v0 = nv, tono = 0.9 + r.azar * 0.2, amp = AMP[h.patron], vuelta = Math.max(VUELTA[h.patron] * (1 + (r.azar2 - 0.5) * (0.12 + fz * 0.5)), (h.largo * 6) / f);
+      const mechon = p.mechones.findLast((k) => Math.hypot(k.raiz[0] - r.x, k.raiz[1] - r.y, k.raiz[2] - r.z) < k.radio), km = mechon ? rgb(mechon.color) : k2, mano = r.azar2 > 0.5 ? 1 : -1, fase = t === 0 ? Math.floor(r.azar * 4) * 0.5 + r.x * 22 + r.y * 9 : r.azar * 6.283;
+      const elegida = tk.tipo === 'mechas' || tk.tipo === 'balayage' ? r.azar2 < 0.12 + tk.cantidad * 0.6 : tk.tipo === 'moneyPiece' ? h.s < 5 && r.z > 0.139 - 0.075 - tk.cantidad * 0.03 && Math.abs(r.x) > 0.012 - tk.cantidad * 0.01 && r.y > 1.659 + 0.04 : tk.tipo === 'mitades' ? r.x > rx : false;
+      const w0 = t === 0 ? (h.largo < 0.09 ? 0.0062 : p.fibra.densidad < 0.4 ? 0.0115 : 0.0092) * grueso * (0.85 + r.azar * 0.3) : t === 1 ? vuelta * (h.patron > 8 ? 0.34 : 0.27) * grueso : (tej === 'locs' ? 0.0056 : 0.005) * grueso, variante = Math.floor(r.azar * 4), vFin = h.largo < 0.09 ? 0.95 : 0.35 + p.puntas.desfilado * 0.57;
+      for (let i = 0; i < f; i++) {
+        const u = i / (f - 1), s = u * h.largo, g = Math.min(h.n - 1e-6, s / h.paso), a = Math.floor(g), b = g - a, ja = h.ini + a * 3, jb = Math.min(ja + 3, h.ini + h.n * 3), jz = Math.max(h.ini, ja - 3), jd = Math.min(jb + 3, h.ini + h.n * 3);
+        for (let q = 0; q < 3; q++) { const p0 = G[jz + q], p1 = G[ja + q], p2 = G[jb + q], p3 = G[jd + q]; o[q] = p1 + 0.5 * b * (p2 - p0 + b * (2 * p0 - 5 * p1 + 4 * p2 - p3 + b * (3 * (p1 - p2) + p3 - p0))); m[q] = M[ja + q] + (M[jb + q] - M[ja + q]) * b; tg[q] = (p2 - p0) * (1 - b) + (p3 - p1) * b; }
+        let l = Math.hypot(tg[0], tg[1], tg[2]) || 1; tg[0] /= l; tg[1] /= l; tg[2] /= l; S[0] = tg[1] * m[2] - tg[2] * m[1]; S[1] = tg[2] * m[0] - tg[0] * m[2]; S[2] = tg[0] * m[1] - tg[1] * m[0]; l = Math.hypot(S[0], S[1], S[2]); if (l < 0.05) { S[0] = tg[2]; S[1] = 0; S[2] = -tg[0]; l = Math.hypot(S[0], S[2]) || 1; } S[0] /= l; S[1] /= l; S[2] /= l; W[0] = S[1] * tg[2] - S[2] * tg[1]; W[1] = S[2] * tg[0] - S[0] * tg[2]; W[2] = S[0] * tg[1] - S[1] * tg[0];
+        // ---- Color: raíz, medios y puntas; después la técnica y los mechones pintados ----
+        const z1 = suave(0.06, 0.4, u), z2 = suave(0.5, 0.95, u); const x = mechon ? 0 : elegida ? (tk.tipo === 'balayage' ? suave(0.2, 0.7, u) : tk.tipo === 'mitades' ? 1 : suave(0.0, 0.08, u)) : 0; for (let q = 0; q < 3; q++) { let v = c0[q] + (c1[q] - c0[q]) * z1; v += (c2[q] - v) * z2; col[q] = Math.min(255, (v + (k2[q] - v) * x) * tono); } if (mechon) for (let q = 0; q < 3; q++) col[q] = Math.min(255, km[q] * tono);
+        let ao = (0.62 + 0.38 * Math.min(1, h.alto * 1.3 + (h.ext ? 0 : 0.12))) * (0.72 + 0.28 * Math.min(1, s / 0.05));
+        if (t === 0) {
+          const am = amp * suave(0.04, 0.2, s) * (1 + fz * 0.4), w = (s * 6.283) / vuelta + fase, sn = Math.sin(w), cs = Math.cos(w), wd = w0 * (h.ext ? 1.35 : 1) * (0.2 + 0.8 * Math.min(1, s / 0.014)) * (0.7 + 0.5 * Math.min(1, u * 4)) * (1 - 0.4 * p.puntas.desfilado * u * u), ff = fz * 0.004 * Math.sin(s * 190 + r.azar * 40) * u;
+          for (let k = 0; k < 3; k++) { const a1 = k - 1, cv = (1 - a1 * a1) * wd * 0.3; for (let q = 0; q < 3; q++) { X[(nv + k) * 3 + q] = o[q] + S[q] * (a1 * wd + sn * am + ff) + W[q] * (cv + (0.5 + 0.5 * cs) * am * 0.8); Q[(nv + k) * 3 + q] = m[q] + S[q] * (a1 * 0.4 + cs * am * 45) - tg[q] * sn * am * 25; } U[(nv + k) * 2] = (variante + (k / 2) * 0.96 + 0.02) / 4; U[(nv + k) * 2 + 1] = u * vFin; }
+        } else if (t === 1) {
+          const w = mano * ((s * 6.283) / vuelta) + fase + fz * 1.6 * Math.sin(s * 70 + r.azar * 30), ra = Math.min(amp, 0.0008 + s * 0.36) * (h.bola || h.patron > 8 ? 1 + Math.min(1.3, s * 11) : 1 - 0.3 * u * u) * (1 + fz * 0.35 * Math.sin(s * 230 + r.azar2 * 50)), cs = Math.cos(w), sn = Math.sin(w); const suelta = h.bola || h.patron > 8 ? 0.3 : 1; ao *= 1 - (0.24 - 0.24 * sn) * (0.5 + 0.5 * suelta);
+          for (let k = 0; k < 2; k++) { const d = (k * 2 - 1) * w0; for (let q = 0; q < 3; q++) { const rad = S[q] * cs + W[q] * sn; X[(nv + k) * 3 + q] = o[q] + rad * ra + tg[q] * (s < 0.004 ? 0 : d); Q[(nv + k) * 3 + q] = rad * (0.3 + 0.55 * suelta) + m[q] * (0.95 - 0.5 * suelta) + tg[q] * (k * 2 - 1) * 0.3; } U[(nv + k) * 2] = (variante + 0.12 + k * 0.76) / 4; U[(nv + k) * 2 + 1] = 0.02 + u * 0.3; }
+        } else {
+          const vv = tej === 'trenzas' ? 0.0155 : tej === 'twists' ? 0.013 : 0.03, ph = (s * 3.1416) / vv;
+          for (let k = 0; k < 5; k++) { const an = (k / 5) * 6.283, cs = Math.cos(an), sn = Math.sin(an), bulto = tej === 'trenzas' ? Math.abs(Math.sin(ph + (cs > 0 ? 0 : 1.57))) : tej === 'twists' ? Math.abs(Math.sin(ph + an)) : 0.6 + 0.4 * Math.sin(ph * 1.7 + r.azar * 30 + an), rr = w0 * (0.72 + 0.42 * bulto) * (u > 0.94 ? 1 - (u - 0.94) * 11 : 1) * (tej === 'locs' ? 1 : 1 - u * 0.25); for (let q = 0; q < 3; q++) { const rad = S[q] * cs * 1.15 + W[q] * sn * 0.9; X[(nv + k) * 3 + q] = o[q] + rad * rr; Q[(nv + k) * 3 + q] = rad + m[q] * 0.3 + tg[q] * Math.cos(ph + (cs > 0 ? 0 : 1.57)) * 0.5; } U[(nv + k) * 2] = (variante + 0.3 + (k / 5) * 0.4) / 4; U[(nv + k) * 2 + 1] = 0.02 + ((s * 6) % 0.2); C[(nv + k) * 4 + 3] = 255 * ao * (0.45 + 0.55 * bulto); }
+        }
+        for (let k = 0; k < A; k++) { const q = (nv + k) * 4; C[q] = col[0]; C[q + 1] = col[1]; C[q + 2] = col[2]; const y = (nv + k) * 3 + 1; if (X[y] < 0.001) X[y] = 0.001; if (t !== 2) C[q + 3] = 255 * ao; this.de[nv + k] = hi; }
+        nv += A;
+      }
+      for (let i = 0; i < f - 1; i++) for (let k = 0; k < (A === 5 ? 5 : A - 1); k++) { const a = v0 + i * A + k, b = v0 + i * A + ((k + 1) % A); I[ni++] = a; I[ni++] = b; I[ni++] = a + A; I[ni++] = b; I[ni++] = b + A; I[ni++] = a + A; }
+    });
+    this.vertices = nv; this.indices = ni;
+  }
+  generar(c: Cuerpo, capas: Capas, p: Peinado, ropa: Obstaculo | null = null): void { this.peinar(c, capas, p, ropa); this.tejer(p); }
+  /** Raíz del mechón al que pertenece un vértice, en la cabeza de referencia. */
+  raizDe(v: number): [number, number, number] { const { r } = this.hebras[this.de[v]]; return [r.x, r.y, r.z]; }
+  /** Distancia de un vértice a la raíz de su mechón, para pruebas. */
+  dist(v: number): number { const j = this.hebras[this.de[v]].ini, G = this.caminos, X = this.pos; return Math.hypot(X[v * 3] - G[j], X[v * 3 + 1] - G[j + 1], X[v * 3 + 2] - G[j + 2]); }
+  /** Mechones con su sector y la altura a la que terminan, para pruebas. */
+  puntas(): { sector: number; ext: boolean; x: number; y: number }[] { return this.hebras.map((h) => { const j = h.ini + Math.min(h.n, Math.round(h.largo / h.paso)) * 3; return { sector: h.s, ext: h.ext, x: this.caminos[j], y: this.caminos[j + 1] }; }); }
+}

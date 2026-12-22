@@ -1,10 +1,10 @@
 /** Todos los materiales escriben color y, aparte, normal + zona para dibujar la línea. */
 export const vertice = /* glsl */ `
-out vec2 vUv; out vec3 vN; out vec3 vV; out vec4 vC; out vec3 vP; out vec3 vK; out float vCasco; out float vZona;
-in vec4 color; in vec3 canon; in float cascoV; in float zonaV;
+out vec2 vUv; out vec3 vN; out vec3 vV; out vec4 vC; out vec3 vP; out vec3 vK; out float vZona;
+in vec4 color; in vec3 canon; in float zonaV;
 uniform float capa;
 void main() {
-  vUv = uv; vC = color; vP = position; vK = canon; vCasco = cascoV; vZona = zonaV;
+  vUv = uv; vC = color; vP = position; vK = canon; vZona = zonaV;
   vN = normalize(normalMatrix * normal);
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   vV = -mv.xyz;
@@ -17,8 +17,9 @@ export const fragmento = /* glsl */ `
 precision highp float;
 layout(location = 0) out vec4 oColor;
 layout(location = 1) out vec4 oLinea;
-in vec2 vUv; in vec3 vN; in vec3 vV; in vec4 vC; in vec3 vP; in vec3 vK; in float vCasco; in float vZona;
-uniform sampler2D mapa, tinta, relieve; uniform float hayRelieve, fuerza, difuso; uniform vec3 base2, seleccion; uniform vec4 interior; uniform float casco; uniform vec3 pelos[3];
+in vec2 vUv; in vec3 vN; in vec3 vV; in vec4 vC; in vec3 vP; in vec3 vK; in float vZona;
+uniform sampler2D mapa, tinta, relieve; uniform float hayRelieve, fuerza, difuso; uniform vec3 base2, seleccion; uniform vec4 interior; 
+uniform vec3 pelos[8]; uniform float linea[10], cobertura[8]; uniform vec4 corona; // corona: raya, degradé, brillo del pelo
 uniform vec3 base; uniform vec3 labios; uniform vec3 parpado;
 uniform float zona, satinado; uniform mat4 giroCuerpo;
 // Variante C "Editorial", elegida en la Fase 2
@@ -27,6 +28,12 @@ uniform float textura;
 #ifdef PIEL
 // Cejas trazadas sobre la piel: x altura, y grosor, z arco, w inclinación · x largo, y separación, z densidad, w remate
 uniform vec4 cejaA[2], cejaB[2]; uniform vec3 colorCeja; uniform vec4 cara; // rubor, altura del rubor, brillo, ojera (sin uso)
+#endif
+#ifdef PIEL
+// Cuero cabelludo, con la misma cuenta que siembra los mechones en pelo.ts
+const float LA[10] = float[10](0.0, 14.0, 28.0, 46.0, 62.0, 82.0, 98.0, 112.0, 140.0, 180.0);
+float sobreLinea(vec3 k) { float a = degrees(abs(atan(k.x, k.z - .0389))), h = linea[9]; for (int i = 1; i < 10; i++) if (a <= LA[i]) { h = mix(linea[i - 1], linea[i], smoothstep(0.0, 1.0, (a - LA[i - 1]) / (LA[i] - LA[i - 1])) * .3 + .7 * (a - LA[i - 1]) / (LA[i] - LA[i - 1])); break; } return k.y - 1.65925 - h; }
+int sectorDe(vec3 k, float sb) { float a = degrees(abs(atan(k.x, k.z - .0389))); if (k.z > .0809 && k.y > 1.7193 && abs(k.x) < .052) return k.x > .017 ? 0 : k.x < -.017 ? 2 : 1; if (a > 72.0 && sb < .032) return 7; if (k.y > 1.7543) return 5; return a > 118.0 ? 6 : k.x >= 0.0 ? 3 : 4; }
 #endif
 #ifdef OJO
 uniform vec3 irisC[2], irisB[2], irisS[2], esclera[2]; uniform vec4 irisA[2], irisD[2]; // pupila, iris, brillo, velo · sector: ancho, giro
@@ -98,7 +105,7 @@ void main() {
   float ao = vC.a, det = mix(1.0, t.r * 2.0, textura);
 #ifdef PELO
   if (t.a < .45) discard;
-  vec3 base = pelos[int(vC.r * 2.0 + .5)];
+  vec3 base = vC.rgb;
   float hebra = t.r * 2.0;
   float luz = (dot(N, L) * .5 + .5) * mix(.55, 1.0, ao) + (hebra - 1.0) * .28;
   float s1 = banda(luz, .52), s2 = banda(luz, .30);
@@ -107,12 +114,19 @@ void main() {
   // Brillo en franja que sigue la cabeza, cortado por las hebras
   float fr = N.y * .9 + (hebra - 1.0) * .55;
   float br = smoothstep(.26, .26 + borde + .05, fr) * (1.0 - smoothstep(.52, .52 + borde + .08, fr));
-  col = mix(col, cla, br * brillo * .75 * s1);
+  col = mix(col, cla, br * brillo * corona.z * 1.5 * s1);
   col = mix(col, base * hebra, degradado * .6);
 #else
   float nl = dot(N, L) * .5 + .5;
 #ifdef PIEL
-  float tapa = smoothstep(.35, .75, vCasco) * casco, luz = mix(nl * mix(.62, 1.0, ao), .62, tapa * .8); det = mix(det, 1.0, tapa);
+  float tapa = 0.0; vec3 colorTapa = vec3(0.0);
+  if (vK.y > 1.53 && vK.z < 1.5 && !(abs(vK.x) > .078 && vK.y < 1.673 && vK.z > .004 && vK.z < .069)) {
+    float sb = sobreLinea(vK); int s = sectorDe(vK, sb); float cob = cobertura[s], pelito = ruido(vec2(atan(vK.x, vK.z - .0389) * 150.0 + sb * 210.0, sb * 260.0)) * .5 + .5 * ruido(vec2(atan(vK.x, vK.z - .0389) * 90.0 - sb * 60.0, sb * 300.0 + 7.0));
+    if (s > 2 && s != 5) cob *= mix(1.0, smoothstep(.002, .072, sb), corona.y);
+    tapa = smoothstep(-.35, .9, sb / .008 + (pelito - .5) * 1.7) * cob; tapa *= mix(.8 + .4 * pelito, 1.0, smoothstep(.6, .95, cob)); tapa = min(tapa, .97); colorTapa = pelos[s];
+    tapa *= 1.0 - .75 * (1.0 - smoothstep(.0008, .0018, abs(vK.x - corona.x + (pelito - .5) * .0012))) * step(.03, vK.z);
+  }
+  float luz = mix(nl * mix(.62, 1.0, ao), .57 + .1 * nl, smoothstep(.0, .5, tapa)); det = mix(det, 1.0, tapa);
   float s1 = banda(luz, .56), s2 = banda(luz, .36);
   vec3 b = base;
   vec4 tt = texture(tinta, vUv); vec2 k2 = vec2(abs(vK.x), vK.y); int o = vK.x >= 0.0 ? 0 : 1;
@@ -122,7 +136,7 @@ void main() {
   float sup = smoothstep(interior.x, interior.x + .002, vK.y) * smoothstep(interior.y + .002, interior.y, vK.y + abs(vK.x) * -.12 );
   float inf = smoothstep(interior.z + abs(vK.x) * .55, interior.z + abs(vK.x) * .55 + .002, vK.y) * smoothstep(interior.w + .002, interior.w, vK.y);
   float seg = bz * max(sup, inf); b = mix(b, mix(base, vec3(.93, .86, .82), .5), seg);
-  b = mix(b, pelos[vK.x > .018 ? 1 : 2] * 1.1, tapa);
+  b = mix(b, colorTapa * .92, tapa);
   // Rubor: mancha en diagonal sobre el pómulo
   if (vK.z > .05 && vK.z < 1.0) { vec2 c = k2 - vec2(.046, 1.632 + cara.y * .010); c = vec2(c.x * .90 + c.y * .44, -c.x * .44 + c.y * .90); b = mix(b, b * vec3(1.10, .68, .66) + vec3(.03, 0, .005), (.24 + cara.x * .30) * exp(-dot(c * vec2(48.0, 78.0), c * vec2(48.0, 78.0)))); }
   b = mix(b, parpado, clamp(vC.g * 1.1, 0.0, 1.0) * .42);
@@ -191,7 +205,7 @@ uniform vec2 paso; uniform float cerca, lejos; const float linea = .4, lineaColo
 float prof(vec2 u) { float z = texture(tProf, u).r * 2.0 - 1.0; return 2.0 * cerca * lejos / (lejos + cerca - z * (lejos - cerca)); }
 void main() {
   vec4 c = texture(tColor, vUv); vec4 n0 = texture(tLinea, vUv); float d0 = prof(vUv);
-  float e = 0.0; vec3 osc = c.rgb;
+  float e = 0.0, solo = 0.0; vec3 osc = c.rgb, vec1 = c.rgb;
   for (int i = 0; i < 8; i++) {
     float g = float(i) * .7853982; vec2 u = vUv + vec2(cos(g), sin(g)) * paso;
     vec4 n = texture(tLinea, u); float d = prof(u);
@@ -203,9 +217,11 @@ void main() {
     if (max(n0.a, n.a) < .25 && min(n0.a, n.a) > .15) p *= .3;
     // El pelo ya trae hebras: solo silueta
     if (n0.a > .55 && n0.a < .65 && n.a > .55 && n.a < .65) { p *= .55; k = 0.0; }
-    e += max(max(z, p), k); vec4 cv = texture(tColor, u);
+    e += max(max(z, p), k); vec4 cv = texture(tColor, u); solo += step(.02, abs(n.a - n0.a)); if (i == 0) vec1 = cv.rgb;
     if (n.a > .02) osc = min(osc, cv.rgb);
   }
+  // Un píxel suelto rodeado por otra cosa es una costura de la malla, no un borde
+  if (solo > 7.5 && c.a > .99) { o = vec4(vec1, c.a); return; }
   e = smoothstep(.12, .5, e / 8.0) * linea;
   vec3 tinta = mix(vec3(.055, .035, .045), osc * .42, lineaColor);
   o = vec4(c.rgb * (1.0 - e) + tinta * e, c.a * (1.0 - e) + e);

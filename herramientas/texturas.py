@@ -12,7 +12,21 @@ p=Image.open(f'{SYS}/skins/young_african_female/young_darkskinned_female_diffuse
 p=p.filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.GaussianBlur(2.5)); G=gris(lum(p))
 # Segunda piel: el torso y las piernas quedan de tono plano, sin detalle anatómico
 m=Image.new('L',(2048,2048),255); m.paste(0,(0,0,1260,1700)); m=np.asarray(m.filter(ImageFilter.GaussianBlur(12)))/255.
-Image.fromarray((128*(1-m)+G*m).astype('uint8')).resize((1024,1024),Image.LANCZOS).save(f'{OUT}/piel.webp',quality=88)
+G=128*(1-m)+G*m
+# El rapado que trae la foto se borra: el pelo del juego lo dibuja el motor. Se inunda desde el cráneo y se rellena con la piel de alrededor
+def suavizar(x,r):
+    for _ in 0,1:
+        for e in 0,1: c=np.cumsum(np.pad(x.astype(float),[(r+1,r) if k==e else (0,0) for k in (0,1)],mode='edge'),axis=e); n=x.shape[e]; x=(np.take(c,range(2*r+1,2*r+1+n),e)-np.take(c,range(n),e))/(2*r+1)
+    return x
+chico=np.asarray(Image.fromarray(G.astype('uint8')).resize((512,512),Image.BOX)).astype(float); chico=suavizar(chico,2)<112; chico[:,:300]=False; chico[430:]=False
+pelo=np.zeros((512,512),bool); pelo[180,350]=pelo[340,350]=True
+while True:
+    n=pelo.copy(); n[1:]|=pelo[:-1]; n[:-1]|=pelo[1:]; n[:,1:]|=pelo[:,:-1]; n[:,:-1]|=pelo[:,1:]; n&=chico
+    if (n==pelo).all(): break
+    pelo=n
+w=np.asarray(Image.fromarray((pelo*255).astype('uint8')).resize((2048,2048),Image.BILINEAR).filter(ImageFilter.MaxFilter(41)).filter(ImageFilter.GaussianBlur(9)))/255.; w=np.clip(w*1.25,0,1)
+mano=suavizar((G>158).astype(float),3)>.05; w[1500:]*=~mano[1500:]; libre=((w<.02)&(G<150)&(G>112)).astype(float); relleno=(suavizar(G*libre,60)+128*.02)/(suavizar(libre,60)+.02); G=G*(1-w)+relleno*w
+Image.fromarray(G.astype('uint8')).resize((1024,1024),Image.LANCZOS).save(f'{OUT}/piel.webp',quality=88)
 def con_alfa(src,n,t,c=1.0):
     im=Image.open(src).convert('RGBA').resize((t,t),Image.LANCZOS); a=np.asarray(im)[...,3]; L=lum(im); g=gris(L,c,np.median(L[a>128])); guardar(g,g*0,a,n)
 con_alfa(f'{SYS}/eyelashes/eyelashes02/eyelashes02.png','pestanas',512)

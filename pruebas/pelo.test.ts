@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs'; import { test } from 'node:test';
+import { Grilla } from '../src/cuerpo/grilla.ts'; import { caraAlAzar, semilla } from '../src/cuerpo/controles.ts'; import { ojosAlAzar, peloAlAzar, pielAlAzar, velloAlAzar } from '../src/nucleo/azar.ts'; import { INICIAL, recuperar, validar } from '../src/nucleo/estado.ts';
+import { editarSectores, maximo, mismaForma, PEINADO, ponerEstilo, SECTORES, validarPeinado, type Corte, type Peinado } from '../src/pelo/peinado.ts'; import { obstaculoDe, Pelo, type Obstaculo } from '../src/pelo/pelo.ts';
+import { Capas, EN_SU_LUGAR } from '../src/prendas/prenda.ts'; import { catalogo, cuerpo, CUERPOS, prenda } from './comun.ts';
+const c = cuerpo(), pelo = new Pelo(c), estilos = JSON.parse(readFileSync(new URL('../contenido/pelos.json', import.meta.url), 'utf8')) as { id: string; nombre: string; tipo: string; peinado: unknown }[], de = (id: string) => validarPeinado(estilos.find((e) => e.id === id)!.peinado)!;
+function vestir(ids: string[]): [Capas, Obstaculo | null] {
+  const k = new Capas(), l = ids.map((id) => { const f = catalogo.find((x) => x.id === id)!, p = prenda(id, c); p.ajustar(c, f.tela.asentar); p.colocar(c, k, { id, ...EN_SU_LUGAR, color: '#ffffff' }, f.tela); k.sumar(p, c, f.tela); return p; }); return [k, obstaculoDe(l, c, new Grilla())];
+}
+/** Porcentaje de puntos del pelo metidos más de 1,5 mm en la piel o en la ropa. El primer centímetro nace del cráneo y no cuenta. */
+function metidos(o: Obstaculo | null): { piel: number; ropa: number; piso: number } {
+  let piel = 0, ropa = 0, piso = 0; const X = pelo.pos, hondo = (P: Float32Array, N: Float32Array, a: number, i: number) => (X[i] - P[a]) * N[a] + (X[i + 1] - P[a + 1]) * N[a + 1] + (X[i + 2] - P[a + 2]) * N[a + 2];
+  for (let v = 0; v < pelo.vertices; v++) {
+    const i = v * 3, [x, y, z] = [X[i], X[i + 1], X[i + 2]]; assert.ok(Number.isFinite(x + y + z + pelo.normal[i] + pelo.normal[i + 1] + pelo.normal[i + 2])); if (y < -0.002) piso++; if (pelo.dist(v) < 0.012) continue;
+    const b = c.grilla.cercano(x, y, z, 0.05) * 3; if (b >= 0 && hondo(c.pos, c.normal, b, i) < -0.0015) piel++;
+    if (o && y < pelo.marco.oy - 0.1) { const a = o.grilla.cercano(x, y, z, 0.03) * 3; if (a >= 0) { const h = hondo(o.pos, o.normal, a, i); if (h < -0.0015 && (x - o.pos[a]) ** 2 + (y - o.pos[a + 1]) ** 2 + (z - o.pos[a + 2]) ** 2 - h * h < 2e-4) ropa++; } }
+  }
+  const n = Math.max(1, pelo.vertices) / 100; return { piel: piel / n, ropa: ropa / n, piso };
+}
+for (const [nombre, m] of Object.entries(CUERPOS)) test(`ningún estilo atraviesa cabeza, hombros, ropa ni piso: ${nombre}`, () => {
+  c.calcular(m); let pp = 0, pr = 0;
+  for (const ropa of [['jean', 'remera'], ['vestido']]) { const [k, o] = vestir(ropa); for (const e of estilos) { pelo.generar(c, k, validarPeinado(e.peinado)!, o); const q = metidos(o); pp = Math.max(pp, q.piel); pr = Math.max(pr, q.ropa); assert.ok(q.piel < 0.5 && q.ropa < 0.3 && !q.piso, `${e.id} con ${ropa}: ${JSON.stringify(q)}`); } }
+  console.log(`   peor estilo: ${pp.toFixed(2)} % en la piel, ${pr.toFixed(2)} % en la ropa`);
+});
+test('el pedido de la sección 6: flequillo de un lado, un costado al hombro, el otro a la cintura y extensiones', () => {
+  for (const m of [CUERPOS.base, CUERPOS.alta, CUERPOS.baja]) {
+    c.calcular(m); const [k, o] = vestir(['vestido']), p = de('asimetrico'); pelo.generar(c, k, p, o); const L = pelo.puntas(), oy = pelo.marco.oy, media = (f: (h: (typeof L)[number]) => boolean) => { const l = L.filter(f).map((h) => oy - h.y).sort((a, b) => a - b); assert.ok(l.length > 5); return l[l.length >> 1]; }, en = (s: string) => SECTORES.indexOf(s as 'nuca');
+    const flecos = L.filter((h) => h.sector < 3 && oy - h.y < 0.03); assert.ok(flecos.filter((h) => h.x > 0).length > flecos.length * 0.8, 'el flequillo cae de un solo lado');
+    const corto = media((h) => h.sector === en('ladoI') && !h.ext), largo = media((h) => h.sector === en('ladoD') && !h.ext), ext = media((h) => h.ext); assert.ok(corto > 0.15 && corto < 0.3, `hombro ${corto}`); assert.ok(largo > 0.5 && largo < 0.68, `cintura ${largo}`); assert.ok(ext > largo, `extensiones ${ext}`);
+  }
+});
+test('del rapado al piso: el largo llega y el pelo se acuesta sin cruzarlo', () => { c.calcular({}); const [k, o] = vestir(['jean', 'remera']); for (const largo of [0, 0.003, 0.02, 0.3, 1.7]) { const p = editarSectores(PEINADO, SECTORES, { largo, forma: 'abajo' }); pelo.generar(c, k, p, o); const q = metidos(o); assert.ok(q.piel < 0.5 && q.ropa < 0.4 && !q.piso, `${largo}: ${JSON.stringify(q)}`); if (largo < 0.006) assert.equal(pelo.indices, 0); if (largo === 1.7) { assert.ok(Math.min(...pelo.puntas().map((h) => h.y)) < 0.05); for (const s of SECTORES) assert.ok(p.sectores[s].largo <= maximo(s)); } } });
+test('la tijera corta lo que cruza la línea, solo en las partes elegidas', () => {
+  c.calcular({}); const p = de('lacio_largo'), capas = new Capas(); pelo.generar(c, capas, p); const { tope, topeZ } = pelo.marco, y = 1.3 - tope, corte: Corte = { ojo: [0, y, 3 - topeZ], a: [-1, y, -topeZ], b: [1, y, -topeZ], libres: [] }, antes = pelo.puntas(); assert.ok(pelo.cruza(corte)); assert.ok(!pelo.cruza({ ...corte, a: [0.5, y, -topeZ] }), 'una línea al costado no toca nada');
+  pelo.generar(c, capas, { ...p, cortes: [corte] }); assert.ok(pelo.puntas().every((h) => h.y > 1.285), 'todo termina en la línea');
+  const lado = SECTORES.indexOf('ladoI'); pelo.generar(c, capas, { ...p, cortes: [{ ...corte, libres: ['ladoI'] }] }); pelo.puntas().forEach((h, i) => { if (h.sector === lado) assert.equal(h.y, antes[i].y); else assert.ok(h.y > 1.285); });
+  // Cambiar el largo de una parte la libera del corte; liberadas todas, el corte desaparece
+  const q = editarSectores({ ...p, cortes: [corte] }, ['nuca'], { largo: 0.5 }); assert.deepEqual(q.cortes[0].libres, ['nuca']); assert.equal(editarSectores(q, SECTORES, { largo: 0.5 }).cortes.length, 0); assert.equal(editarSectores(q, SECTORES, { volumen: 1 }).cortes.length, 1);
+});
+test('color: por partes, mitades y mechón pintado; pintar no mueve el pelo', () => {
+  c.calcular({}); const capas = new Capas(), p: Peinado = { ...de('lacio_largo'), tinte: { raiz: '#000000', medios: '#000000', puntas: '#000000' } }; pelo.generar(c, capas, p); const pos = pelo.pos.slice(0, pelo.vertices * 3), rojos = () => { let n = 0, mal = 0; for (let v = 0; v < pelo.vertices; v++) if (pelo.color[v * 4] > 150) { n++; if (pelo.raizDe(v)[0] <= p.raya * 0.05) mal++; } return [n / pelo.vertices, mal]; }; assert.equal(rojos()[0], 0);
+  const mitad: Peinado = { ...p, tecnica: { tipo: 'mitades', color: '#ff0000', cantidad: 1 } }; assert.ok(mismaForma(p, mitad)); pelo.tejer(mitad); assert.deepEqual(pelo.pos.slice(0, pelo.vertices * 3), pos); const [n, mal] = rojos(); assert.ok(n > 0.35 && n < 0.65 && mal === 0);
+  const uno: Peinado = { ...p, mechones: [{ raiz: pelo.raizDe(5000), radio: 0.014, color: '#ff0000' }] }; pelo.tejer(uno); assert.ok(rojos()[0] > 0.001 && rojos()[0] < 0.1); assert.ok(pelo.color[5000 * 4] > 150); assert.ok(!mismaForma(p, editarSectores(p, ['nuca'], { largo: 0.2 })));
+});
+test('catálogo: 15 estilos o más, de los cuatro tipos, válidos y sin perder datos al guardarlos', () => { assert.ok(estilos.length >= 15); assert.equal(new Set(estilos.map((e) => e.id)).size, estilos.length); const patrones = new Set<number>(); for (const e of estilos) { const p = validarPeinado(e.peinado)!; assert.ok(p, e.id); patrones.add(Math.floor(p.fibra.patron / 3)); assert.deepEqual(validarPeinado(JSON.parse(JSON.stringify(p))), p); assert.ok(readFileSync(new URL(`../public/f3/pelo_${e.id}.webp`, import.meta.url)).length > 500); assert.equal(ponerEstilo(PEINADO, e.peinado).tinte, PEINADO.tinte); } assert.equal(patrones.size, 4, 'lacio, ondulado, rizado y afro'); });
+test('el pelo guardado en la Fase 6 se abre; un dato roto se limita', () => {
+  const q = (largo: number, color: string) => ({ largo, volumen: 0.5, onda: 1, color }), v = JSON.stringify({ version: 3, cuerpo: {}, candados: [], piel: '#c08060', pelo: { flequillo: q(0.1, '#111111'), izquierda: q(0.3, '#222222'), derecha: q(0.6, '#333333') }, puestas: [], tatuajes: [] }), p = recuperar({ getItem: () => v })!; assert.equal(p.pelo.sectores.ladoD.tinte?.raiz, '#333333'); assert.ok(p.pelo.sectores.ladoD.largo > p.pelo.sectores.ladoI.largo);
+  const r = validarPeinado({ ...PEINADO, raya: 99, tejido: 'x', sectores: { nuca: { largo: 1e9, patron: 40 } }, cortes: [{ ojo: [0, 0] }, 3], mechones: new Array(500).fill({ raiz: [0, 0, 0], color: '#ffffff', radio: 9 }) })!; assert.equal(r.raya, 1); assert.equal(r.tejido, 'suelto'); assert.equal(r.sectores.nuca.largo, 1.7); assert.equal(r.sectores.nuca.patron, 11); assert.equal(r.cortes.length, 0); assert.equal(r.mechones.length, 60); assert.equal(validarPeinado(null), null);
+});
+test('100 pelos al azar entran en memoria y no se meten en la piel', () => { c.calcular({}); const capas = new Capas(); for (let s = 1; s <= 100; s++) { const p = peloAlAzar(semilla(s), estilos); assert.deepEqual(validarPeinado(p), p); pelo.generar(c, capas, p); if (s % 5 === 0) assert.ok(metidos(null).piel < 0.6, `semilla ${s}`); } });
+test('lo más pesado posible no se pasa de la memoria reservada', () => { c.calcular({}); for (const tejido of ['suelto', 'trenzas'] as const) for (const patron of [3, 8, 11]) { const p: Peinado = { ...editarSectores(PEINADO, SECTORES, { largo: 1.7, patron: null }), tejido, fibra: { patron, grosor: 1, densidad: 1, frizz: 1, brillo: 1 }, extensiones: { lado: 'ambos', largo: 1.7, cantidad: 1, patron: null, tinte: null } }; pelo.generar(c, new Capas(), p); assert.ok(pelo.vertices <= 150000 && pelo.indices <= 660000 && pelo.vertices > 0); let m = 0; for (let i = 0; i < pelo.indices; i++) m = Math.max(m, pelo.tri[i]); assert.ok(m < pelo.vertices); } });
+test('1000 personajes al azar sobreviven idénticos a guardar y abrir', () => { for (let s = 1; s <= 1000; s++) { const r = semilla(s), k = caraAlAzar(r), p = { ...INICIAL, cuerpo: k.forma, piel: pielAlAzar(r, k), ojos: ojosAlAzar(r, k.hondo, true), tonos: velloAlAzar(r, k.hondo), pelo: peloAlAzar(r, estilos) }; assert.deepEqual(validar(JSON.parse(JSON.stringify(p))), p, `semilla ${s}`); } });
