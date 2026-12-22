@@ -1,0 +1,35 @@
+{
+  "formas": [
+    {"id": "cuadrada", "nombre": "Cuadrada", "desde": 0, "perfil": [[0, 1], [0.97, 1], [1, 0.95]]},
+    {"id": "squoval", "nombre": "Cuadrada suave", "desde": 0, "perfil": [[0, 1], [0.8, 1], [0.93, 0.93], [1, 0.7]]},
+    {"id": "redonda", "nombre": "Redonda", "desde": 0, "perfil": [[0, 1], [0.55, 0.98], [0.75, 0.86], [0.9, 0.6], [1, 0.05]], "minimo": 0.75},
+    {"id": "ovalada", "nombre": "Ovalada", "desde": 0.2, "perfil": [[0, 1], [0.4, 0.98], [0.65, 0.85], [0.85, 0.58], [1, 0.04]]},
+    {"id": "almendra", "nombre": "Almendra", "desde": 0.35, "perfil": [[0, 1], [0.3, 0.95], [0.6, 0.75], [0.85, 0.42], [1, 0.04]]},
+    {"id": "stiletto", "nombre": "Stiletto", "desde": 0.35, "perfil": [[0, 1], [0.25, 0.9], [0.6, 0.55], [1, 0.02]]},
+    {"id": "bailarina", "nombre": "Bailarina", "desde": 0.35, "perfil": [[0, 1], [0.3, 0.94], [0.97, 0.55], [1, 0.5]]},
+    {"id": "pincel", "nombre": "Pincel labial", "desde": 0, "perfil": [[0, 1], [0.95, 0.96], [1, 0.9]], "sesgo": 0.45},
+    {"id": "flecha", "nombre": "Punta de flecha", "desde": 0, "perfil": [[0, 1], [0.6, 1], [0.8, 0.5], [1, 0.02]]},
+    {"id": "montana", "nombre": "Montaña corta", "desde": 0.2, "perfil": [[0, 1], [0.5, 0.94], [0.8, 0.5], [1, 0.04]]},
+    {"id": "abanico", "nombre": "Abanico", "desde": 0.3, "perfil": [[0, 1], [0.4, 1.05], [0.97, 1.42], [1, 1.38]]},
+    {"id": "filo", "nombre": "Con filo al medio", "desde": 0.35, "perfil": [[0, 1], [0.4, 0.92], [0.75, 0.68], [0.95, 0.4], [1, 0.25]], "filo": 0.5}
+  ],
+  "disenos": [
+    {"id": "natural", "nombre": "Natural", "etiquetas": ["natural"], "colores": [""], "acabado": "satinado", "capas": [{"t": "medialuna", "c": 0, "a": 0.35}, {"t": "borde", "c": 0, "a": 0.6}]},
+    {"id": "liso", "nombre": "Un solo color", "etiquetas": ["liso"], "colores": ["#b3122b"], "acabado": "brillante", "capas": []},
+    {"id": "francesa", "nombre": "Francesa", "etiquetas": ["francesa", "natural"], "colores": ["#f3cfc4", "#ffffff"], "acabado": "brillante", "capas": [{"t": "frances", "c": 1, "curva": 0.55}]},
+    {"id": "francesa_doble", "nombre": "Francesa de dos líneas", "etiquetas": ["francesa", "fiesta"], "colores": ["#f1d3cb", "#17161a", "#d8a93c"], "acabado": "brillante", "capas": [{"t": "frances", "c": 1, "curva": 0.6}, {"t": "linea", "c": 2, "curva": 0.6, "sube": 0.13, "ancho": 0.05}]},
+    {"id": "degrade", "nombre": "Degradé", "etiquetas": ["degradé"], "colores": ["#f6b6c8", "#7f4fc9"], "acabado": "brillante", "capas": [{"t": "degrade", "c": 1, "desde": 0.25, "hasta": 0.95}]},
+    {"id": "glitter", "nombre": "Glitter en la punta", "etiquetas": ["glitter", "fiesta"], "colores": ["#e9b7c2", "#f4d58a"], "acabado": "brillante", "capas": [{"t": "brillitos", "c": 1, "desde": 0.15}]},
+    {"id": "cromado", "nombre": "Cromado", "etiquetas": ["cromado"], "colores": ["#c9ccd6"], "acabado": "metal", "capas": []},
+    {"id": "leopardo", "nombre": "Leopardo", "etiquetas": ["animal print"], "colores": ["#d9a25f", "#2a1a12", "#9a5a28"], "acabado": "brillante", "capas": [{"t": "leopardo", "c": 1, "c2": 2}]},
+    {"id": "cebra", "nombre": "Cebra", "etiquetas": ["animal print"], "colores": ["#ffffff", "#151316"], "acabado": "brillante", "capas": [{"t": "cebra", "c": 1}]},
+    {"id": "vaca", "nombre": "Vaca", "etiquetas": ["animal print"], "colores": ["#fbf6ee", "#33211b"], "acabado": "brillante", "capas": [{"t": "vaca", "c": 1}]},
+    {"id": "piedras", "nombre": "Piedras en la raíz", "etiquetas": ["piedras", "fiesta"], "colores": ["#8e1836", "#ffffff", "#ffd76a"], "acabado": "brillante", "capas": [{"t": "piedra", "c": 1, "x": 0, "y": 0.13, "r": 0.13}, {"t": "piedra", "c": 2, "x": -0.42, "y": 0.2, "r": 0.08}, {"t": "piedra", "c": 2, "x": 0.42, "y": 0.2, "r": 0.08}, {"t": "piedra", "c": 1, "x": 0, "y": 0.3, "r": 0.07}]},
+    {"id": "marmol", "nombre": "Mármol", "etiquetas": ["liso", "piedras"], "colores": ["#f4f1ee", "#8d8a90", "#c9a24b"], "acabado": "brillante", "capas": [{"t": "marmol", "c": 1}, {"t": "marmol", "c": 2, "semilla": 5, "fino": 1}]},
+    {"id": "flores", "nombre": "Florcitas", "etiquetas": ["flores"], "colores": ["#cfe3f5", "#ffffff", "#f2b632"], "acabado": "brillante", "capas": [{"t": "flor", "c": 1, "c2": 2, "x": -0.35, "y": 0.32, "r": 0.24}, {"t": "flor", "c": 1, "c2": 2, "x": 0.42, "y": 0.55, "r": 0.2}, {"t": "flor", "c": 1, "c2": 2, "x": -0.2, "y": 0.82, "r": 0.22}]},
+    {"id": "aura", "nombre": "Aura", "etiquetas": ["degradé", "color"], "colores": ["#f7c9dc", "#e0398a"], "acabado": "brillante", "capas": [{"t": "aura", "c": 1}]},
+    {"id": "llamas", "nombre": "Llamas", "etiquetas": ["color", "fiesta"], "colores": ["#17151a", "#f3431f", "#ffc53a"], "acabado": "brillante", "capas": [{"t": "llamas", "c": 1}, {"t": "llamas", "c": 2, "menos": 0.28}]},
+    {"id": "cuadros", "nombre": "Cuadritos", "etiquetas": ["color"], "colores": ["#ffffff", "#2b2a30"], "acabado": "mate", "capas": [{"t": "cuadros", "c": 1, "n": 4}]},
+    {"id": "corazon", "nombre": "Corazón", "etiquetas": ["amor"], "colores": ["#f7d7dc", "#cf1f3f"], "acabado": "brillante", "capas": [{"t": "corazon", "c": 1, "x": 0, "y": 0.6, "r": 0.3}]}
+  ]
+}

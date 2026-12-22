@@ -48,6 +48,9 @@ uniform float zona, satinado; uniform mat4 giroCuerpo;
 // Variante C "Editorial", elegida en la Fase 2
 const float borde = .2, profundo = .9, degradado = .6, sombra = .9, brillo = .8, contraluz = .5;
 uniform float textura;
+#ifdef RECORTE
+uniform float umbral;
+#endif
 #ifdef TELA
 in vec4 vT; in vec2 vCos; // lugar en el paño (cuerpo, manga) · orilla, sisa
 uniform vec3 pColor[3], pTinta[9]; uniform vec4 pTrama[3], pBrillo[3], pMat[3], pLugar[3]; // trama, repeticiones por metro, contraste, transparencia · satinado, dureza, terciopelo, metal · giro y escala · corrimiento, modo
@@ -55,7 +58,9 @@ uniform sampler2D est0, est1, est2; uniform vec4 acabado; uniform vec4 corteP; u
 #endif
 #ifdef PIEL
 // Cejas trazadas sobre la piel: x altura, y grosor, z arco, w inclinación · x largo, y separación, z densidad, w remate
-uniform vec4 cejaA[2], cejaB[2]; uniform vec3 colorCeja; uniform vec4 cara; // rubor, altura del rubor, brillo, ojera (sin uso)
+uniform vec4 cejaA[2], cejaB[2]; uniform vec3 colorCeja; uniform vec4 cara; // rubor, altura del rubor, brillo, cejas borradas
+// Maquillaje: lámina de color y de acabado (brillo, metal, glitter) · labial: fuerza, difuminado, desde el centro, por fuera · delineador: fuerza, ancho
+uniform sampler2D maq, maqA; uniform float hayMaq; uniform vec4 labial; uniform vec3 labialC, labialF, delinC; uniform vec2 delin;
 #endif
 #ifdef PIEL
 // Cuero cabelludo, con la misma cuenta que siembra los mechones en pelo.ts
@@ -67,6 +72,11 @@ int sectorDe(vec3 k, float sb) { float a = degrees(abs(atan(k.x, k.z - .0389)));
 uniform vec3 irisC[2], irisB[2], irisS[2], esclera[2]; uniform vec4 irisA[2], irisD[2]; // pupila, iris, brillo, velo · sector: ancho, giro
 #endif
 float azar1(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+#if defined(PIEL) || defined(UNA)
+float azar(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
+/** Lentejuelas de medio milímetro que se prenden y apagan al girar. De lejos quedan como un brillo parejo. */
+float destello(vec2 mm, vec3 n, vec3 v) { vec2 q = mm * 2.3, c = floor(q), f = fract(q) - .5; float h = azar(c), k = azar(c + 19.7), lejos = clamp(length(fwidth(q)) * .9 - .35, 0.0, 1.0); float t = pow(.5 + .5 * sin(h * 60.0 + dot(n + v, vec3(23.0, 17.0, 9.0) * (k + .4))), 5.0); return mix(t * (1.0 - smoothstep(.22, .46, length(f + vec2(h, k) * .3 - .15))) * step(.25, k) * 1.5, .16, lejos); }
+#endif
 float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(azar1(i), azar1(i + vec2(1, 0)), f.x), mix(azar1(i + vec2(0, 1)), azar1(i + vec2(1, 1)), f.x), f.y); }
 float alto(vec2 u) { return textureLod(relieve, u, difuso).r; }
 vec2 cilindro(vec3 k) { return vec2(atan(k.x, k.z - .01) / 6.2831853 + .5, (k.y - .7) / .85); }
@@ -197,7 +207,7 @@ void main() {
 #endif
 #ifdef RECORTE
   float a = t.a;
-  if (a < .4) discard;
+  if (a < umbral) discard;
   oColor = vec4(base * mix(1.0, t.r * 2.0, .4), 1.0); oLinea = vec4(N * .5 + .5, id); return;
 #endif
 
@@ -239,8 +249,16 @@ void main() {
   // Rubor: mancha en diagonal sobre el pómulo
   if (vK.z > .05 && vK.z < 1.0) { vec2 c = k2 - vec2(.046, 1.632 + cara.y * .010); c = vec2(c.x * .90 + c.y * .44, -c.x * .44 + c.y * .90); b = mix(b, b * vec3(1.10, .68, .66) + vec3(.03, 0, .005), (.24 + cara.x * .30) * exp(-dot(c * vec2(48.0, 78.0), c * vec2(48.0, 78.0)))); }
   b = mix(b, parpado, clamp(vC.g * 1.1, 0.0, 1.0) * .42);
+  vec3 Fin = vec3(0.0); vec2 mm = vK.xy * 1000.0; bool enCara = vK.z > .008 && vK.z < 1.0;
+  if (hayMaq > .5 && enCara) { vec2 q = (mm - vec2(-80.0, 1540.0)) / vec2(160.0, 210.0); if (min(q.x, q.y) > 0.0 && max(q.x, q.y) < 1.0) { float g = smoothstep(.008, .03, vK.z) * (1.0 - (1.0 - smoothstep(.075, .095, vK.z)) * smoothstep(1572.0, 1562.0, mm.y)); vec4 m = texture(maq, q) * g; b = b * (1.0 - m.a) + m.rgb; Fin = texture(maqA, q).rgb * g; } }
   float lab = smoothstep(.62, .74, vC.r);
   b = mix(b, labios, lab);
+  if (enCara && vC.r > .1 && labial.x + delin.x > 0.0) {
+    // Desde el centro: se esfuma hacia el borde de la boca
+    float ell = length(vec2(mm.x / 25.0, (mm.y - 1597.0) / (mm.y > 1597.0 ? 11.5 : 14.0))), bo = mix(.62, .34, labial.w), ma = smoothstep(bo - labial.y * .10, bo + .12 + labial.y * .20, vC.r) * mix(1.0, 1.0 - smoothstep(.15 + labial.y * .1, .75 + labial.y * .35, ell), labial.z);
+    float ex = mix(.60, .34, max(labial.w, delin.y * .5)), li = smoothstep(ex, ex + .10, vC.r) * mix(1.0 - smoothstep(.80 + delin.y * .06, .95 + delin.y * .10, vC.r), 1.0 - smoothstep(.62, 1.12, ell) * .0 - smoothstep(1.0, .35, ell), step(.9, delin.y)) * delin.x;
+    float cu = ma * labial.x; b = mix(b, labialC, cu); b = mix(b, delinC, clamp(li, 0.0, 1.0)); Fin = mix(Fin, labialF, cu); lab = max(lab, max(cu, li));
+  }
   // Cejas
   if (k2.x < .075 && k2.y > 1.655 && k2.y < 1.72 && vK.z > .06 && vK.z < 1.0) {
     vec4 A = cejaA[o], B = cejaB[o]; float x0 = .0112 + B.y * .0045, x1 = .0545 + B.x * .008, u = (k2.x - x0) / (x1 - x0);
@@ -252,7 +270,7 @@ void main() {
     float w = max(fwidth(d), .10), cubre = 1.0 - smoothstep(1.0 - w, 1.0 + w, abs(d) + (pelo - .5) * .42 + (fino - .5) * .25);
     cubre *= smoothstep(-.03, .10 + .10 * pelo, u) * (1.0 - smoothstep(.95, 1.03, u)); float ralo = clamp(.5 - B.z * .5, 0.0, 1.0);
     cubre *= mix(1.0, smoothstep(.25, .72, pelo * .6 + fino * .5), .10 + ralo * .80) * mix(.90, .62, ralo) * mix(.70, 1.0, smoothstep(0.0, .3, u));
-    b = mix(b, colorCeja, cubre);
+    b = mix(b, colorCeja, cubre * (1.0 - cara.w)); Fin *= 1.0 - cubre;
   }
   vec3 osc = saturar(b, 1.22) * vec3(.74, .66, .66), pro = saturar(b, 1.25) * vec3(.52, .43, .45);
 #else
@@ -260,6 +278,8 @@ void main() {
   float s1 = banda(luz, .60), s2 = banda(luz, .42);
 #ifdef JOYA
   float lab = 0.0, hueco = 0.0; vec4 Bri = vJ; vec3 b = vC.rgb; float hilo = trama(int(vH.x + .5), vH.yz, vH.w, V, N, hueco);
+#elif defined(UNA)
+  vec3 b = t.rgb; float lab = 0.0;
 #elif !defined(TELA)
   vec3 b = base; float lab = 0.0;
 #else
@@ -299,7 +319,20 @@ void main() {
   col = mix(col, saturar(b, .9) * 1.28 + .07, bp * brillo * (.5 + cara.z * .5) * (1.0 - lab));
   float hum = smoothstep(.90, .985, sp) * s1 * max(cara.z, 0.0); col += hum * .10 * (1.0 - lab);
   float bl = smoothstep(.90, .90 + borde * .4 + .02, dot(N, normalize(vec3(-.1, .18, 1.0))));
-  col = mix(col, vec3(1.0, .93, .9), bl * lab * brillo * .5);
+  float mateL = labial.x * (1.0 - max(labialF.x, max(labialF.y, labialF.z * .5))); col = mix(col, vec3(1.0, .93, .9), bl * lab * brillo * .5 * (1.0 - mateL * .92));
+  if (dot(Fin, vec3(1.0)) > .003) {
+    float ho = N.y + N.x * .28, m = smoothstep(-.30, .28, ho) * (1.0 - smoothstep(.42, .85, ho) * .7) + .22 * destello(mm, N, V); col = mix(col, mix(b * .62, saturar(b, .92) * 1.30 + .16, m), Fin.y * .72);
+    float bri = smoothstep(.90, .975, sp) * .75 + smoothstep(.93, .985, dot(N, normalize(vec3(.25, .45, 1.0)))) * .5 + bl * lab * .55; col = mix(col, vec3(1.0, .97, .95), clamp(bri, 0.0, 1.0) * Fin.x * .52);
+    col += destello(mm, N, V) * Fin.z * (saturar(b, .6) * .55 + .45);
+  }
+#endif
+#ifdef UNA
+  { // Acabado: brillo de esmalte a lo largo, cromo o glitter
+    if (!gl_FrontFacing) col *= .72;
+    float ho = N.y * .5 + N.x * 1.1 + vK.y * 28.0 - .2, cr = smoothstep(-.55, -.05, ho) * (1.0 - smoothstep(.10, .34, ho)) + smoothstep(.62, .95, ho) * .8; col = mix(col, mix(b * .36, saturar(b, .95) * 1.12 + .08, clamp(cr, 0.0, 1.0)), vC.g * .9);
+    float lu = smoothstep(.86, .93, dot(N, normalize(vec3(-.30, .45, .85)))) * .62 + smoothstep(.955, .98, dot(N, normalize(vec3(.42, .20, .85)))) * .35; col = mix(col, vec3(1.0, .985, .97), lu * vC.r);
+    col += destello(vK.xy * 1000.0, N, V) * vC.b * (saturar(b, .6) * .6 + .45);
+  }
 #endif
 #ifdef JOYA
   col *= hilo;
@@ -482,4 +515,21 @@ void main() {
     float tupido = z * mix(.55 + .45 * smoothstep(.30, .55, hebra), 1.0, z * .55), alras = z * (.40 + corto * .35);
     capa(mix(mix(piel * vec3(.40, .34, .35), colorVello, .55), colorVello * (.78 + hebra * .5), l), mix(alras, tupido * .97, smoothstep(.05, .75, l))); }
   sal = acc;
+}`;
+
+export const verticeMaquillaje = /* glsl */ `
+uniform vec4 caja; out vec2 vM; void main() { vM = mix(caja.xy, caja.zw, position.xy * .5 + .5); gl_Position = vec4((vM - vec2(-80.0, 1540.0)) / vec2(160.0, 210.0) * 2.0 - 1.0, 0.0, 1.0); }`;
+/** Una capa: distancia a sus trazos y zonas, en milímetros, con borde más o menos esfumado. */
+export const fragmentoMaquillaje = /* glsl */ `
+precision highp float; precision highp int; in vec2 vM; layout(location = 0) out vec4 oC; layout(location = 1) out vec4 oF;
+uniform vec3 puntos[32], partes[8], color, fin; uniform int cuantas; uniform float suave, fuerza, lado;
+void main() {
+  if (lado * vM.x < 0.0) discard; vec2 p = vec2(abs(vM.x), vM.y); float d = 1e3;
+  for (int k = 0; k < cuantas; k++) {
+    int a = int(partes[k].x + .5), z = int(partes[k].y + .5); float e = 1e3;
+    if (partes[k].z < .5) { for (int i = a; i < z - 1; i++) { vec2 u = puntos[i + 1].xy - puntos[i].xy, w = p - puntos[i].xy; float t = clamp(dot(w, u) / max(dot(u, u), 1e-6), 0.0, 1.0); e = min(e, length(w - u * t) - mix(puntos[i].z, puntos[i + 1].z, t)); } }
+    else { float s = 1.0; e = 1e6; for (int i = a, j = z - 1; i < z; j = i, i++) { vec2 u = puntos[j].xy - puntos[i].xy, w = p - puntos[i].xy, q = w - u * clamp(dot(w, u) / dot(u, u), 0.0, 1.0); e = min(e, dot(q, q)); bvec3 c = bvec3(p.y >= puntos[i].y, p.y < puntos[j].y, u.x * w.y > u.y * w.x); if (all(c) || !any(c)) s = -s; } e = s * sqrt(e); }
+    d = min(d, e);
+  }
+  float a = (1.0 - smoothstep(-suave, suave, d)) * fuerza; if (a < .002) discard; oC = vec4(color * a, a); oF = vec4(fin * a, a);
 }`;

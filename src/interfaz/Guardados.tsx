@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { anotar, borrar, exportar, importar, listar, nuevoId, type Guardado } from '../nucleo/biblioteca.ts';
-import { INICIAL, ponerse, validarPuestas } from '../nucleo/estado.ts';
+import { anotar, borrar, cosmetica, exportar, importar, listar, nuevoId, type Guardado } from '../nucleo/biblioteca.ts';
+import { INICIAL, ponerse, validar, validarPuestas } from '../nucleo/estado.ts';
 import { nuevoPaso, useJuego } from '../nucleo/juego.ts';
 import textos from '../textos.json';
 import { avisar, confirmar } from './avisos.ts';
@@ -14,9 +14,9 @@ export function Guardados({ foto }: { foto: () => string }) {
   /** Hace algo en el álbum, lo vuelve a leer y avisa. */
   const hacer = (f: () => Promise<string | void>, aviso = '') => void f().then(async (propio) => { await leer(); avisar(propio ?? aviso); }).catch(falla);
   const l = (lista ?? []).filter((g) => g.tipo === tipo), actual = tipo === 'personaje' ? l.find((g) => g.id === abierto) : undefined;
-  const nuevo = (): Guardado => { const { p } = useJuego.getState(), b = { id: nuevoId(), nombre: nombre.trim() || `${T.uno[tipo]} ${l.length + 1}`, foto: foto(), fecha: Date.now() }; return tipo === 'personaje' ? { ...b, tipo, datos: p } : { ...b, tipo, datos: { puestas: p.puestas, joyas: p.joyas } }; };
+  const nuevo = (): Guardado => { const { p } = useJuego.getState(), b = { id: nuevoId(), nombre: nombre.trim() || `${T.uno[tipo]} ${l.length + 1}`, foto: foto(), fecha: Date.now() }; return tipo === 'personaje' ? { ...b, tipo, datos: p } : { ...b, tipo, datos: { puestas: p.puestas, joyas: p.joyas, maquillaje: p.maquillaje, unas: p.unas } }; };
   const guardarNuevo = () => { const g = nuevo(); hacer(async () => { await anotar([g]); if (g.tipo === 'personaje') abrir(g.id); setNombre(''); }, poner(T.guardado, g.nombre)); };
-  const usar = (g: Guardado) => { nuevoPaso(); const puestas = validarPuestas(g.datos.puestas), faltan = g.datos.puestas.length - puestas.length; if (g.tipo === 'personaje') { editar(() => ({ ...g.datos, puestas, joyas: ponerse(g.datos.joyas) })); abrir(g.id); useJuego.getState().fijar({ candados: g.datos.candados }); } else editar({ puestas, ...(g.datos.joyas && { joyas: ponerse(g.datos.joyas) }) }); avisar(faltan ? poner(T.faltan, faltan) : poner(T.puesto, g.nombre)); };
+  const usar = (g: Guardado) => { nuevoPaso(); const puestas = validarPuestas(g.datos.puestas), faltan = g.datos.puestas.length - puestas.length; if (g.tipo === 'personaje') { editar(() => validar({ ...g.datos, puestas }) ?? INICIAL); abrir(g.id); useJuego.getState().fijar({ candados: g.datos.candados }); } else editar({ puestas, ...(g.datos.joyas && { joyas: ponerse(g.datos.joyas) }), ...cosmetica(g.datos) }); avisar(faltan ? poner(T.faltan, faltan) : poner(T.puesto, g.nombre)); };
   const bajar = (q: Guardado[], n: string) => { const u = URL.createObjectURL(new Blob([exportar(q)], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = `${n.normalize('NFD').replace(/[^\w -]/g, '').trim() || 'avatar'}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
   const subir = (fs: File[]) => hacer(async () => { const r = (await Promise.all(fs.map((f) => f.text()))).map(importar), b = r.flatMap((x) => x.buenos), m = r.reduce((s, x) => s + x.malos, 0); if (b.length) await anotar(b); if (b[0]) setTipo(b[0].tipo); return poner(T.importados, b.length) + (m ? ` ${poner(T.malos, m)}` : ''); });
   return (<>

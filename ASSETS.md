@@ -2,7 +2,7 @@
 
 Relevamiento de la Fase 1 (21/12/2026). **Salvo lo listado en "En uso", son candidatos sin adaptar.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
 
-## En uso (Fases 3, 8, 9, 11 y 12)
+## En uso (Fases 3, 8, 9, 11, 12 y 13)
 
 Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run assets`. Las piezas CC BY se acreditan también dentro del juego.
 
@@ -54,7 +54,38 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | Botita, stiletto, sandalia, ojota, gorra, piluso, capelina, boina, auriculares y mochila | Propios | — | Modelados por código (`blender/fase12/`) |
 | 33 joyas, piercings, cinturones, bolsos, moños y pañuelos | Propios | — | Generados por código en el juego (`src/joyas/`, `contenido/joyas.json`) |
 | Logos de las 25 marcas ficticias | Propios | — | Generados con `herramientas/logos.py`. Letras de tipografías con licencia OFL, convertidas a trazos |
-| Pelo y tatuaje de flor | Propios | — | Generados por código |
+| Pelo | Propio | — | Generado por código |
+| [Openclipart 1060](https://openclipart.org/detail/1060) (tatuaje: Cráneo de perfil) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 7034](https://openclipart.org/detail/7034) (tatuaje: Manos en oración) | johnny_automatic | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 7583](https://openclipart.org/detail/7583) (tatuaje: Rosa clásica, Daga y rosa) | johnny_automatic | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 26933](https://openclipart.org/detail/26933) (tatuaje: Beleño) | warszawianka | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 64741](https://openclipart.org/detail/64741) (tatuaje: Trisquel de filos) | hwpplayer1 | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 94531](https://openclipart.org/detail/94531) (tatuaje: Tigre que ruge) | ousia | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 170511](https://openclipart.org/detail/170511) (tatuaje: Carpa koi) | stilg4r | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 173753](https://openclipart.org/detail/173753) (tatuaje: Nudo celta) | snagator | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 175534](https://openclipart.org/detail/175534) (tatuaje: Peonía) | warszawianka | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 180036](https://openclipart.org/detail/180036) (tatuaje: Colibrí en acuarela) | SeriousTux | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 181644](https://openclipart.org/detail/181644) (tatuaje: Corazón anatómico) | Lazur | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 217509](https://openclipart.org/detail/217509) (tatuaje: Cuervo) | gustavorezende | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 222660](https://openclipart.org/detail/222660) (tatuaje: Ramillete de mehndi) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 235618](https://openclipart.org/detail/235618) (tatuaje: Alas tribales) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 282471](https://openclipart.org/detail/282471) (tatuaje: Dragón tribal) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 316052](https://openclipart.org/detail/316052) (tatuaje: Pulpo de Haeckel) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 319505](https://openclipart.org/detail/319505) (tatuaje: Calavera de azúcar) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 319537](https://openclipart.org/detail/319537) (tatuaje: Dragón que baja) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 319919](https://openclipart.org/detail/319919) (tatuaje: Mano y serpiente) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 320471](https://openclipart.org/detail/320471) (tatuaje: Galeón) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 320474](https://openclipart.org/detail/320474) (tatuaje: Ancla con soga) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 320831](https://openclipart.org/detail/320831) (tatuaje: Mariposa en acuarela) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 327019](https://openclipart.org/detail/327019) (tatuaje: Serpiente enroscada) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 337357](https://openclipart.org/detail/337357) (tatuaje: Cabeza de lobo) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 338083](https://openclipart.org/detail/338083) (tatuaje: Mariposa fina) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 339484](https://openclipart.org/detail/339484) (tatuaje: Polilla) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 346758](https://openclipart.org/detail/346758) (tatuaje: Daga y rosa) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| [Openclipart 352188](https://openclipart.org/detail/352188) (tatuaje: Grullas) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
+| 20 tatuajes, 15 looks de maquillaje, 12 formas y 17 diseños de uñas | Propios | — | Dibujados por código (`herramientas/tatuajes_propios.py`, `contenido/maquillaje.json`, `contenido/unas.json`) |
+| Pirata One, Pinyon Script, Sacramento, Cinzel y Rye (letras de tatuaje), por [Fontsource](https://fontsource.org) | Autores de cada tipografía | OFL-1.1 | Sin cambios |
+| Special Elite (letra de tatuaje), por [Fontsource](https://fontsource.org) | Astigmatic | Apache-2.0 | Sin cambios |
 
 ## MakeHuman: resumen
 
@@ -96,7 +127,7 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | Afro, rizado, trenzas, locs | Muy pobre y con licencias en duda | **Crear desde cero**, con prioridad |
 | Telas | Poly Haven: 43 de tela y cuero; ambientCG: 107 de tela y 50 de cuero | **Reutilizar.** Faltan encaje, tul, lentejuelas y terciopelo fino |
 | Estampados | Poco útil | **Crear** por código: escala y color editables |
-| Tatuajes | Openclipart y Wikimedia, sin revisar pieza por pieza | Relevar en la Fase 13, archivo por archivo |
+| Tatuajes | Openclipart, revisado archivo por archivo en la Fase 13 | **Reutilizar** lo CC0 y dibujar el resto |
 | Fondos | Poly Haven: 522 modelos y 1005 entornos de luz, realistas | **Crear** ilustrados; usar solo piezas sueltas |
 
 ## Fuentes y condiciones verificadas

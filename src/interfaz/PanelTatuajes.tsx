@@ -59,7 +59,7 @@ function Editor({ t, cambiar, quitar, otro, cerrar }: { t: Tatuaje; cambiar: (x:
     {imagen ? <p className="nota">{t.color ? T.unaTinta : T.aColor}</p> : tintas.length > 1 && <div className="zonas partes" role="group" aria-label={T.tinta}>{tintas.map((c, k) => <button key={k} className="con-icono" aria-pressed={cual === k} onClick={() => setCual(k)}><i className="punto" style={{ background: (k ? t.tintas?.[k - 1] : t.color) || c }} />{k ? `${T.relleno} ${k}` : T.linea}</button>)}</div>}
     <Colores key={cual} nombre={imagen ? T.enUna : cual ? `${T.relleno} ${cual}` : T.linea} lista={[...new Set([...(imagen ? [] : [tintas[cual]]), ...TINTAS])]} valor={valor} alCambiar={pintar} />
     {propias && <button className="suave limpiar" onClick={() => cambiar({ color: '', tintas: undefined })}>{T.original}</button>}
-    <Barra nombre={T.fuerza} valor={t.opacidad} min={0.05} max={1} paso={0.01} inicial={0.9} alCambiar={(opacidad) => cambiar({ opacidad })} />
+    <Barra nombre={T.fuerza} valor={t.opacidad} min={0.05} max={1} paso={0.01} inicial={0.9} muestra={String(Math.round(t.opacidad * 100))} alCambiar={(opacidad) => cambiar({ opacidad })} />
     <Barra nombre={textos.tam} valor={Math.log2(t.tam)} min={Math.log2(0.01)} max={Math.log2(0.6)} paso={0.02} inicial={Math.log2(f?.tam ?? 0.12)} muestra={`${(t.tam * 100).toFixed(t.tam < 0.1 ? 1 : 0).replace('.', ',')} cm`} alCambiar={(x) => cambiar({ tam: 2 ** x })} />
     <Barra nombre={textos.editor.giro} valor={-vuelta(t.giro)} min={-180} max={180} paso={1} inicial={0} muestra={`${-vuelta(t.giro)}°`} alCambiar={(g) => cambiar({ giro: -g * GRADO })} />
     <label className="marca"><input type="checkbox" checked={!!t.espejo} onChange={(e) => cambiar({ espejo: e.target.checked })} />{T.espejo}</label>

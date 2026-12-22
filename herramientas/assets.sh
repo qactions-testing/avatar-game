@@ -13,3 +13,6 @@ python3 blender/fase12/calzado.py public/f3
 python3 blender/fase12/accesorios.py public/f3
 node --experimental-transform-types --no-warnings herramientas/aligerar.ts public/f3 borcego:8500,trilby:6000,aviador:6500,oxford:4500,redondos:4500,metalicos:2600,botita:7000,stiletto:5500,sandalia:5000
 python3 herramientas/zonas.py public/f3 "$MH_PAQUETES"
+# Tatuajes (baja de Openclipart lo que falte en la carpeta de trabajo) y lechos de uña
+python3 herramientas/tatuajes.py "${TATUAJES_TRABAJO:-$(mktemp -d)}" public/tatuajes
+node --experimental-transform-types --no-warnings herramientas/lecho_unas.ts
