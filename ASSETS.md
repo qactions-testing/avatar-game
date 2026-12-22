@@ -1,6 +1,16 @@
 # Recursos
 
-Relevamiento de la Fase 1 (21/12/2026). **Son candidatos: ninguno está adaptado ni entró al juego.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
+Relevamiento de la Fase 1 (21/12/2026). **Salvo lo listado en "En uso", son candidatos sin adaptar.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
+
+## En uso (prueba de estilo, Fase 2)
+
+Incorporados el 22/12/2026. Salida en `public/fase2`.
+
+| Recurso | Autor | Licencia | Cambios |
+|---|---|---|---|
+| Cuerpo hm08, piel, ojos, cejas `eyebrow001`, pestañas `eyelashes02` | [MakeHuman](https://static.makehumancommunity.org/about/license.html) | CC0 | Rasgos, pose, suavizado; piel en gris y sin detalle anatómico |
+| [`elvs_goddess_dress5`](http://www.makehumancommunity.org/node/2562) | Elvaerwyn | CC BY | Sin estampado, pollera más angosta, normales suavizadas |
+| [`elvs_adrienne_hair`](http://www.makehumancommunity.org/node/1862) | Elvaerwyn | CC BY | Textura en gris, color por código |
 
 ## MakeHuman: resumen
 

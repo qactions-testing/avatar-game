@@ -1,0 +1,14 @@
+{
+  "titulo": "Prueba de estilo",
+  "variantes": {
+    "A": { "nombre": "A · Línea", "detalle": "Dos tonos netos y contorno oscuro" },
+    "B": { "nombre": "B · Pintura", "detalle": "Tres tonos suaves y brillos pintados" },
+    "C": { "nombre": "C · Editorial", "detalle": "Degradado, más textura y línea mínima" }
+  },
+  "vista": "Vista", "cara": "Cara", "cuerpo": "Cuerpo",
+  "piel": "Piel", "vestido": "Vestido", "pelo": "Pelo",
+  "ayuda": "Arrastrá para girar. Rueda o pellizco para acercar.",
+  "cargando": "Cargando personaje…",
+  "error": "No se pudo cargar el personaje. Recargá la página.",
+  "creditos": "Cuerpo: MakeHuman (CC0). Vestido y pelo: Elvaerwyn, MakeHuman Community (CC BY), modificados."
+}

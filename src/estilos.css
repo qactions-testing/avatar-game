@@ -1,0 +1,20 @@
+* { box-sizing: border-box; margin: 0; }
+html, body, #root { height: 100%; }
+body { font: 15px/1.4 system-ui, sans-serif; color: #2b2326; background: #eee6da; overflow: hidden; }
+main { position: relative; display: flex; height: 100dvh; }
+canvas { flex: 1; min-width: 0; height: 100%; touch-action: none; cursor: grab; background: linear-gradient(#fbf7ee 0 62%, #e9d9a8 62% 63%, #f6eed9 63% 80%, #d9cdbd 80%); }
+aside { width: 264px; padding: 16px; overflow: auto; background: #fff; display: flex; flex-direction: column; gap: 12px; }
+h1 { font-size: 18px; }
+button { font: inherit; color: inherit; min-height: 44px; border: 2px solid #ddd2cb; border-radius: 10px; background: #fff; cursor: pointer; padding: 6px 12px; }
+button[aria-pressed='true'] { border-color: #c2255c; box-shadow: 0 0 0 1px #c2255c; }
+button:focus-visible { outline: 3px solid #1c7ed6; outline-offset: 2px; }
+.variantes { display: grid; gap: 8px; }
+.variantes button { text-align: left; }
+small { display: block; color: #6b5d62; }
+.fila { display: flex; gap: 6px; align-items: center; }
+.fila span { width: 56px; }
+.color { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+aside p { font-size: 13px; color: #6b5d62; }
+.creditos { font-size: 11px; }
+.aviso { position: absolute; left: 24px; top: 24px; background: #fff; padding: 10px 14px; border-radius: 10px; }
+@media (max-width: 700px) and (orientation: portrait) { main { flex-direction: column; } aside { width: 100%; max-height: 44dvh; } canvas { height: auto; min-height: 0; } }

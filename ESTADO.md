@@ -1,19 +1,21 @@
 # Estado
 
-**Fase 0: plan aprobado (21/12/2026).** Pendiente: MCP de Blender en vivo. Se resuelve cuando haga falta modelar a mano; hasta ahora alcanza Blender en consola.
+**Fases 0 y 1: aprobadas.** Pendiente: MCP de Blender en vivo, cuando haga falta modelar a mano.
 
-**Fase 1: entregada, espera OK.**
+**Fase 2 (prueba de estilo): entregada. Falta que el usuario elija A, B o C.**
 
 Hecho:
-- 464 piezas de MakeHuman descargadas, medidas y clasificadas: `recursos/makehuman.json`.
-- 47 candidatos de Sketchfab: `recursos/sketchfab_candidatos.json`.
-- `ASSETS.md` (qué se reutiliza y qué se crea) y `MARCAS_SUGERIDAS.md`.
-- 18 piezas probadas en cuerpo promedio y extremo: `docs/fase1/`.
-- PC revisada, sin cambios: Asus X555QG, Blender 5.3.0, Node, Git, Git LFS y Python instalados. No se encontraron complementos en la carpeta de usuario de Blender 5.3: falta MPFB.
+- Personaje quieto con cara, pelo y vestido; 3 variantes en `src/estilo/variantes.ts`, capturas en `docs/fase2/`.
+- Página para comparar: gira, acerca, cambia piel, vestido y pelo. Probada en Chromium a tamaño de PC y de celular emulado.
+- Dibujo solo cuando algo cambia.
 
 Flojo:
-- Licencias dudosas sin poder confirmar, sobre todo en pelo.
-- Juicio de estilo hecho por miniatura, salvo las 18 probadas.
-- Tatuajes, BlenderKit, Blend Swap y Free3D sin relevar pieza por pieza.
+- La cara sigue siendo la de MakeHuman con ajustes: expresión dura, mandíbula y labios pesados. Necesita reesculpido (Fase 4).
+- Mancha de brillo rectangular en la frente (A y B).
+- Puntas del pelo rotas. El motor de pelo propio es la Fase 7.
+- Pose rígida, manos abiertas.
+- El cuerpo tiene 92.546 triángulos por el suavizado: hay que bajarlo.
+- **Rendimiento sin medir en equipos reales.** La nube no tiene placa de video.
+- `npm run assets` todavía no existe: se corre `blender/fase2/personaje.py` y `herramientas/texturas_fase2.py` a mano.
 
-Próximo paso: Fase 2, prueba de estilo: un personaje quieto con cara, pelo y una prenda, en 3 variantes de shader.
+Próximo paso: con la variante elegida, Fase 3 (prueba técnica).
