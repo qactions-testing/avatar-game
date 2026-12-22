@@ -2,15 +2,20 @@
 
 Relevamiento de la Fase 1 (21/12/2026). **Salvo lo listado en "En uso", son candidatos sin adaptar.** Este archivo se genera con `python3 herramientas/generar_assets_md.py`; los datos están en `/recursos`.
 
-## En uso (prueba de estilo, Fase 2)
+## En uso (Fase 3)
 
-Incorporados el 22/12/2026. Salida en `public/fase2`.
+Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run assets`. Las piezas CC BY se acreditan también dentro del juego.
 
 | Recurso | Autor | Licencia | Cambios |
 |---|---|---|---|
-| Cuerpo hm08, piel, ojos, cejas `eyebrow001`, pestañas `eyelashes02` | [MakeHuman](https://static.makehumancommunity.org/about/license.html) | CC0 | Rasgos, pose, suavizado; piel en gris y sin detalle anatómico |
-| [`elvs_goddess_dress5`](http://www.makehumancommunity.org/node/2562) | Elvaerwyn | CC BY | Sin estampado, pollera más angosta, normales suavizadas |
-| [`elvs_adrienne_hair`](http://www.makehumancommunity.org/node/1862) | Elvaerwyn | CC BY | Textura en gris, color por código |
+| Cuerpo hm08, deformaciones, piel, ojos, cejas y pestañas | [MakeHuman](https://static.makehumancommunity.org/about/license.html) | CC0 | Rasgos, pose, controles propios; piel en gris y sin detalle anatómico |
+| `crude_t-shirt_female` (remera) | Joel Palmius | CC0 | Lisa, color por código, calce recalculado |
+| `female_tight_jeans` (jean) | punkduck | CC BY | Textura en gris, color por código, calce recalculado |
+| `black_cocktail_dress` (vestido) | punkduck | CC BY | Liso, color por código, calce recalculado |
+| `french_lingerie_bra` (corpiño) | punkduck | CC BY | Textura en gris, realce propio |
+| `shapewear` (faja) | punkduck | CC BY | Textura en gris, efecto modelador propio |
+| `comfortable_sneakers` (zapatillas) | punkduck | CC BY | Textura en gris, suela y tela por separado |
+| Pelo y tatuaje de flor | Propios | — | Generados por código |
 
 ## MakeHuman: resumen
 

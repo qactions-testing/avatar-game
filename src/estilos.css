@@ -11,11 +11,12 @@ button[aria-pressed='true'], button[aria-selected='true'] { border-color: #c2255
 button:focus-visible, input:focus-visible { outline: 3px solid #1c7ed6; outline-offset: 2px; }
 .solapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 12px 10px; } .solapas button { padding: 4px; font-size: 14px; }
 .panel { flex: 1; overflow: auto; padding: 0 16px 16px; } .panel p { font-size: 13px; color: #6b5d62; margin: 8px 0; } .panel .creditos { font-size: 11px; margin-top: 18px; }
-.barra { display: grid; grid-template-columns: 1fr auto; font-size: 14px; } .barra input { grid-column: 1 / -1; width: 100%; height: 30px; accent-color: #c2255c; } .barra output { color: #6b5d62; font-variant-numeric: tabular-nums; }
+.barra { display: grid; grid-template-columns: 1fr auto; font-size: 14px; } .barra input { grid-column: 1 / -1; width: 100%; height: 30px; accent-color: #c2255c; } .barra .valor { color: #6b5d62; font-variant-numeric: tabular-nums; }
 .fila { display: flex; gap: 6px; align-items: center; margin: 6px 0; } .color { width: 44px; padding: 0; border-radius: 50%; } input[type='color'] { width: 44px; height: 44px; border: 0; background: none; padding: 0; }
 .prenda { margin-bottom: 8px; } .percha { width: 100%; text-align: left; border-left: 14px solid var(--c); touch-action: none; user-select: none; } .percha small { float: right; color: #8a1a42; }
 .marca { display: flex; align-items: center; gap: 8px; min-height: 44px; } .marca input { width: 20px; height: 20px; accent-color: #c2255c; }
 nav { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; } nav button { flex-shrink: 0; background: #fffc; white-space: nowrap; font-size: 13px; padding: 4px 10px; }
+.aviso { white-space: pre-line; }
 .aviso, .pista { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; background: #fffd; padding: 8px 14px; border-radius: 10px; font-size: 13px; pointer-events: none; }
 .mando { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 8px; justify-items: center; padding: 8px; border-radius: 18px; background: #ffffff70; user-select: none; } .mando b { font-size: 13px; } .mando button { background: #ffffffa8; padding: 0; font-size: 18px; touch-action: manipulation; }
 .cruz { display: grid; grid-template: repeat(3, 46px) / repeat(3, 46px); } .cruz .arriba { grid-area: 1/2; } .cruz .izquierda { grid-area: 2/1; } .cruz .centro { grid-area: 2/2; } .cruz .derecha { grid-area: 2/3; } .cruz .abajo { grid-area: 3/2; }

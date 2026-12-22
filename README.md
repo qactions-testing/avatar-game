@@ -2,6 +2,8 @@
 
 Creador de personajes y juego de vestir en 3D para el navegador. Uso personal, en desarrollo.
 
+Abrir en local: `npm install`, `npm run build`, `npm run preview`. Medir fluidez en un equipo: abrir `/?medir`.
+
 - `PLAN.md`: decisiones técnicas y fases.
 - `ESTADO.md`: qué está hecho y qué falta.
 - `ASSETS.md`: recursos candidatos, autores y licencias.

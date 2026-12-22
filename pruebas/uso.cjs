@@ -14,10 +14,11 @@ const URL_ = process.env.URL_JUEGO || 'http://localhost:4173/', modo = process.a
     for (const freno of [1, 4]) {
       await s.send('Emulation.setCPUThrottlingRate', { rate: freno });
       const r = await g.evaluate(async () => {
-        const e = window.juego.escena, cuadro = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))), M = { cuerpo: [], ropa: [], pelo: [], arrastre: [] };
-        for (let i = 0; i < 10; i++) { window.juego.poner({ cuerpo: { cadera: i / 10 } }); await cuadro(); await cuadro(); for (const k of ['cuerpo', 'ropa', 'pelo']) M[k].push(e.tiempos[k]); }
+        const e = window.juego.escena, cuadro = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f))), M = { cuerpo: [], ropa: [], arrastre: [], borrador: [], final: [] };
+        // Se cuenta aparte el borrador (barra en movimiento) del cálculo completo (al soltar)
+        for (let i = 0; i < 10; i++) { const n = e.tiempos.cuadros; window.juego.poner({ cuerpo: { cadera: i / 10 } }); while (e.tiempos.cuadros === n) await new Promise((f) => setTimeout(f, 2)); M[e.borrador ? 'borrador' : 'final'].push(e.tiempos.cuerpo + e.tiempos.ropa + (e.borrador ? 0 : e.tiempos.pelo)); M.cuerpo.push(e.tiempos.cuerpo); M.ropa.push(e.tiempos.ropa); }
         for (let i = 0; i < 10; i++) { const p = window.juego.leer().puestas.map((q) => (q.id === 'remera' ? { ...q, dx: i / 1000 } : q)); window.juego.poner({ puestas: p }); await cuadro(); await cuadro(); M.arrastre.push(e.tiempos.ropa); }
-        return Object.fromEntries(Object.entries(M).map(([k, v]) => [k, +v.sort((a, b) => a - b)[5].toFixed(1)]));
+        return Object.fromEntries(Object.entries(M).map(([k, v]) => [k, v.sort((a, b) => a - b)[v.length >> 1]?.toFixed(1)]));
       });
       console.log(`procesador ${freno}x más lento, mediana en ms:`, JSON.stringify(r));
     }

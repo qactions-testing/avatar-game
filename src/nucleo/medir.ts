@@ -1,0 +1,19 @@
+import type { Escena } from '../escena/escena.ts';
+import { INICIAL, type Personaje } from './estado.ts';
+import { EN_SU_LUGAR } from '../prendas/prenda.ts';
+
+const SEGUNDOS = 4;
+/** Peor caso de la Fase 3: 5 prendas, relieve y tatuaje. Mide cuadros por segundo de verdad, en el equipo donde se abre. */
+export async function medir(e: Escena, avisar: (t: string) => void): Promise<void> {
+  const base: Personaje = { ...INICIAL, puestas: ['corpino', 'faja', 'zapatillas', 'jean', 'remera'].map((id) => ({ id, ...EN_SU_LUGAR, color: '#c2255c' })), tatuajes: [{ id: 'flor', ancla: e.anclaInicial(), tam: 0.12, giro: 0, color: '#1d2430', opacidad: 0.9 }] };
+  await e.aplicar(base); await new Promise((f) => setTimeout(f, 1500));
+  const correr = (paso: (t: number) => void) => new Promise<string>((f) => {
+    const m: number[] = []; let antes = 0, ini = 0;
+    const cuadro = (t: number) => { if (!ini) ini = t; else m.push(t - antes); antes = t; if (t - ini > SEGUNDOS * 1000) { m.sort((a, b) => a - b); const media = m.reduce((a, b) => a + b, 0) / m.length; f(`${(1000 / media).toFixed(0)} fps (peor 5 %: ${(1000 / m[Math.floor(m.length * 0.95)]).toFixed(0)})`); return; } paso((t - ini) / 1000); requestAnimationFrame(cuadro); };
+    requestAnimationFrame(cuadro);
+  });
+  avisar('Midiendo giro…'); const a = await correr((t) => e.fijar(t * 90, 0));
+  avisar('Midiendo arrastre…'); const b = await correr((t) => { void e.aplicar({ ...base, puestas: base.puestas.map((q) => (q.id === 'remera' ? { ...q, dx: Math.sin(t * 3) * 0.03 } : q)) }); });
+  avisar('Midiendo cuerpo…'); const c = await correr((t) => { void e.aplicar({ ...base, cuerpo: { cadera: Math.sin(t * 2) } }); });
+  avisar(`Girar: ${a}\nArrastrar prenda: ${b}\nMover control de cuerpo: ${c}\n${e.equipo()}`);
+}

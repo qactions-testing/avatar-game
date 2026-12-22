@@ -21,6 +21,7 @@ Pedido completo: `docs/PROMPT.md`. Arquitectura: `PLAN.md`. **Leer `ESTADO.md` a
 ## Reglas técnicas
 - TypeScript estricto. Contenido en JSON validado con esquema: agregar un ítem no toca código.
 - Textos en español rioplatense, en archivo aparte.
+- Medir fluidez en equipos reales: abrir `/?medir`. Pruebas: `npm test` y `node pruebas/uso.cjs pc|celular|medir`.
 - La numeración de vértices de la malla base (hm08, 19158 vértices) **no cambia nunca**: de ella dependen ropa, pelo y tatuajes.
 - Todo asset se regenera con `npm run assets` (Blender en consola). Lo hecho a mano queda como `.blend` fuente en `/blender`.
 - Blender 5.3 y MPFB 2.0.18, versiones fijas. Ejecución automática de scripts desactivada.

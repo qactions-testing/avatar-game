@@ -16,7 +16,7 @@ export type Vista = 'frente' | 'espalda' | 'izquierda' | 'derecha' | 'arriba' | 
 export type Seleccion = { tipo: 'prenda'; id: string } | { tipo: 'tatuaje'; n: number } | null;
 export const FICHAS = new Map(catalogo.map((f) => [f.id, f]));
 const FIJAS = { ojos: { modo: 'OJO', zona: 0.88 }, cejas: { modo: 'RECORTE', zona: 0.92 }, pestanas: { modo: 'RECORTE', zona: 0.96 } } as const;
-interface Pieza { prenda: Prenda; malla: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; relieve?: Relieve }
+interface Pieza { prenda: Prenda; malla: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; relieve?: Relieve; /** Prendas que había debajo al dibujar el relieve. */ sobre?: string }
 const RADIO = 0.62, LEJOS = 0.4;
 export interface Avisos { seleccion(s: Seleccion): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; quitar(id: string): void }
 
@@ -65,6 +65,8 @@ export class Escena {
     await Promise.all(Object.keys(FIJAS).map((id) => this.pieza(id)));
     this.vista('frente'); Object.assign(this.cam, this.meta);
   }
+  private hecho: { q: Puesta; capas: Capas }[] = [];
+  private borrador = false; private ultimo = 0; private reloj = 0; private anclaPelo: [number, number] = [0, 0];
   private ruta = ''; private bin!: (n: string) => Promise<ArrayBuffer>;
   private async textura(n: string): Promise<THREE.Texture> {
     const t = await new THREE.TextureLoader().loadAsync(`${this.ruta}/${n}.webp`); t.flipY = n.startsWith('tatuaje'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; this.texturas.set(n, t); return t;
@@ -94,7 +96,12 @@ export class Escena {
   async aplicar(p: Personaje): Promise<void> {
     const a = this.pj; this.pj = p; const cambio = <K extends keyof Personaje>(k: K) => !a || a[k] !== p[k];
     const moldes = (x: Personaje | null) => x?.puestas.map((q) => (this.enSuLugar(q) ? FICHAS.get(q.id)?.molde ?? '' : '')).join();
-    if (cambio('cuerpo') || moldes(a) !== moldes(p)) this.sucio.cuerpo = true;
+    if (cambio('cuerpo') || moldes(a) !== moldes(p)) {
+      this.sucio.cuerpo = true;
+      // Cambios seguidos (barra en movimiento): borrador rápido y, al parar, cálculo completo
+      const t = performance.now(); this.borrador = !!a && t - this.ultimo < 900; this.ultimo = t; clearTimeout(this.reloj);
+      if (this.borrador) this.reloj = window.setTimeout(() => { this.borrador = false; this.sucio.cuerpo = true; this.pedir(); }, 220);
+    }
     if (cambio('puestas')) this.sucio.ropa = true;
     if (cambio('pelo')) this.sucio.pelo = true;
     if (cambio('tatuajes')) this.sucio.tinta = true;
@@ -109,16 +116,22 @@ export class Escena {
     const p = this.pj; if (!p) return; const s = this.sucio, c = this.cuerpo, crono = (k: 'cuerpo' | 'ropa' | 'pelo' | 'tinta', f: () => void) => { const t = performance.now(); f(); this.tiempos[k] = performance.now() - t; };
     if (s.cuerpo) crono('cuerpo', () => {
       const m: Record<string, number> = {}; for (const q of p.puestas) { const f = FICHAS.get(q.id); if (f?.molde && this.enSuLugar(q)) m[f.molde] = 1; }
-      c.calcular(p.cuerpo, m); for (const [id, q] of this.piezas) q.prenda.ajustar(c, (FICHAS.get(id)?.tela as Tela | undefined)?.asentar); s.ropa = s.pelo = s.tinta = true;
+      c.calcular(p.cuerpo, m); for (const [id, q] of this.piezas) q.prenda.ajustar(c, (FICHAS.get(id)?.tela as Tela | undefined)?.asentar); s.ropa = true; if (!this.borrador) s.pelo = s.tinta = true;
     });
     if (s.ropa) crono('ropa', () => {
-      this.capas.limpiar(); const abajo: Prenda[] = []; let n = 0;
-      for (const [id, q] of this.piezas) if (id in FIJAS) { if (s.cuerpo) { q.prenda.colocar(c, this.capas, { id, ...EN_SU_LUGAR, color: '' }, { separacion: -1, grosor: 0, hundir: 0 }); this.subir(q); } } else q.malla.visible = false;
+      const abajo: Prenda[] = [], hecho = this.hecho; let n = 0, igual = !s.cuerpo, movido = false; if (s.cuerpo) hecho.length = 0;
+      this.capas.limpiar(); for (const q of this.pj!.puestas) if (!this.piezas.has(q.id)) igual = false;
+      for (const [id, q] of this.piezas) if (id in FIJAS) { if (s.cuerpo) { q.prenda.colocar(c, this.capas, { id, ...EN_SU_LUGAR, color: '' }, { separacion: -1, grosor: 0, hundir: 0 }); this.subir(q); } } else q.malla.visible = p.puestas.some((k) => k.id === id);
       for (const q of p.puestas) {
         const z = this.piezas.get(q.id), f = FICHAS.get(q.id); if (!z || !f) continue;
-        z.prenda.colocar(c, this.capas, q, f.tela); this.capas.sumar(z.prenda, c, f.tela); z.malla.visible = true; this.subir(z);
+        const h = hecho[n]; // Lo que está debajo de la prenda movida no cambia: se reutiliza
+        igual = igual && !!h && h.q.id === q.id && h.q.dx === q.dx && h.q.dy === q.dy && h.q.dz === q.dz && h.q.giro === q.giro && h.q.escala === q.escala;
+        if (igual) { h.capas.copiar(this.capas); h.q = q; } else { z.prenda.colocar(c, this.capas, q, f.tela, this.borrador ? 2 : 7); this.capas.sumar(z.prenda, c, f.tela); this.subir(z); const k = h?.capas ?? new Capas(); this.capas.copiar(k); hecho[n] = { q, capas: k }; }
         const u = z.malla.material.uniforms; (u.base.value as THREE.Color).set(q.color); u.capa.value = ++n;
-        if (z.relieve) u.hayRelieve.value = abajo.length && z.relieve.dibujar(this.render, abajo) ? 1 : 0;
+        // El relieve depende solo de lo que hay debajo: mover la prenda de encima no lo redibuja
+        const clave = p.puestas.slice(0, n - 1).map((k) => k.id).join();
+        if (z.relieve && ((movido && !this.borrador) || z.sobre !== clave)) { u.hayRelieve.value = abajo.length && z.relieve.dibujar(this.render, abajo) ? 1 : 0; z.sobre = clave; }
+        movido ||= !igual;
         abajo.push(z.prenda);
       }
       // La piel tapada se hunde unos milímetros
@@ -128,7 +141,8 @@ export class Escena {
       const arriba = p.puestas.some((q) => ['corpino', 'remera', 'vestido'].includes(q.id) && this.enSuLugar(q)); const it = this.piel.material.uniforms.interior.value as THREE.Vector4; it.y = arriba ? it.x - 1 : it.x + 0.115; it.w = p.puestas.some((q) => ['faja', 'jean'].includes(q.id) && this.enSuLugar(q)) ? 0 : 0.99;
     });
     // Durante un arrastre el pelo espera a que se suelte la prenda
-    if (s.pelo || (s.ropa && this.gesto?.modo !== 'mover')) crono('pelo', () => { this.pelo.generar(c, this.capas, p.pelo); for (const k of ['position', 'normal']) (this.melena.geometry.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true; });
+    const tope = this.pelo.tope(c); if (this.borrador && !s.pelo) this.melena.position.set(0, tope[0] - this.anclaPelo[0], tope[1] - this.anclaPelo[1]);
+    else if (s.pelo || (s.ropa && this.gesto?.modo !== 'mover')) crono('pelo', () => { this.anclaPelo = tope; this.melena.position.set(0, 0, 0); this.pelo.generar(c, this.capas, p.pelo); for (const k of ['position', 'normal']) (this.melena.geometry.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true; });
     if (s.tinta) crono('tinta', () => this.tinta.dibujar(this.render, p.tatuajes));
     this.sucio = { cuerpo: false, ropa: false, pelo: false, tinta: false };
   }
@@ -149,6 +163,8 @@ export class Escena {
   }
   /** Coloca la cámara sin animación, para capturas y pruebas. */
   fijar(giro: number, alto: number): void { this.meta.giro = giro; this.meta.alto = alto; Object.assign(this.cam, this.meta); this.pedir(); }
+  /** Placa de video y tamaño de dibujo, para leer las mediciones. */
+  equipo(): string { const g = this.render.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return `${x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'placa desconocida'} · ${this.destino.width}×${this.destino.height}`; }
   asentar(): void { Object.assign(this.cam, this.meta); this.vel = 0; this.pedir(); }
   private ubicar(): void {
     const c = this.cam, a = (c.alto * Math.PI) / 180, r = c.dist; this.grupo.rotation.y = (-c.giro * Math.PI) / 180;
@@ -239,7 +255,7 @@ export class Escena {
     this.render.setRenderTarget(this.destino); this.render.clear(); this.render.render(this.escena, this.camara); this.render.setRenderTarget(null); this.render.render(this.cuadro, this.camaraCuadro); this.tiempos.dibujo = performance.now() - ini; this.tiempos.cuadros++;
   };
   liberar(): void {
-    this.vivo = false; cancelAnimationFrame(this.pedido); this.observador.disconnect(); const l = this.lienzo;
+    this.vivo = false; clearTimeout(this.reloj); cancelAnimationFrame(this.pedido); this.observador.disconnect(); const l = this.lienzo;
     l.removeEventListener('pointerdown', this.abajo); l.removeEventListener('pointermove', this.mover); l.removeEventListener('pointerup', this.arriba); l.removeEventListener('pointercancel', this.arriba); l.removeEventListener('wheel', this.rueda);
     this.grupo.traverse((o) => { if (o instanceof THREE.Mesh) { (o.geometry as THREE.BufferGeometry).dispose(); (o.material as THREE.Material).dispose(); } }); for (const z of this.piezas.values()) z.relieve?.liberar();
     this.tinta?.liberar(); for (const t of this.texturas.values()) t.dispose(); this.destino.dispose(); this.final.dispose(); this.render.dispose();

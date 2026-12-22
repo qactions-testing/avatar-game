@@ -16,32 +16,30 @@ export class Capas {
   readonly hundido = new Float32Array(NB);
   private marca = new Float32Array(NB); private tmp = new Float32Array(NB); private espesor = new Float32Array(NB);
   limpiar(): void { this.alto.fill(0); this.hundido.fill(0); }
+  /** Copia del estado, para rehacer solo desde una prenda en adelante. */
+  copiar(d: Capas): void { d.alto.set(this.alto); d.hundido.set(this.hundido); }
+  private zona = new Uint16Array(NB); private visto = new Uint8Array(NB);
   sumar(p: Prenda, c: Cuerpo, t: Tela): void {
-    const m = this.marca, e = this.espesor; m.fill(0); e.fill(0);
+    const m = this.marca, e = this.espesor, z = this.zona, visto = this.visto, v = c.vec; m.fill(0); e.fill(0); visto.fill(0); let n = 0;
     for (let i = 0; i < p.cantidad; i++) {
       const b = p.cerca[i]; if (b < 0 || p.distancia[i] > 0.05) continue;
+      if (!visto[b]) { visto[b] = 1; z[n++] = b; }
       if (p.anillo[i] >= 1) m[b] = 1;
       // Espesor real: cinturas, botones y costuras también empujan a la prenda de arriba
       e[b] = Math.max(e[b], Math.min(0.018, p.distancia[i]) + t.grosor);
     }
-    cerrar(m, c.vec, this.tmp, 3); crecer(e, c.vec, this.tmp); crecer(e, c.vec, this.tmp);
-    for (let b = 0; b < NB; b++) { this.alto[b] = Math.max(this.alto[b], e[b]); if (m[b]) { this.alto[b] = Math.max(this.alto[b], t.separacion + t.grosor); this.hundido[b] = Math.max(this.hundido[b], t.hundir); } }
+    // Solo se recorre la zona tapada más tres anillos de vecinos
+    let desde = 0; for (let a = 0; a < 3; a++) { const hasta = n; for (let q = desde; q < hasta; q++) for (let j = v.ini[z[q]]; j < v.ini[z[q] + 1]; j++) { const w = v.lista[j]; if (!visto[w]) { visto[w] = 1; z[n++] = w; } } desde = hasta; }
+    const zona = z.subarray(0, n);
+    // Dilatar y después contraer une marcas sueltas sin correr el borde
+    for (let s = 0; s < 7; s++) extremo(m, v, zona, this.tmp, s < 3);
+    extremo(e, v, zona, this.tmp, true); extremo(e, v, zona, this.tmp, true);
+    for (const b of zona) { if (e[b] > this.alto[b]) this.alto[b] = e[b]; if (m[b]) { this.alto[b] = Math.max(this.alto[b], t.separacion + t.grosor); this.hundido[b] = Math.max(this.hundido[b], t.hundir); } }
   }
 }
-function crecer(m: Float32Array, v: Vecinos, tmp: Float32Array): void {
-  for (let i = 0; i < m.length; i++) { let r = m[i]; for (let j = v.ini[i]; j < v.ini[i + 1]; j++) r = Math.max(r, m[v.lista[j]]); tmp[i] = r; }
-  m.set(tmp);
-}
-/** Dilata y después contrae: une marcas sueltas sin correr el borde. */
-function cerrar(m: Float32Array, v: Vecinos, tmp: Float32Array, pasos: number): void {
-  for (let s = 0; s < pasos * 2 + 1; s++) {
-    const crecer = s < pasos;
-    for (let i = 0; i < m.length; i++) {
-      let r = m[i]; for (let j = v.ini[i]; j < v.ini[i + 1]; j++) { const x = m[v.lista[j]]; r = crecer ? Math.max(r, x) : Math.min(r, x); }
-      tmp[i] = r;
-    }
-    m.set(tmp);
-  }
+function extremo(m: Float32Array, v: Vecinos, zona: Uint16Array, tmp: Float32Array, mayor: boolean): void {
+  for (let q = 0; q < zona.length; q++) { const i = zona[q]; let r = m[i]; for (let j = v.ini[i], f = v.ini[i + 1]; j < f; j++) { const x = m[v.lista[j]]; if (mayor ? x > r : x < r) r = x; } tmp[i] = r; }
+  for (let q = 0; q < zona.length; q++) m[zona[q]] = tmp[zona[q]];
 }
 
 export class Prenda {
@@ -89,7 +87,7 @@ export class Prenda {
   }
 
   /** Lugar: aplica posición, giro y escala exactos y separa de la piel y de las capas de abajo lo que la atraviese. */
-  colocar(c: Cuerpo, capas: Capas, q: Puesta, t: Tela): void {
+  colocar(c: Cuerpo, capas: Capas, q: Puesta, t: Tela, pasadas = 7): void {
     const a = this.ajustada, p = this.pos, o = this.centro, [x, y, z, w] = q.giro, e = q.escala;
     for (let i = 0; i < a.length; i += 3) {
       const u = (a[i] - o[0]) * e, v = (a[i + 1] - o[1]) * e, s = (a[i + 2] - o[2]) * e;
@@ -97,10 +95,10 @@ export class Prenda {
       p[i] = o[0] + u + w * tx + y * tz - z * ty + q.dx; p[i + 1] = o[1] + v + w * ty + z * tx - x * tz + q.dy; p[i + 2] = o[2] + s + w * tz + x * ty - y * tx + q.dz;
     }
     const f = this.empuje;
-    for (let pasada = 0; pasada < 7; pasada++) {
+    for (let pasada = 0; pasada < pasadas; pasada++) {
       f.fill(0); let hubo = false;
       for (let i = 0; i < this.cantidad; i++) {
-        const j = i * 3; const b = c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
+        const j = i * 3; const b = c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, this.cerca[i]); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
         const k = b * 3, n = c.normal, h = (p[j] - c.pos[k]) * n[k] + (p[j + 1] - c.pos[k + 1]) * n[k + 1] + (p[j + 2] - c.pos[k + 2]) * n[k + 2];
         const falta = t.separacion + capas.alto[b] - h; this.distancia[i] = Math.max(h, h + falta);
         if (falta > (pasada > 2 ? 0.0004 : 0)) { hubo = true; f[j] = n[k] * falta; f[j + 1] = n[k + 1] * falta; f[j + 2] = n[k + 2] * falta; }

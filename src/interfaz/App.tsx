@@ -14,8 +14,8 @@ declare global { interface Window { juego?: { escena: Escena; leer: () => Person
 
 function Barra({ nombre, valor, min, max, inicial, alCambiar }: { nombre: string; valor: number; min: number; max: number; inicial: number; alCambiar: (v: number) => void }) {
   return (
-    <label className="barra"><span>{nombre}</span><output>{Math.round(((valor - (min < 0 ? 0 : min)) / (max - (min < 0 ? 0 : min))) * 100)}</output>
-      <input type="range" min={min} max={max} step={(max - min) / 200} value={valor} onChange={(e) => alCambiar(Number(e.target.value))} onDoubleClick={() => alCambiar(inicial)} /></label>
+    <label className="barra"><span>{nombre}</span><span className="valor" aria-hidden="true">{Math.round(((valor - (min < 0 ? 0 : min)) / (max - (min < 0 ? 0 : min))) * 100)}</span>
+      <input type="range" aria-label={nombre} min={min} max={max} step={(max - min) / 200} value={valor} onChange={(e) => alCambiar(Number(e.target.value))} onDoubleClick={() => alCambiar(inicial)} /></label>
   );
 }
 function Colores({ nombre, lista, valor, alCambiar }: { nombre: string; lista: string[]; valor: string; alCambiar: (c: string) => void }) {
@@ -30,7 +30,7 @@ function Colores({ nombre, lista, valor, alCambiar }: { nombre: string; lista: s
 export function App() {
   const lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<Escena | null>(null);
   const [p, setP] = useState<Personaje>(() => recuperar() ?? INICIAL), [estado, setEstado] = useState<'cargando' | 'listo' | 'error'>('cargando');
-  const [sel, setSel] = useState<Seleccion>(null), [solapa, setSolapa] = useState<Solapa>('cuerpo'), [iman, setIman] = useState(false), [ayuda, setAyuda] = useState(true);
+  const [sel, setSel] = useState<Seleccion>(null), [solapa, setSolapa] = useState<Solapa>('cuerpo'), [iman, setIman] = useState(false), [ayuda, setAyuda] = useState(true), [medicion, setMedicion] = useState('');
   const actual = useRef(p); actual.current = p; const traida = useRef<{ id: string; x: number; y: number; activa: boolean } | null>(null);
 
   const puesta = useCallback((id: string, q: Puesta) => setP((a) => ({ ...a, puestas: a.puestas.map((k) => (k.id === id ? q : k)) })), []);
@@ -39,7 +39,7 @@ export function App() {
 
   useEffect(() => {
     let vivo = true; let e: Escena | null = null; const fallo = (err: unknown) => { console.error(err); if (vivo) setEstado('error'); };
-    try { e = new Escena(lienzo.current!, { seleccion: setSel, puesta, quitar, tatuaje }); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (vivo) setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => setP((a) => ({ ...a, ...q })) }; } catch (err) { fallo(err); }
+    try { e = new Escena(lienzo.current!, { seleccion: setSel, puesta, quitar, tatuaje }); escena.current = e; const x = e; x.cargar('/f3').then(() => x.aplicar(actual.current)).then(() => { if (!vivo) return; if (new URLSearchParams(location.search).has('medir')) void import('../nucleo/medir.ts').then((m) => m.medir(x, setMedicion)).catch(fallo); else setEstado('listo'); }).catch(fallo); window.juego = { escena: x, leer: () => actual.current, poner: (q) => setP((a) => ({ ...a, ...q })) }; } catch (err) { fallo(err); }
     return () => { vivo = false; e?.liberar(); escena.current = null; };
   }, [puesta, quitar, tatuaje]);
   useEffect(() => { if (estado !== 'listo') return; escena.current?.aplicar(p).catch((e: unknown) => { console.error(e); setEstado('error'); }); const t = setTimeout(() => guardar(p), 250); return () => clearTimeout(t); }, [p, estado]);
@@ -120,7 +120,7 @@ export function App() {
       <div className="lienzo" onPointerDown={() => setAyuda(false)}>
         <canvas ref={lienzo} role="img" aria-label={textos.personaje} />
         <nav aria-label="Vistas">{(Object.keys(textos.vistas) as Vista[]).map((v) => <button key={v} onClick={() => escena.current?.vista(v)}>{textos.vistas[v]}</button>)}</nav>
-        {estado !== 'listo' ? <p className="aviso" role="status">{textos[estado]}</p> : !sel && ayuda && <p className="pista">{textos.ayuda}</p>}
+        {estado !== 'listo' ? <p className="aviso" role="status">{(estado === 'cargando' && medicion) || textos[estado]}</p> : !sel && ayuda && <p className="pista">{textos.ayuda}</p>}
         {sel && estado === 'listo' && <Mando nombre={nombreSel ?? ''} correr={correr} accion={accion} />}
       </div>
     </main>

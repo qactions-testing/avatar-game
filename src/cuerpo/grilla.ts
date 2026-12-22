@@ -3,7 +3,7 @@ export class Grilla {
   private min = [0, 0, 0]; private dim = [1, 1, 1];
   private ini = new Uint32Array(1); private lista = new Uint16Array(0);
   private pos: Float32Array = new Float32Array(0);
-  constructor(private celda = 0.03) {}
+  constructor(private celda = 0.02) {}
   armar(pos: Float32Array, cantidad: number): void {
     this.pos = pos; const min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9];
     for (let i = 0; i < cantidad * 3; i++) { const k = i % 3; if (pos[i] < min[k]) min[k] = pos[i]; if (pos[i] > max[k]) max[k] = pos[i]; }
@@ -19,21 +19,24 @@ export class Grilla {
     const c = this.celda, m = this.min, d = this.dim;
     return Math.floor((x - m[0]) / c) + d[0] * (Math.floor((y - m[1]) / c) + d[1] * Math.floor((z - m[2]) / c));
   }
-  /** Índice del vértice más cercano dentro de `radio`, o -1. */
-  cercano(x: number, y: number, z: number, radio: number): number {
+  /** Índice del vértice más cercano dentro de `radio`, o -1. `pista`: un candidato probable; acota la búsqueda sin cambiar el resultado. */
+  cercano(x: number, y: number, z: number, radio: number, pista = -1): number {
     const c = this.celda, m = this.min, d = this.dim, p = this.pos;
     const cx = Math.floor((x - m[0]) / c), cy = Math.floor((y - m[1]) / c), cz = Math.floor((z - m[2]) / c);
-    let mejor = -1, md = radio * radio; const anillos = Math.ceil(radio / c);
+    let mejor = -1, md = radio * radio;
+    if (pista >= 0) { const v = pista * 3, a = p[v] - x, b = p[v + 1] - y, e = p[v + 2] - z, q = a * a + b * b + e * e; if (q < md) { md = q; mejor = pista; } }
+    // Distancia del punto a la pared más cercana de su propia celda
+    const fx = (x - m[0]) / c - cx, fy = (y - m[1]) / c - cy, fz = (z - m[2]) / c - cz, pared = Math.min(fx, 1 - fx, fy, 1 - fy, fz, 1 - fz); const anillos = Math.ceil(radio / c);
     for (let r = 0; r <= anillos; r++) {
       // Un anillo más lejano ya no puede mejorar el resultado
-      if (r > 1 && ((r - 1) * c) ** 2 > md) break;
+      if (r > 0 && ((r - 1 + pared) * c) ** 2 > md) break;
       for (let k = Math.max(0, cz - r); k <= Math.min(d[2] - 1, cz + r); k++) for (let j = Math.max(0, cy - r); j <= Math.min(d[1] - 1, cy + r); j++) {
         const cara = Math.abs(k - cz) === r || Math.abs(j - cy) === r, paso = cara || r === 0 ? 1 : 2 * r;
         for (let i = cx - r; i <= cx + r; i += paso) {
           if (i < 0 || i >= d[0]) continue;
           const q = i + d[0] * (j + d[1] * k);
           for (let t = this.ini[q]; t < this.ini[q + 1]; t++) {
-            const v = this.lista[t] * 3, e = (p[v] - x) ** 2 + (p[v + 1] - y) ** 2 + (p[v + 2] - z) ** 2;
+            const v = this.lista[t] * 3, a = p[v] - x, b = p[v + 1] - y, g = p[v + 2] - z, e = a * a + b * b + g * g;
             if (e < md) { md = e; mejor = this.lista[t]; }
           }
         }
