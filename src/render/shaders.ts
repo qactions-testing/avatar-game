@@ -392,10 +392,17 @@ export const fragmentoFinal = /* glsl */ `
 precision highp float;
 in vec2 vUv; out vec4 o;
 uniform sampler2D tColor; uniform sampler2D tLinea; uniform sampler2D tProf;
+uniform vec4 cielo[3], mira; uniform vec3 luzDe, luzColor, luzSombra;
 uniform vec2 paso; uniform float cerca, lejos; const float linea = .4, lineaColor = .9;
 float prof(vec2 u) { float z = texture(tProf, u).r * 2.0 - 1.0; return 2.0 * cerca * lejos / (lejos + cerca - z * (lejos - cerca)); }
+// Detrás de todo: cielo en degradé según hacia dónde mira el píxel
+vec4 detras(vec4 q) {
+  if (cielo[0].a < .5) return q; vec2 u = vUv * 2.0 - 1.0; float y = (mira.x + mira.y * u.y) / length(vec3(1.0, u.x * mira.z, u.y * mira.w));
+  vec3 k = y > 0.0 ? mix(cielo[1].rgb, cielo[0].rgb, pow(min(y * 1.6, 1.0), .7)) : mix(cielo[1].rgb, cielo[2].rgb, min(-y * 8.0, 1.0)); return vec4(q.rgb + k * (1.0 - q.a), 1.0);
+}
 void main() {
-  vec4 c = texture(tColor, vUv); vec4 n0 = texture(tLinea, vUv); float d0 = prof(vUv);
+  vec4 c = texture(tColor, vUv); vec4 n0 = texture(tLinea, vUv); float d0 = prof(vUv); vec3 luz = vec3(1.0);
+  if (n0.a > .02) { luz = mix(luzSombra, luzColor, smoothstep(-.25, .75, dot(normalize(n0.rgb * 2.0 - 1.0 + vec3(0.0, 0.0, .001)), luzDe))); c.rgb *= luz; }
   float e = 0.0, solo = 0.0, cercano = 1e9; vec3 osc = c.rgb, vec1 = c.rgb;
   for (int i = 0; i < 8; i++) {
     float g = float(i) * .7853982; vec2 u = vUv + vec2(cos(g), sin(g)) * paso;
@@ -405,7 +412,8 @@ void main() {
     if (z > .5) z = step(.02, abs(texture(tLinea, vUv + vec2(cos(g), sin(g)) * paso * 2.2).a - n0.a));
     // Entre piel y rasgos (cejas, pestañas, ojos) no va línea
     if (max(n.a, n0.a) > .85 && min(n.a, n0.a) > .15) z = 0.0;
-    float p = smoothstep(.018, .045, abs(d - d0));
+    // Los fondos no llevan línea
+    float p = max(n.a, n0.a) < .02 ? 0.0 : smoothstep(.018, .045, abs(d - d0));
     float k = smoothstep(.55, 1.1, length(n.rgb - n0.rgb) * 2.0) * .35 * step(.02, n0.a);
     if (max(n0.a, n.a) < .25 && min(n0.a, n.a) > .15) p *= .3;
     // El pelo ya trae hebras: solo silueta
@@ -414,18 +422,31 @@ void main() {
     if (n.a > .02) osc = min(osc, cv.rgb);
   }
   // Un píxel suelto rodeado por otra cosa es una costura de la malla, no un borde
-  if (solo > (n0.a > .5 ? 7.5 : 5.5) && c.a > .99) { o = vec4(vec1, 1.0); return; }
+  if (solo > (n0.a > .5 ? 7.5 : 5.5) && c.a > .99) { o = vec4(vec1 * luz, 1.0); return; }
   e = smoothstep(.12, .5, e / 8.0) * linea;
   vec3 tinta = mix(vec3(.055, .035, .045), osc * .42, lineaColor);
-  o = vec4(c.rgb * (1.0 - e) + tinta * e, c.a * (1.0 - e) + e);
+  o = detras(vec4(c.rgb * (1.0 - e) + tinta * e, c.a * (1.0 - e) + e));
 }`;
 
+/** Lugar: la luz ya viene en el color de cada vértice. */
+export const verticeFondo = /* glsl */ `
+uniform vec3 minimo, lado; out vec3 vCol; out vec3 vL; out float vHondo; in vec4 color;
+void main() { vL = position * lado + minimo; vCol = color.rgb; vec4 v = modelViewMatrix * vec4(vL, 1.0); vHondo = -v.z; gl_Position = projectionMatrix * v; }`;
+export const fragmentoFondo = /* glsl */ `
+precision highp float; layout(location = 0) out vec4 oColor; layout(location = 1) out vec4 oLinea; in vec3 vCol; in vec3 vL; in float vHondo; uniform float corte; uniform vec4 pies;
+void main() {
+  if (vHondo < corte && vL.y > .06) discard; vec3 c = vCol;
+  if (vL.y < .05) { float s = min(smoothstep(.0, .24, length((vL.xz - pies.xy) * vec2(1.35, 1.0))), smoothstep(.0, .24, length((vL.xz - pies.zw) * vec2(1.35, 1.0)))); c *= mix(.56, 1.0, min(s, .5 + .5 * smoothstep(.1, .75, length(vL.xz)))); }
+  oColor = vec4(c, 1.0); oLinea = vec4(0.0);
+}`;
 /** Plataforma: piso claro con aro; desde abajo se vuelve transparente. */
 export const fragmentoPiso = /* glsl */ `
 precision highp float;
 layout(location = 0) out vec4 oColor; layout(location = 1) out vec4 oLinea;
-in vec3 vP; in vec3 vN; uniform float desdeAbajo, radio;
+in vec3 vP; in vec3 vN; uniform float desdeAbajo, radio, soloSombra; uniform vec4 pies;
 void main() {
+  // Con un fondo liso queda solo la sombra bajo los pies
+  if (soloSombra > .5) { if (vP.y < -.002 || desdeAbajo > .5) discard; float s = min(smoothstep(.0, .22, length((vP.xz - pies.xy) * vec2(1.35, 1.0))), smoothstep(.0, .22, length((vP.xz - pies.zw) * vec2(1.35, 1.0)))); s = min(s, .55 + .45 * smoothstep(.1, .6, length(vP.xz))); oColor = vec4(.10, .05, .08, 1.0) * (1.0 - s) * .42; oLinea = vec4(0.0); return; }
   float r = length(vP.xz) / radio, a = atan(vP.z, vP.x);
   if (desdeAbajo > .5 && r < .93) discard;
   float sombra = smoothstep(.0, .42, length(vP.xz * vec2(1.0, 1.35)) );

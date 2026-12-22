@@ -69,6 +69,8 @@ export class Posador {
   /** Salta la transición, para fotos y pruebas. */
   ya(): void { this.t = 1; this.avanzar(0); }
   /** Dónde quedó una articulación. */
+  /** Los dos pies (x, z) sin pose. */
+  enBase(c: Cuerpo): number[] { this.esq.medir(c); return ['l', 'r'].flatMap((l) => { const j = this.esq.j[this.esq.id.get(`pie.${l}`)!]; return [j[0], j[2] + 0.04]; }); }
   donde(h: string): number[] { const i = this.esq.id.get(h)!, s: number[] = [0, 0, 0], j = this.esq.j[i], M = this.datos; for (let k = 0; k < 3; k++) s[k] = M[i * 12 + k * 4] * j[0] + M[i * 12 + k * 4 + 1] * j[1] + M[i * 12 + k * 4 + 2] * j[2] + M[i * 12 + k * 4 + 3]; return s; }
   liberar(): void { this.u.huesos.value.dispose(); }
 }
