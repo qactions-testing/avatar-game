@@ -8,7 +8,7 @@ import { mismaForma, SECTORES, type Corte, type Peinado } from '../pelo/peinado.
 import { Grilla } from '../cuerpo/grilla.ts';
 import type { Ancla } from '../pintura/desplegar.ts';
 import { Capas, EN_SU_LUGAR, Prenda, type Puesta, type Tela } from '../prendas/prenda.ts';
-import { arreglo, bajoOtras, PRENDAS, seVe, telaDe, TELAS } from '../prendas/vestir.ts';
+import { arreglo, bajoOtras, PRENDAS, seVe, telaDe, TELAS, conForma, conTela, type FichaPrenda } from '../prendas/vestir.ts';
 import { alturas, materialPrevio, ponerTelas, unirTelas } from '../render/telas.ts';
 import { soltarEstampas } from '../render/estampas.ts';
 import { Relieve } from '../render/relieve.ts';
@@ -99,7 +99,7 @@ export class Escena {
     const prenda = new Prenda(d, this.indice.piezas[id], this.cuerpo), f = FIJAS[id as keyof typeof FIJAS], n = [...FICHAS.keys()].indexOf(id);
     const malla = new THREE.Mesh(this.geometria(prenda.mapa.length, prenda.uv, prenda.tri), f ? this.material(f.modo, f.zona, id, f.modo === 'OJO' ? THREE.FrontSide : THREE.DoubleSide) : this.material('TELA', 0.28 + n * 0.0235, id, THREE.DoubleSide));
     malla.frustumCulled = false; malla.name = id; const q: Pieza = { prenda, malla }; const ficha = FICHAS.get(id);
-    if (ficha) { const u = malla.material.uniforms; u.fuerza.value = ficha.relieve; u.difuso.value = ficha.difuso; u.textura.value = ficha.textura;
+    if (ficha) { const u = malla.material.uniforms; prenda.pano = !ficha.corte && conTela(ficha); u.fuerza.value = ficha.relieve; u.difuso.value = ficha.difuso; u.textura.value = ficha.textura;
       const g = malla.geometry, m = prenda.mapa, cos = new Float32Array(m.length * 2); for (let i = 0; i < m.length; i++) { cos[i * 2] = prenda.molde.orilla[m[i]]; cos[i * 2 + 1] = prenda.molde.manga[m[i]]; }
       g.setAttribute('tela', new THREE.BufferAttribute(prenda.molde.tela, 4)); g.setAttribute('costura', new THREE.BufferAttribute(cos, 2)); alturas(prenda, u);
       const previa = (q.previa = new THREE.Mesh(g, materialPrevio(malla.material))); previa.frustumCulled = previa.visible = false; previa.name = id; malla.add(previa);
@@ -110,7 +110,7 @@ export class Escena {
   // ---------- Estado ----------
   async aplicar(p: Personaje): Promise<void> {
     const a = this.pj; this.pj = p; const cambio = <K extends keyof Personaje>(k: K) => !a || a[k] !== p[k];
-    const moldes = (x: Personaje | null) => x?.puestas.map((q) => (this.enSuLugar(q) ? FICHAS.get(q.id)?.molde ?? '' : '')).join();
+    const moldes = (x: Personaje | null) => x?.puestas.map((q) => (this.enSuLugar(q) && (FICHAS.get(q.id)?.molde || FICHAS.get(q.id)?.forma) ? q.id : '')).join();
     const malla = cambio('cuerpo') && (!a || !igual(geometria(a.cuerpo), geometria(p.cuerpo)));
     if (malla || moldes(a) !== moldes(p)) {
       this.sucio.cuerpo = true;
@@ -141,7 +141,7 @@ export class Escena {
   private entallar(z: Pieza, q: Puesta): void {
     const l = this.pj!.puestas, n = l.findIndex((x) => x.id === q.id), b = n < 0 ? { tope: 1, cintura: null } : bajoOtras(l, n), arriba = b.cintura ? this.piezas.get(b.cintura)?.prenda : undefined;
     const k = `${hechura(q)}|${b.tope}|${arriba ? b.cintura : ''}`; if (z.hechura === k || (this.borrador && z.hechura === k + '~')) return; /* lo ya hecho entero también sirve en borrador */ z.hechura = this.borrador ? k + '~' : k; const a = arreglo(q), f = FICHAS.get(q.id)!;
-    z.prenda.ajustar(this.cuerpo, f.tela.asentar, f.corte, { calce: Math.min(a.calce, b.tope), metida: arriba?.techo(this.cuerpo), arremangue: a.arremangue, cuerpoTela: TELAS.get(a.tela)!.cuerpo }, this.borrador); if (f.corte && !this.borrador) (z.malla.geometry.getAttribute('tela') as THREE.BufferAttribute).needsUpdate = true;
+    z.prenda.ajustar(this.cuerpo, f.tela.asentar, f.corte, { calce: Math.min(a.calce, b.tope), metida: arriba?.techo(this.cuerpo), arremangue: a.arremangue, cuerpoTela: TELAS.get(a.tela)!.cuerpo }, this.borrador); if (conTela(f) && !this.borrador) (z.malla.geometry.getAttribute('tela') as THREE.BufferAttribute).needsUpdate = true;
   }
   elegir(s: Seleccion): void { this.seleccion = s; this.pedir(); }
 
@@ -149,7 +149,7 @@ export class Escena {
     const p = this.pj; if (!p) return; const s = this.sucio, c = this.cuerpo, crono = (k: 'cuerpo' | 'ropa' | 'pelo' | 'tinta', f: () => void) => { const t = performance.now(); f(); this.tiempos[k] = performance.now() - t; };
     if (s.cuerpo) crono('cuerpo', () => {
       const m: Record<string, number> = {}; for (const q of p.puestas) { const f = FICHAS.get(q.id); if (f?.molde && this.enSuLugar(q)) m[f.molde] = 1; }
-      c.calcular(p.cuerpo, m, this.borrador); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) if (id in FIJAS) q.prenda.ajustar(c); else q.hechura = undefined; s.ropa = true; if (!this.borrador) { s.pelo = s.tinta = true; this.avisos.alto(c.alto); }
+      c.calcular(conForma(p.cuerpo, p.puestas.filter((q) => this.enSuLugar(q))), m, this.borrador); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) if (id in FIJAS) q.prenda.ajustar(c); else q.hechura = undefined; s.ropa = true; if (!this.borrador) { s.pelo = s.tinta = true; this.avisos.alto(c.alto); }
     });
     if (s.ropa) crono('ropa', () => {
       const abajo: Prenda[] = [], puestas: { p: Prenda; t: Tela }[] = [], hecho = this.hecho; let n = 0, igual = !s.cuerpo, movido = false; if (s.cuerpo) hecho.length = 0;
@@ -173,7 +173,7 @@ export class Escena {
       const g = this.piel.geometry, P = g.getAttribute('position') as THREE.BufferAttribute, N = g.getAttribute('normal') as THREE.BufferAttribute, pa = P.array, na = N.array, h = this.capas.hundido;
       for (let i = 0; i < c.mapa.length; i++) { const v = c.mapa[i]; for (let k = 0; k < 3; k++) { na[i * 3 + k] = c.normal[v * 3 + k]; pa[i * 3 + k] = c.pos[v * 3 + k] - c.normal[v * 3 + k] * h[v]; } }
       P.needsUpdate = N.needsUpdate = true;
-      const tapa = (ids: string[]) => p.puestas.some((q) => ids.includes(q.id) && this.enSuLugar(q) && !seVe(arreglo(q))), arriba = tapa(['corpino', 'remera', 'vestido', 'musculosa', 'camisa', 'sweater', 'tapado']); const it = this.piel.material.uniforms.interior.value as THREE.Vector4; it.y = arriba || ((p.cuerpo.figura ?? 0) > 0.5 && valor(p.cuerpo, 'busto') <= -0.5) ? it.x - 1 : it.x + 0.115; it.w = tapa(['faja', 'jean']) ? 0 : 0.99;
+      const tapa = (que: (f: FichaPrenda) => boolean) => p.puestas.some((q) => que(FICHAS.get(q.id)!) && this.enSuLugar(q) && !seVe(arreglo(q))), arriba = tapa((f) => f.lugar === 'busto' || f.corte?.cuelga === 'hombros'); const it = this.piel.material.uniforms.interior.value as THREE.Vector4; it.y = arriba || ((p.cuerpo.figura ?? 0) > 0.5 && valor(p.cuerpo, 'busto') <= -0.5) ? it.x - 1 : it.x + 0.115; it.w = tapa((f) => f.lugar === 'cadera' || f.corte?.dobla === 'piernas') ? 0 : 0.99;
     });
     // Durante un arrastre el pelo espera a que se suelte la prenda
     const tope = this.pelo.tope(c); if (this.borrador && !s.pelo) this.melena.position.set(0, tope[0] - this.anclaPelo[0], tope[1] - this.anclaPelo[1]);

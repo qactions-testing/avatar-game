@@ -1,13 +1,17 @@
 import * as THREE from 'three';
 import type { Prenda } from '../prendas/prenda.ts';
-import { fragmentoBlanco, verticePlano } from './shaders.ts';
+import { fragmentoBlanco, fragmentoDifuso, verticePlano } from './shaders.ts';
 
-/** Dibuja en un mapa cilíndrico del torso lo que queda debajo de una prenda. */
+const LADO = 1024;
+/** Dibuja en un mapa cilíndrico del torso el escalón que hace lo que queda debajo de una prenda, con el borde redondeado. */
 export class Relieve {
-  readonly destino = new THREE.WebGLRenderTarget(1024, 1024, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping });
-  private escena = new THREE.Scene(); private camara = new THREE.Camera(); private geo = new THREE.BufferGeometry();
+  readonly destino = this.lienzo(true); private crudo = this.lienzo(false);
+  private escena = new THREE.Scene(); private camara = new THREE.Camera(); private geo = new THREE.BufferGeometry(); private hoja = new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0);
   private mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: verticePlano, fragmentShader: fragmentoBlanco, side: THREE.DoubleSide, depthTest: false, blending: THREE.NoBlending });
-  constructor() { const m = new THREE.Mesh(this.geo, this.mat); m.frustumCulled = false; this.escena.add(m); }
+  private difuso = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: verticePlano, fragmentShader: fragmentoDifuso, depthTest: false, blending: THREE.NoBlending, uniforms: { mapa: { value: null }, paso: { value: new THREE.Vector2() } } });
+  private malla = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(this.geo, this.mat);
+  constructor() { this.malla.frustumCulled = false; this.escena.add(this.malla); }
+  private lienzo(fino: boolean): THREE.WebGLRenderTarget { return new THREE.WebGLRenderTarget(LADO, LADO, { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, generateMipmaps: fino, minFilter: fino ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, wrapS: THREE.RepeatWrapping }); }
   dibujar(render: THREE.WebGLRenderer, abajo: Prenda[]): boolean {
     const v: number[] = [];
     for (const p of abajo) for (let t = 0; t < p.triForma.length; t += 3) {
@@ -18,9 +22,12 @@ export class Relieve {
       const cruza = Math.max(...us) - Math.min(...us) > 0.5; const u2 = cruza ? us.map((u) => (u < 0.5 ? u + 1 : u)) : us;
       for (const d of cruza ? [0, -1] : [0]) for (let k = 0; k < 3; k++) v.push(u2[k] + d, vs[k], 0);
     }
-    this.geo.dispose(); this.geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3));
-    render.setRenderTarget(this.destino); render.setClearColor(0x000000, 0); render.clear(); if (v.length) render.render(this.escena, this.camara); render.setRenderTarget(null);
-    return v.length > 0;
+    this.geo.dispose(); this.geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); if (!v.length) return false;
+    const pasar = (a: THREE.WebGLRenderTarget, m: THREE.ShaderMaterial, g: THREE.BufferGeometry) => { this.malla.material = m; this.malla.geometry = g; render.setRenderTarget(a); render.clear(); render.render(this.escena, this.camara); };
+    // Dos vueltas cortas de desenfoque: el borde de los triángulos deja de verse dentado
+    render.setClearColor(0x000000, 0); pasar(this.destino, this.mat, this.geo); const u = this.difuso.uniforms;
+    for (const r of [1, 1.6]) for (const eje of [0, 1]) { u.mapa.value = (eje ? this.crudo : this.destino).texture; (u.paso.value as THREE.Vector2).set(eje ? 0 : (r * 0.85) / LADO, eje ? r / LADO : 0); pasar(eje ? this.destino : this.crudo, this.difuso, this.hoja); }
+    render.setRenderTarget(null); return true;
   }
-  liberar(): void { this.destino.dispose(); this.geo.dispose(); this.mat.dispose(); }
+  liberar(): void { this.destino.dispose(); this.crudo.dispose(); this.geo.dispose(); this.hoja.dispose(); this.mat.dispose(); this.difuso.dispose(); }
 }

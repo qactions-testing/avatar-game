@@ -12,7 +12,14 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | `crude_t-shirt_female` (remera) | Joel Palmius | CC0 | Lisa, color por código, calce recalculado |
 | `female_tight_jeans` (jean) | punkduck | CC BY | Textura en gris, color por código, calce recalculado; sin costura decorativa de los bolsillos traseros ni letras en el botón |
 | `black_cocktail_dress` (vestido) | punkduck | CC BY | Liso, color por código, calce recalculado |
-| `french_lingerie_bra` (corpiño) | punkduck | CC BY | Textura en gris, realce propio |
+| `french_lingerie_bra` (corpiño) | punkduck | CC BY | Textura en gris, realce propio; también es la base del corpiño con relleno |
+| [`sport_bra`](http://www.makehumancommunity.org/node/1225) (corpiño deportivo) | punkduck | CC BY | Dibujo original reemplazado por color liso; telas por código, forma propia |
+| [`bandeau_bikini_bra`](http://www.makehumancommunity.org/node/460) (strapless) | punkduck | CC BY | Ídem |
+| [`bikini02_bra`](http://www.makehumancommunity.org/node/513) (triángulo) | punkduck | CC BY | Ídem |
+| [`female_top_01`](http://www.makehumancommunity.org/node/339) (reductor) | wolgade | CC0 | Ídem |
+| [`french_lingerie_mini_briefs`](http://www.makehumancommunity.org/node/471) (bombacha) | punkduck | CC BY | Dibujo original reemplazado por color liso; telas por código |
+| [`sport_briefs`](http://www.makehumancommunity.org/node/749) (slip) | punkduck | CC BY | Ídem; nombre del autor quitado de la pretina |
+| [`crude_bootyshorts`](http://www.makehumancommunity.org/node/1718) (bóxer) | Elvaerwyn | CC BY | Dibujo original reemplazado por color liso; telas por código |
 | `shapewear` (faja) | punkduck | CC BY | Textura en gris, efecto modelador propio |
 | `comfortable_sneakers` (zapatillas) | punkduck | CC BY | Textura en gris, suela y tela por separado |
 | [`spaghetti_strap_tank_top`](http://www.makehumancommunity.org/node/459) (musculosa) | punkduck | CC BY | Textura en gris, telas y estampados por código, calce recalculado |

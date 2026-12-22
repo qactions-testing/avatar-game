@@ -93,6 +93,7 @@ export class Prenda {
     this.neutra = this.formar(cuerpo.base, new Float32Array(n * 3)); this.aristas = aristas; this.pesosVivos = this.pesos.slice(); this.molde = new Molde(this.uv, this.mapa, this.tri, this.triForma, this.vec, this.neutra, this.pesos, borde, cuerpo);
   }
 
+  /** Lleva tela dibujada aunque no tenga calce: ropa interior. */ pano = false;
   /** Talle: rehace la forma a partir del cuerpo actual. Solo hace falta cuando cambia el cuerpo. */
   ajustar(c: Cuerpo, asentar = 2, corte?: Corte, entalle?: Entalle, borrador = false): void {
     const p = this.ajustada; this.formar(c.reposo, p);
@@ -103,7 +104,7 @@ export class Prenda {
     let w = this.pesos; if (corte) this.orden ??= this.encimar(c);
     this.holgado = !!corte && !!entalle;
     if (corte && entalle) { const { ref, w: b, apoyo: a } = this, r = c.reposo; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) a[i + k] = b[i] * r[ref[i] * 3 + k] + b[i + 1] * r[ref[i + 1] * 3 + k] + b[i + 2] * r[ref[i + 2] * 3 + k]; this.molde.entallar(p, a, corte, entalle, c, this.pesosVivos); w = this.pesosVivos; }
-    if (corte && !borrador) this.molde.desplegar(p);
+    if ((corte || this.pano) && !borrador) this.molde.desplegar(p);
     if (!borrador || !this.largas.length) this.medirLargas(p);
     c.posar(p, w, this.cantidad);
     const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
@@ -127,11 +128,18 @@ export class Prenda {
   }
 
   /** En rincones como la axila la tela rebota entre dos pieles. Lo que sigue adentro se apoya sobre un punto de piel cercano que quede libre. */
-  private destrabar(c: Cuerpo, capas: Capas, t: Tela): void {
+  /** Puesta en su lugar, la mitad izquierda de la tela no pasa a la derecha: si pasara, se daría vuelta y se abriría un tajo. */
+  private sinCruzar(): void { const a = this.ajustada, p = this.pos; for (let j = 0; j < a.length; j += 3) if (Math.abs(a[j]) < 0.05) { const s = a[j] < -1e-4 ? -1 : a[j] > 1e-4 ? 1 : 0, m = Math.min(Math.abs(a[j]) * 0.3, 0.004); if (p[j] * s < m) p[j] = s * m; } }
+  private destrabar(c: Cuerpo, capas: Capas, t: Tela, enEje: boolean): void {
     const p = this.pos, n = c.normal, { ini, lista } = c.vec;
     const hondo = (x: number, y: number, z: number, pista: number) => { const b = c.grilla.cercano(x, y, z, 0.12, pista); return b < 0 ? 0 : -((x - c.pos[b * 3]) * n[b * 3] + (y - c.pos[b * 3 + 1]) * n[b * 3 + 1] + (z - c.pos[b * 3 + 2]) * n[b * 3 + 2]) - capas.hundido[b]; };
     for (let i = 0; i < this.cantidad; i++) {
       const b = this.cerca[i], j = i * 3; if (b < 0 || this.ajena(c, i, b)) continue; let mejor = hondo(p[j], p[j + 1], p[j + 2], b); if (mejor < 0.001) continue;
+      if (enEje && Math.abs(this.ajustada[j]) < 0.05 && this.ajustada[j + 2] > 0.05) {
+        // Entre los pechos la tela sale hacia adelante, no hacia el costado
+        const g = this.normal; let k = 1; for (; k <= 14; k++) if (hondo(p[j] + g[j] * k * 0.003, p[j + 1] + g[j + 1] * k * 0.003, p[j + 2] + g[j + 2] * k * 0.003, b) < -0.001) break;
+        if (k <= 14) { for (let v = 0; v < 3; v++) p[j + v] += g[j + v] * k * 0.003; continue; }
+      }
       const vistos = new Set<number>([b, this.ref[j], this.ref[j + 1], this.ref[j + 2]]); let q = [p[j], p[j + 1], p[j + 2]], de = b;
       for (const v of vistos) {
         if (v >= n.length / 3) continue; const a = t.separacion + capas.alto[v], x = c.pos[v * 3] + n[v * 3] * a, y = c.pos[v * 3 + 1] + n[v * 3 + 1] * a, z = c.pos[v * 3 + 2] + n[v * 3 + 2] * a, h = hondo(x, y, z, v);
@@ -193,21 +201,35 @@ export class Prenda {
       const tx = 2 * (y * s - z * v), ty = 2 * (z * u - x * s), tz = 2 * (x * v - y * u);
       p[i] = o[0] + u + w * tx + y * tz - z * ty + q.dx; p[i + 1] = o[1] + v + w * ty + z * tx - x * tz + q.dy; p[i + 2] = o[2] + s + w * tz + x * ty - y * tx + q.dz;
     }
+    normales(p, this.triForma, this.normal);
+    const enEje = Math.abs(q.giro[3]) > 0.9999 && Math.abs(q.dx) < 0.001;
     const f = this.empuje;
     for (let pasada = 0; pasada < pasadas; pasada++) {
       f.fill(0); let hubo = false;
       for (let i = 0; i < this.cantidad; i++) {
         const j = i * 3; const pista = this.cerca[i], b = this.propia(c, i, borrador && pista >= 0 ? c.caminar(p[j], p[j + 1], p[j + 2], pista) : c.grilla.cercano(p[j], p[j + 1], p[j + 2], 0.12, pista)); this.cerca[i] = b; if (b < 0) { this.distancia[i] = 1; continue; }
         const k = b * 3, n = c.normal, h = (p[j] - c.pos[k]) * n[k] + (p[j + 1] - c.pos[k + 1]) * n[k + 1] + (p[j + 2] - c.pos[k + 2]) * n[k + 2];
-        const falta = t.separacion + capas.alto[b] - h; this.distancia[i] = Math.max(h, h + falta);
-        if (falta > (pasada > 2 ? 0.0004 : 0)) { hubo = true; f[j] = n[k] * falta; f[j + 1] = n[k + 1] * falta; f[j + 2] = n[k + 2] * falta; }
+        const falta = t.separacion + capas.alto[b] - h;
+        // Ya fuera de la piel, lo de abajo empuja hacia afuera de la prenda: en un hueco (entre los pechos) la piel mira de costado
+        if (h > 0.001 && capas.alto[b] > 0.004 && falta > 0 && Math.abs(n[k + 1]) < 0.5) {
+          const g = this.normal, m = n[k] * g[j] + n[k + 1] * g[j + 1] + n[k + 2] * g[j + 2];
+          if (m < 0.85) { this.distancia[i] = h; if (pasada < 3 && m > 0) { hubo = true; for (let q = 0; q < 3; q++) f[j + q] = g[j + q] * falta * m; } continue; }
+        }
+        this.distancia[i] = Math.max(h, h + falta);
+        if (falta > (pasada > 2 ? 0.0004 : 0)) {
+          hubo = true; let ny = n[k + 1], cuanto = falta;
+          // Debajo del busto la piel mira al piso: la tela se separa hacia adelante, sin bajar y cruzarse con la fila siguiente
+          if (enEje && this.orden && ny < -0.35 && this.ajustada[j + 2] > 0.05) { ny *= 0.15; const l = n[k] * n[k] + n[k + 2] * n[k + 2] + ny * n[k + 1]; cuanto = Math.min(0.03, falta / Math.max(0.3, l)); }
+          f[j] = n[k] * cuanto; f[j + 1] = ny * cuanto; f[j + 2] = n[k + 2] * cuanto;
+        }
       }
       if (!hubo) break;
       // Las dos primeras pasadas reparten el empuje para que la tela no quede con picos
       if (pasada < 2) suavizar(f, 3, this.vec, this.tmp, 0.35);
       for (let i = 0; i < p.length; i++) p[i] += f[i];
+      if (enEje) this.sinCruzar();
     }
-    if (!borrador && t.separacion >= 0) this.destrabar(c, capas, t);
+    if (!borrador && t.separacion >= 0) this.destrabar(c, capas, t, enEje);
     if (t.separacion >= 0) {
       if (!borrador) for (let k = 0, m: Uint8Array | undefined; k < 4; k++) m = this.tapar(c, capas, m);
       if (this.orden) { if (!borrador && this.holgado) this.aflojar(c, capas, t); this.orden.ordenar(p, this.cerca, this.distancia, borrador ? 2 : 5); if (!borrador) this.medir(c); }

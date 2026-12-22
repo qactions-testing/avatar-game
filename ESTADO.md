@@ -41,7 +41,25 @@ Flojo de la Fase 8:
 - Puede asomar una tira fina de piel a los costados, donde la remera entra en el jean, con mucha panza.
 - El borde del tapado queda algo dentado. Su calce no pasa de normal: lo ciñe el cinto.
 - Faltan: abierto o cerrado (necesita un corte adelante, Fase 15), roturas, y llegar a 40 telas y 100 estampados.
-- Interior y calzado solo cambian de color.
+- El calzado solo cambia de color.
+- Con busto grande y tapado se ven huecos oscuros en el cinto. La camisa puede asomar en punta por el dobladillo del sweater.
+
+**Fase 9 (ropa interior y relieve): cerrada, espera OK.** Muestra: `docs/fase9/muestra.jpg`.
+
+Hecho y probado (81 pruebas automáticas, 12 modos de uso real en navegador):
+- 6 corpiños (realce, relleno, deportivo, reductor, strapless, triángulo), faja, bombacha, slip y bóxer, con tela, estampado y elásticos a elección.
+- Cada corpiño cambia la forma del busto (`forma` en `contenido/prendas.json`) sin tocar los controles y dentro de sus límites. Uno reemplaza a otro del mismo `lugar`.
+- Relieve bajo la tela rehecho: bordes suaves; la intensidad sale de `marca` en `contenido/telas.json` y baja con el calce suelto.
+- La tela ya no se hunde entre los pechos ni se pliega en serrucho debajo del busto. Sin puntitos en la remera.
+- **Criterio de salida: la misma remera con 7 opciones de corpiño y 5 telas, medida y revisada a ojo.** Matriz de lo interior en 6 cuerpos y 4 ángulos, revisada.
+- Medido en la nube, 5 prendas: arrastrar 35 ms (29 en la Fase 8), control de cuerpo en movimiento 20 ms (25), al soltarlo 443 ms (389). Sin medir en equipos reales.
+
+Flojo de la Fase 9:
+- Los breteles casi no se notan bajo la remera; se marca sobre todo la banda de abajo. En denim y lana los corpiños de forma parecida casi no se distinguen (es lo pedido para telas gruesas).
+- Un bretel puede asomar como puntitos en el pecho con el corpiño de realce o de relleno.
+- El corpiño con relleno usa la misma malla que el de realce.
+- Falta la bombacha alta (la faja cubre esa altura). Sin tanga ni relieve de pezón, por la regla de segunda piel lisa.
+- El dibujo de la faja se deforma en panzas muy grandes.
 
 Próximo paso: Fase 9, en curso.
 

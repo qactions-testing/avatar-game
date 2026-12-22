@@ -79,7 +79,7 @@ export function App() {
 
   // ---------- Ropa ----------
   /** Orden de capas: interior, calzado, exterior. Dentro de cada una, la última va por fuera. */
-  const poner = (id: string) => { const f = FICHAS.get(id)!; setP((a) => { if (a.puestas.some((q) => q.id === id)) return a; const o = (x: string) => ['interior', 'calzado', 'exterior'].indexOf(FICHAS.get(x)!.capa), n = a.puestas.findIndex((q) => o(q.id) > o(id)), [q] = validarPuestas([{ id, ...EN_SU_LUGAR, color: f.colores[0] }]), l = [...a.puestas]; l.splice(n < 0 ? l.length : n, 0, q); return { ...a, puestas: l }; }); };
+  const poner = (id: string) => { const f = FICHAS.get(id)!; setP((b) => { if (b.puestas.some((q) => q.id === id)) return b; /* un corpiño reemplaza al otro */ const a = f.lugar ? { ...b, puestas: b.puestas.filter((q) => FICHAS.get(q.id)?.lugar !== f.lugar) } : b, o = (x: string) => ['interior', 'calzado', 'exterior'].indexOf(FICHAS.get(x)!.capa), n = a.puestas.findIndex((q) => o(q.id) > o(id)), [q] = validarPuestas([{ id, ...EN_SU_LUGAR, color: f.colores[0] }]), l = [...a.puestas]; l.splice(n < 0 ? l.length : n, 0, q); return { ...a, puestas: l }; }); };
   const tomar = (id: string) => (e: PE) => { if (e.button) return; (e.target as Element).releasePointerCapture?.(e.pointerId); const dedo = e.pointerType !== 'mouse', t = { id, x: e.clientX, y: e.clientY, activa: false, lista: !dedo, reloj: 0 }; clearTimeout(traida.current?.reloj); if (dedo) t.reloj = window.setTimeout(() => { t.lista = true; navigator.vibrate?.(15); }, 260); traida.current = t; };
   useEffect(() => {
     const mover = (e: PointerEvent) => {

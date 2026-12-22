@@ -56,6 +56,9 @@ def moldes():
             s0=np.where(op,a[...,0]-a[...,2],0); sat=suave_(np.clip(s0,0,60)*4,7)/np.maximum(suave_(op*255.,7)/255,.05)/4; G=np.clip((sat-5)/3,0,1)*255; b=op&(G<20); R=np.where(G>128,gris(suave_(L,2),.5,np.median(L[op&(G>200)])),gris(suave_(L,3),.6,np.median(L[b])))
         print(n,'segundo color',round(float((G>128)[op].mean()),3)); guardar(np.clip(R,0,235),G,np.full_like(L,255.),n)
 moldes()
+# Interior de la Fase 9: sin dibujos ni nombres de la textura original; la tela, el estampado y los elásticos los pone el juego
+P_=np.full((64,64),128.)
+for n in ('corpino_relleno','deportivo','reductor','strapless','triangulo','bombacha','slip','boxer'): guardar(P_,P_*0,P_*0+255,n)
 if len(sys.argv)>4: sys.exit()
 # Pelo: 4 mechones por columna, hebras al azar que se afinan hacia la punta
 rng=np.random.default_rng(3); W,Hh=512,1024; R=np.zeros((Hh,W)); A=np.zeros((Hh,W)); y=np.arange(Hh)/Hh

@@ -43,12 +43,18 @@ export class Molde {
     this.aristas = aristasDe(tri).aristas; const { ini, lista } = (this.vecUV = this.armarVecinos(m)); this.largo = new Float32Array(lista.length);
     // Paños: partes de la malla unidas en el despliegue
     this.isla = new Uint16Array(m).fill(65535); for (let i = 0; i < m; i++) if (this.isla[i] === 65535) { const p = [i]; this.isla[i] = this.islas; while (p.length) { const v = p.pop()!; for (let j = ini[v]; j < ini[v + 1]; j++) if (this.isla[lista[j]] === 65535) { this.isla[lista[j]] = this.islas; p.push(lista[j]); } } this.islas++; }
-    this.orilla = this.distancias(borde); this.manga = new Float32Array(n); let max = 0; const A = c.articulaciones(true);
+    this.orilla = this.distancias(this.bordes(borde)); this.manga = new Float32Array(n); let max = 0; const A = c.articulaciones(true);
     for (let i = 0; i < n; i++) { const l = neutra[i * 3] >= 0 ? 0 : 1, h = l * 3, k = 6 + l * 3; let e = [A[k] - A[h], A[k + 1] - A[h + 1], A[k + 2] - A[h + 2]]; const d = Math.hypot(...e); e = e.map((x) => x / d); const s = (neutra[i * 3] - A[h]) * e[0] + (neutra[i * 3 + 1] - A[h + 1]) * e[1] + (neutra[i * 3 + 2] - A[h + 2]) * e[2]; this.manga[i] = Math.min(s - 0.005, (this.brazo[i] - 0.4) * 0.12); if (this.brazo[i] > 0.9) max = Math.max(max, s); }
     this.tieneMangas = max > 0.06; if (!this.tieneMangas) this.manga.fill(-1);
     this.plano.set(uv); for (let i = 1; i < m * 2; i += 2) this.plano[i] = 1 - uv[i]; this.desplegar(neutra, 40, true);
   }
   private armarVecinos(m: number): { ini: Uint32Array; lista: Uint16Array } { const A = this.aristas, ini = new Uint32Array(m + 1); for (let i = 0; i < A.length; i++) ini[A[i] + 1]++; for (let i = 0; i < m; i++) ini[i + 1] += ini[i]; const p = ini.slice(), lista = new Uint16Array(A.length); for (let i = 0; i < A.length; i += 2) { lista[p[A[i]]++] = A[i + 1]; lista[p[A[i + 1]]++] = A[i]; } return { ini, lista }; }
+  /** Orillas de verdad: los agujeritos sueltos de la malla original no llevan ribete ni costura. */
+  private bordes(borde: Set<number>): Set<number> {
+    const { ini, lista } = this.vec, p = this.neutra, r = new Set<number>(), vistos = new Set<number>();
+    for (const a of borde) { if (vistos.has(a)) continue; const g = [a]; vistos.add(a); const mn = [9, 9, 9], mx = [-9, -9, -9]; for (let q = 0; q < g.length; q++) { const i = g[q]; for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[i * 3 + k]); mx[k] = Math.max(mx[k], p[i * 3 + k]); } for (let j = ini[i]; j < ini[i + 1]; j++) if (borde.has(lista[j]) && !vistos.has(lista[j])) { vistos.add(lista[j]); g.push(lista[j]); } } if (Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) > 0.05) for (const i of g) r.add(i); }
+    return r;
+  }
   private distancias(borde: Set<number>): Float32Array {
     const d = new Float32Array(this.n).fill(1), p = this.neutra, { ini, lista } = this.vec; let f = [...borde]; for (const i of f) d[i] = 0;
     for (let k = 0; k < 12 && f.length; k++) { const s = new Set<number>(); for (const i of f) for (let j = ini[i]; j < ini[i + 1]; j++) { const q = lista[j], l = d[i] + Math.hypot(p[i * 3] - p[q * 3], p[i * 3 + 1] - p[q * 3 + 1], p[i * 3 + 2] - p[q * 3 + 2]); if (l < d[q] - 1e-5) { d[q] = l; s.add(q); } } f = [...s]; }
@@ -105,13 +111,13 @@ export class Molde {
     for (let s = 0; s < 3; s++) medio = medio.map((v, f) => (medio[Math.max(0, f - 1)] + 2 * v + medio[Math.min(Z - 1, f + 1)]) / 4);
     const centro = (y: number): [number, number] => { const f = Math.max(0, Math.min(Z - 1.001, (tope - y) / 0.04)), g = Math.floor(f); return [0, medio[g] * (1 - f + g) + medio[g + 1] * (f - g)]; };
     const cr = A[13] - 0.03, dosPiernas = k.dobla === 'piernas', flojo = Math.max(0, e.calce), justo = Math.max(0, -e.calce), fuerza = (1 - 0.85 * justo) * (1 - flojo * (0.45 - 0.35 * e.cuerpoTela)), baja = (0.6 - 0.45 * e.cuerpoTela) * (1 + 2 * justo) * (1 - flojo) ** 1.5;
-      const colgar = (quien: (i: number) => number, eje: (y: number) => [number, number], desde: number, piso: number, tenso = false) => {
+      const colgar = (quien: (i: number) => number, eje: (y: number) => [number, number], desde: number, piso: number, tenso = false, alto = desde) => {
         const P = new Perfil(tope, piso, 0.025); const E = this.aristas, M = this.mapa;
         // Se recorre cada arista y no solo sus puntas: así no quedan filas vacías en mallas abiertas
         for (let e = 0; e < E.length; e += 2) { const a = M[E[e]], b = M[E[e + 1]]; if (quien(a) <= 0 || quien(b) <= 0) continue; const l = Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 1] - p[b * 3 + 1], p[a * 3 + 2] - p[b * 3 + 2]), m = Math.max(1, Math.ceil(l / 0.012)); for (let s = 0; s < m; s++) { const f = s / m, y = p[a * 3 + 1] * (1 - f) + p[b * 3 + 1] * f, [x0, z0] = eje(y), x = p[a * 3] * (1 - f) + p[b * 3] * f - x0, z = p[a * 3 + 2] * (1 - f) + p[b * 3 + 2] * f - z0; P.sumar(y, Math.atan2(x, z), Math.hypot(x, z)); } }
-        P.colgar(-9); const P0 = P.copiar(); if (tenso) P.tensar(); P.colgar(desde, baja); for (let i = 0; i < n; i++) { const g = quien(i); if (g <= 0) continue; const y = p[i * 3 + 1], [x0, z0] = eje(y), x = p[i * 3] - x0, z = p[i * 3 + 2] - z0, r = Math.hypot(x, z) || 1e-6, t = Math.atan2(x, z), d = Math.max(0, P.en(y, t) - P0.en(y, t)) * fuerza * g * libre(i) * suave(-0.02, 0.1, desde - y); p[i * 3] += (x / r) * d; p[i * 3 + 2] += (z / r) * d; }
+        P.colgar(-9); const P0 = P.copiar(); if (tenso) P.tensar(); P.colgar(desde, baja); for (let i = 0; i < n; i++) { const g = quien(i); if (g <= 0) continue; const y = p[i * 3 + 1], [x0, z0] = eje(y), x = p[i * 3] - x0, z = p[i * 3 + 2] - z0, r = Math.hypot(x, z) || 1e-6, t = Math.atan2(x, z), d = Math.max(0, P.en(y, t) - P0.en(y, t)) * fuerza * g * libre(i) * suave(-0.02, 0.1, alto - y); p[i * 3] += (x / r) * d; p[i * 3 + 2] += (z / r) * d; }
       };
-      if (!dosPiernas) colgar((i) => 1 - Math.min(1, this.brazo[i] * 2.5), centro, tope - (k.cuelga === 'cintura' ? 0.03 : 0.16), bajo, true);
+      if (!dosPiernas) colgar((i) => 1 - Math.min(1, this.brazo[i] * 2.5), centro, tope - (k.cuelga === 'cintura' ? 0.03 : 0.16), bajo, true, tope - (k.cuelga === 'cintura' ? 0.03 : 0.05));
       else {
         colgar((i) => suave(cr - 0.01, cr + 0.06, p[i * 3 + 1]), centro, tope - 0.03, cr, true);
         if (e.calce > 0) for (const s of [0, 1]) { const g = s ? -1 : 1, j = 12 + s * 3, [tx, tz] = c.tobillo(s); colgar((i) => (p[i * 3] * g > 0 ? suave(cr + 0.02, cr - 0.1, p[i * 3 + 1]) : 0), (y) => { const t = Math.max(0, Math.min(1, (A[j + 1] - y) / (A[j + 1] - 0.08))); return [A[j] + (tx - A[j]) * t, A[j + 2] + (tz - A[j + 2]) * t]; }, cr - 0.05, bajo);

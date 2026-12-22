@@ -16,7 +16,7 @@ void main() {
   vV = -mv.xyz;
   gl_Position = projectionMatrix * mv;
   // Las capas de afuera ganan los empates de profundidad
-  vec4 m2 = projectionMatrix * (mv + vec4(0.0, 0.0, capa * .0016, 0.0)); gl_Position.z = m2.z / m2.w * gl_Position.w;
+  vec4 m2 = projectionMatrix * (mv + vec4(0.0, 0.0, capa * .0026, 0.0)); gl_Position.z = m2.z / m2.w * gl_Position.w;
 }`;
 
 export const fragmento = /* glsl */ `
@@ -89,7 +89,7 @@ void main() {
     vec2 u = cilindro(vK); const float e = 1.0 / 512.0;
     vec3 K = normalize(vec3(vK.x, 0.0, vK.z - .01)), T = vec3(K.z, 0.0, -K.x); float rad = length(vec2(vK.x, vK.z - .01)) * 6.2831853;
     float gx = (alto(u + vec2(e, 0)) - alto(u - vec2(e, 0))) / (2.0 * e * rad), gy = (alto(u + vec2(0, e)) - alto(u - vec2(0, e))) / (2.0 * e * .85);
-    vec3 g = (T * gx + vec3(0, gy, 0)) * fuerza * .0042;
+    vec3 g = (T * gx + vec3(0, gy, 0)) * fuerza * .0075;
     N = normalize(N - mat3(viewMatrix) * mat3(giroCuerpo) * g * step(vK.x, 5.0)); marca = min(1.0, length(g) * 1.3) * step(vK.x, 5.0);
   }
 #endif
@@ -231,7 +231,7 @@ void main() {
   col = mix(col, vec3(1.0, .93, .9), bl * lab * brillo * .5);
 #endif
 #ifdef TELA
-  col *= 1.0 - marca * .1;
+  col *= 1.0 - marca * .14;
   float sat = Bri.x, dur = Bri.y, g0 = mix(.93, .955, dur), ab = mix(borde * .5 + .01, .018, dur);
   float bs = smoothstep(g0, g0 + ab, sp), bs2 = smoothstep(.80, .80 + borde + .02, sp);
   col = mix(col, b * 1.22 + .03, bs2 * brillo * .55 * sat);
@@ -272,11 +272,13 @@ uniform vec2 paso; uniform float cerca, lejos; const float linea = .4, lineaColo
 float prof(vec2 u) { float z = texture(tProf, u).r * 2.0 - 1.0; return 2.0 * cerca * lejos / (lejos + cerca - z * (lejos - cerca)); }
 void main() {
   vec4 c = texture(tColor, vUv); vec4 n0 = texture(tLinea, vUv); float d0 = prof(vUv);
-  float e = 0.0, solo = 0.0; vec3 osc = c.rgb, vec1 = c.rgb;
+  float e = 0.0, solo = 0.0, cercano = 1e9; vec3 osc = c.rgb, vec1 = c.rgb;
   for (int i = 0; i < 8; i++) {
     float g = float(i) * .7853982; vec2 u = vUv + vec2(cos(g), sin(g)) * paso;
     vec4 n = texture(tLinea, u); float d = prof(u);
-    float z = step(.02, abs(n.a - n0.a));
+    float z = step(.02, abs(n.a - n0.a)); solo += z;
+    // Un borde de verdad sigue un píxel más allá; una muestra suelta entre dos triángulos, no
+    if (z > .5) z = step(.02, abs(texture(tLinea, vUv + vec2(cos(g), sin(g)) * paso * 2.2).a - n0.a));
     // Entre piel y rasgos (cejas, pestañas, ojos) no va línea
     if (max(n.a, n0.a) > .85 && min(n.a, n0.a) > .15) z = 0.0;
     float p = smoothstep(.018, .045, abs(d - d0));
@@ -284,11 +286,11 @@ void main() {
     if (max(n0.a, n.a) < .25 && min(n0.a, n.a) > .15) p *= .3;
     // El pelo ya trae hebras: solo silueta
     if (n0.a > .55 && n0.a < .65 && n.a > .55 && n.a < .65) { p *= .55; k = 0.0; }
-    e += max(max(z, p), k); vec4 cv = texture(tColor, u); solo += step(.02, abs(n.a - n0.a)); if (i == 0) vec1 = cv.rgb;
+    e += max(max(z, p), k); vec4 cv = texture(tColor, u); if (d < cercano) { cercano = d; vec1 = cv.rgb; }
     if (n.a > .02) osc = min(osc, cv.rgb);
   }
   // Un píxel suelto rodeado por otra cosa es una costura de la malla, no un borde
-  if (solo > 7.5 && c.a > .99) { o = vec4(vec1, c.a); return; }
+  if (solo > (n0.a > .5 ? 7.5 : 5.5) && c.a > .99) { o = vec4(vec1, 1.0); return; }
   e = smoothstep(.12, .5, e / 8.0) * linea;
   vec3 tinta = mix(vec3(.055, .035, .045), osc * .42, lineaColor);
   o = vec4(c.rgb * (1.0 - e) + tinta * e, c.a * (1.0 - e) + e);
@@ -327,6 +329,7 @@ void main() {
 }`;
 export const verticePlano = /* glsl */ `void main() { gl_Position = vec4(position.xy * 2.0 - 1.0, 0.0, 1.0); }`;
 export const fragmentoBlanco = /* glsl */ `precision highp float; out vec4 o; void main() { o = vec4(1.0); }`;
+export const fragmentoDifuso = /* glsl */ `precision highp float; uniform sampler2D mapa; uniform vec2 paso; out vec4 o; void main() { vec2 u = gl_FragCoord.xy / 1024.0; float s = 0.0, w = 0.0; for (int i = -8; i <= 8; i++) { float k = float(i), g = exp(-k * k / 18.0); s += textureLod(mapa, u + paso * k, 0.0).r * g; w += g; } o = vec4(s / w); }`;
 
 export const verticeDetalles = /* glsl */ `
 in vec3 canon; in float brazo; out vec3 vK; out float vB; void main() { vK = canon; vB = brazo; gl_Position = vec4(uv.x * 2.0 - 1.0, uv.y * 2.0 - 1.0, 0.0, 1.0); }`;

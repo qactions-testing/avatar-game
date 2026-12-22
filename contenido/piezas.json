@@ -10,6 +10,14 @@
   { "id": "tapado", "origen": "comunidad", "ruta": "punkduck_winter_coat" },
   { "id": "pollera", "origen": "comunidad", "ruta": "punkduck_retro_polka_dot_skirt" },
   { "id": "corpino", "origen": "comunidad", "ruta": "punkduck_french_lingerie_bra" },
+  { "id": "corpino_relleno", "origen": "comunidad", "ruta": "punkduck_french_lingerie_bra" },
+  { "id": "deportivo", "origen": "comunidad", "ruta": "punkduck_sport_bra" },
+  { "id": "reductor", "origen": "comunidad", "ruta": "wolgade_female_top_01" },
+  { "id": "strapless", "origen": "comunidad", "ruta": "punkduck_bandeau_bikini_bra" },
+  { "id": "triangulo", "origen": "comunidad", "ruta": "punkduck_bikini02_bra" },
+  { "id": "bombacha", "origen": "comunidad", "ruta": "punkduck_french_lingerie_mini_briefs" },
+  { "id": "slip", "origen": "comunidad", "ruta": "punkduck_sport_briefs" },
+  { "id": "boxer", "origen": "comunidad", "ruta": "elvs_crude_bootyshorts" },
   { "id": "faja", "origen": "comunidad", "ruta": "punkduck_shapewear" },
   { "id": "zapatillas", "origen": "comunidad", "ruta": "punkduck_comfortable_sneakers" }
 ]
