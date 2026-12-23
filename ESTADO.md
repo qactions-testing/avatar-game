@@ -226,6 +226,7 @@ Hecho y probado (183 pruebas automáticas; uso real en PC, celular parado y acos
 - Arreglado, también en lo anterior: los enteritos sin mangas tenían un agujero en la pantorrilla; las telas brillosas marcaban un punto en el busto; las uñas largas quedaban con cuello en los dedos anchos.
 - Arreglado, de fases anteriores: una mini debajo de un suéter largo perdía el frente en el cuerpo con panza. Hay una prueba que lo cuida (`pruebas/polleras.test.ts`).
 - Las miniaturas de uñas se dibujan al llegar a ellas: abrir el panel bajó de 1.506 a 583 ms con el procesador frenado cuatro veces.
+- Primera carga del sitio publicado: 3,2 MB. Los tatuajes suman 1,4 MB al abrir su panel.
 
 Flojo de la Fase 18:
 - **Los looks se miraron todos en una cara cada uno**, no en las seis: el maquillaje va pintado sobre la misma malla.
