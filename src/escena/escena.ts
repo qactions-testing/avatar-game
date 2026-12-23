@@ -48,7 +48,8 @@ const hechura = (q: Puesta) => { const a = arreglo(q); return `${a.calce}|${a.ar
 const RADIO = 0.62, LEJOS = 0.5;
 export interface Avisos { seleccion(s: Seleccion): void; logo(id: string, n: number, l: Partial<Logo>): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; joya(n: number, j: Partial<Joya>): void; quitarJoya(n: number): void; quitarTatuaje(n: number): void; quitar(id: string): void; forma(f: Forma): void; zona(z: string | null): void; alto(m: number): void; /** Línea que se está dibujando con la tijera. */ tijera(l: { x0: number; y0: number; x1: number; y1: number } | null): void; corte(c: Omit<Corte, 'libres'>): void; mechon(raiz: [number, number, number] | null): void; /** Referencias mientras se acomoda una prenda. */ guia(g: Guia | null): void }
 
-const CLAVE_NIVEL = 'avatar-nivel', nivelGuardado = (): string => { try { return localStorage.getItem(CLAVE_NIVEL) ?? '0'; } catch { return '0'; } };
+/** Milisegundos por cuadro: la meta es 30 por segundo, así que recién más lento que eso se resigna imagen. */ const LENTO = 36;
+/** Con el «2» se olvida lo aprendido cuando la meta era 60. */ const CLAVE_NIVEL = 'avatar-nivel2', nivelGuardado = (): string => { try { return localStorage.getItem(CLAVE_NIVEL) ?? '0'; } catch { return '0'; } };
 export class Escena {
   private render: THREE.WebGLRenderer; private escena = new THREE.Scene(); private grupo = new THREE.Group();
   private camara = new THREE.PerspectiveCamera(24, 1, 0.1, 100); private destino: THREE.WebGLRenderTarget; private final: THREE.ShaderMaterial;
@@ -572,7 +573,7 @@ export class Escena {
     if (this.respirando && !this.animando && !this.gesto && Math.abs(this.vel) <= 0.002) { this.cadencia.length = 0; this.ultimoCuadro = -1e9; return this.nivel ? this.lienzoDeNivel(1) : this.destino; }
     // Solo cuenta el dibujo: si el cuadro incluyó cálculo de cuerpo o ropa, bajar la resolución no ayudaría
     if (calculo || dt > 400) this.cadencia.length = 0; else this.cadencia.push(dt);
-    if (this.cadencia.length >= 12) { const m = [...this.cadencia].sort((a, b) => a - b)[6]; this.cadencia.length = 0; if (m > 21 && this.modo === 'auto' && this.nivel < Escena.NIVELES.length - 1) { this.nivel++; try { localStorage.setItem(CLAVE_NIVEL, String(this.nivel)); } catch { /* sin memoria: vuelve a medir la próxima */ } } }
+    if (this.cadencia.length >= 12) { const m = [...this.cadencia].sort((a, b) => a - b)[6]; this.cadencia.length = 0; if (m > LENTO && this.modo === 'auto' && this.nivel < Escena.NIVELES.length - 1) { this.nivel++; try { localStorage.setItem(CLAVE_NIVEL, String(this.nivel)); } catch { /* sin memoria: vuelve a medir la próxima */ } } }
     if (!this.nivel) return this.destino;
     this.relojQuieto = window.setTimeout(() => { this.quieto = true; this.pedir(); }, 220); return this.lienzoDeNivel(this.nivel);
   }

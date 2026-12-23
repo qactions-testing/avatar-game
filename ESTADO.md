@@ -273,7 +273,7 @@ Flojo de la Fase 20:
 - **Las dos versiones**, probadas en el navegador con una marca inventada: su logo aparece en la privada y no en la pública (`docs/MARCAS.md`).
 
 Flojo de la Fase 21:
-- 60 fps en la notebook y 30 en el celular siguen sin medirse en los equipos reales: `/?medir`.
+- **Meta de fluidez cambiada por el usuario: 30 fps también en computadora** (antes 60). No es un tope: un equipo rápido sigue dibujando a más. La calidad automática baja la nitidez en movimiento recién por debajo de unos 28 fps; antes, desde 48 (`pruebas/uso_ritmo.cjs`). Sin medir en los equipos reales: `/?medir`.
 - El contorno de los pantalones sueltos es apenas ondulado de costado. Alisarlo marcaba las rodillas: se descartó.
 - La versión privada se probó con un logo; `/marcas` está vacía hasta que el usuario cargue lo suyo.
 
