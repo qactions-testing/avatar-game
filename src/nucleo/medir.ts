@@ -16,5 +16,9 @@ export async function medir(e: Escena, avisar: (t: string) => void): Promise<voi
   avisar('Midiendo giro…'); const a = await correr((t) => e.fijar(t * 90, 0));
   avisar('Midiendo arrastre…'); const b = await correr((t) => { void e.aplicar({ ...base, puestas: base.puestas.map((q) => (q.id === 'remera' ? { ...q, dx: Math.sin(t * 3) * 0.03 } : q)) }); });
   avisar('Midiendo cuerpo…'); const c = await correr((t) => { void e.aplicar({ ...base, cuerpo: { cadera: Math.sin(t * 2) } }); });
-  avisar(`Girar: ${a}\nArrastrar prenda: ${b}\nMover control de cuerpo: ${c}\n${e.equipo()}`);
+  avisar('Midiendo cómo se viste…'); await e.aplicar({ ...INICIAL, puestas: [] }); const espera = (f: () => boolean) => new Promise<number>((ya) => { const t0 = performance.now(), v = () => { if (f() || performance.now() - t0 > 30000) ya(performance.now() - t0); else requestAnimationFrame(v); }; v(); }); await espera(() => e.quieta());
+  const sale: number[] = [], fin: number[] = [], puestas: Personaje['puestas'] = [];
+  for (const id of ['remera_suelta_potrero', 'jean_ancho_tonel', 'sweater_biblioteca', 'blazer_reunion_larga']) { puestas.push({ id, ...EN_SU_LUGAR, color: '#2a6f97' }); void e.aplicar({ ...INICIAL, puestas: [...puestas] }); const t = await espera(() => e.seVe(id)); sale.push(t); fin.push(t + (await espera(() => e.quieta()))); }
+  const seg = (l: number[]) => l.map((t) => (t / 1000).toFixed(1).replace('.', ',')).join(' · ');
+  avisar(`Girar: ${a}\nArrastrar prenda: ${b}\nMover control de cuerpo: ${c}\nPoner 4 prendas, aparecen en: ${seg(sale)} s\nTerminan de acomodarse en: ${seg(fin)} s\n${e.equipo()}`);
 }

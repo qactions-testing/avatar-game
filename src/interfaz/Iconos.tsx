@@ -14,6 +14,7 @@ const D: Record<string, ReactNode> = {
   estrella: <path d="M12 3.500l2.6 5.5 6 .8-4.4 4.2 1.1 6L12 17.1 6.7 20l1.1-6L3.4 9.800l6-.8z" />,
   gotero: <path d="M14 6l4 4M12.5 7.500l4 4L8 20H4v-4zM15 5l1.5-1.500a2.5 2.5 0 0 1 4 4L19 9" />,
   borrar: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" />,
+  cerrar: <path d="M6 6l12 12M18 6L6 18" />, opciones: <><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.600" /><circle cx="8" cy="17" r="2.600" /></>,
   panel: <path d="M15 5l-7 7 7 7" />, moldear: <path d="M9 12V5a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v1.500a1.5 1.5 0 0 1 3 0V16a5 5 0 0 1-5 5h-1c-2 0-3-1-4-2.500L5 14.500c-.6-1 .8-2.2 1.8-1.300L9 15" />,
   girar: <path d="M4 12c0-2.5 3.5-4 8-4s8 1.5 8 4-3.5 4-8 4M12 12l-3 4 3 4" />,
 };

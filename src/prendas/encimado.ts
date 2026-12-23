@@ -1,4 +1,5 @@
 import type { Cuerpo } from '../cuerpo/cuerpo.ts';
+import { Grilla } from '../cuerpo/grilla.ts';
 import { normales, type Vecinos } from '../nucleo/malla.ts';
 
 const ALCANCE = 0.025, CELDA = 0.03;
@@ -8,9 +9,8 @@ export class Encimado {
   private v: number[] = []; private g: number[] = []; /** De qué lado mira el triángulo. */ private s: number[] = []; private agregadas: { id: number; alto: number; rigida: boolean; vs: { i: number; a: number[][] }[]; de: Set<number> }[] = []; private libre: number[] = [];
   constructor(private p0: Float32Array, tri: Uint16Array, vec: Vecinos, brazo: Float32Array, c: Cuerpo) {
     const n = p0.length / 3, N0 = new Float32Array(c.base.length); normales(c.base, c.triForma, N0); const dir = new Float32Array(n * 3), piel = N0.length / 3;
-    const xs = c.base, grilla = new Map<string, number[]>(), k0 = (x: number, y: number, z: number) => `${Math.floor(x / 0.06)},${Math.floor(y / 0.06)},${Math.floor(z / 0.06)}`;
-    for (let i = 0; i < c.normal.length / 3 && i < piel; i++) { const k = k0(xs[i * 3], xs[i * 3 + 1], xs[i * 3 + 2]), l = grilla.get(k); if (l) l.push(i); else grilla.set(k, [i]); }
-    for (let i = 0; i < n; i++) { let m = 1e9, b = -1; const x = p0[i * 3], y = p0[i * 3 + 1], z = p0[i * 3 + 2]; for (let R = 1; R < 5 && b < 0; R += 2) for (let a = -R; a <= R; a++) for (let e = -R; e <= R; e++) for (let f = -R; f <= R; f++) for (const q of grilla.get(k0(x + a * 0.06, y + e * 0.06, z + f * 0.06)) ?? []) { const d = (xs[q * 3] - x) ** 2 + (xs[q * 3 + 1] - y) ** 2 + (xs[q * 3 + 2] - z) ** 2; if (d < m) { m = d; b = q; } } if (b >= 0) for (let k = 0; k < 3; k++) dir[i * 3 + k] = N0[b * 3 + k]; }
+    const g = new Grilla(0.03), cuantos = Math.min(piel, c.normal.length / 3); g.armar(c.base, cuantos);
+    for (let i = 0; i < n; i++) { const b = g.cercano(p0[i * 3], p0[i * 3 + 1], p0[i * 3 + 2], 0.45); if (b >= 0) for (let k = 0; k < 3; k++) dir[i * 3 + k] = N0[b * 3 + k]; }
     // Triángulos por celda
     const T = new Map<number, number[]>(), cl = (a: number, b: number, d: number) => (a + 100) * 1e6 + (b + 100) * 1e3 + d + 100, q = (x: number) => Math.floor(x / CELDA);
     for (let t = 0; t < tri.length; t += 3) { const l = [0, 1, 2].map((k) => { const s = [0, 1, 2].map((j) => p0[tri[t + j] * 3 + k]); return [q(Math.min(...s)), q(Math.max(...s))]; }); for (let a = l[0][0]; a <= l[0][1]; a++) for (let b = l[1][0]; b <= l[1][1]; b++) for (let d = l[2][0]; d <= l[2][1]; d++) { const k = cl(a, b, d), s = T.get(k); if (s) s.push(t); else T.set(k, [t]); } }
