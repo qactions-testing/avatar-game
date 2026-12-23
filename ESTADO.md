@@ -242,8 +242,8 @@ Flojo de la Fase 18:
 - **Ponerse una prenda.** La demora era cálculo, no descarga. Ahora se prepara en un hilo aparte (`src/prendas/obrero.ts`, `costura.ts`), empieza al pasar el mouse por el ropero y ya no recalcula el cuerpo ni las demás prendas. Aparece con el cálculo rápido y se afina enseguida.
 - Medido en la nube con el procesador frenado cuatro veces y sin contar el dibujo: la prenda se ve en 0,7 a 1 s; antes, 2,7 a 4,8 s (remera, jean, sweater y blazer, mismo script). La pausa más larga bajó de 1,9–4,3 s a 0,9–1,3 s.
 - El resultado final es idéntico al anterior, punto por punto, salvo en polleras: la búsqueda vieja erraba el punto de piel más cercano y ahora es exacta.
-- **Primera carga: @@PESO@@** (meta: 15 MB). El resto se baja a medida que se usa.
-- **Se instala y anda sin conexión** (`herramientas/sw.js`). Lo usado queda guardado; un botón guarda todo lo demás (37 MB). `/marcas` nunca entra en esa lista.
+- **Primera carga: 3,2 MB en el sitio publicado** (meta: 15 MB). El resto se baja a medida que se usa.
+- **Se instala y anda sin conexión** (`herramientas/sw.js`). Lo usado queda guardado; un botón guarda todo lo demás (unos 40 MB). `/marcas` nunca entra en esa lista.
 - `/?medir` suma cuánto tarda en aparecer una prenda.
 
 Flojo de la Fase 19:
