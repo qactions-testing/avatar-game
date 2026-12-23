@@ -237,6 +237,36 @@ Flojo de la Fase 18:
 - Se sacó un samurái: la imagen original tenía los bordes cortados.
 - Sin medir en la Asus ni en el Xiaomi.
 
+**Fase 19 (rendimiento, instalación y uso sin conexión): hecha, con una parte sin confirmar.** Muestra: `docs/fase19/muestra.jpg`.
+
+- **Ponerse una prenda.** La demora era cálculo, no descarga. Ahora se prepara en un hilo aparte (`src/prendas/obrero.ts`, `costura.ts`), empieza al pasar el mouse por el ropero y ya no recalcula el cuerpo ni las demás prendas. Aparece con el cálculo rápido y se afina enseguida.
+- Medido en la nube con el procesador frenado cuatro veces y sin contar el dibujo: la prenda se ve en 0,7 a 1 s; antes, 2,7 a 4,8 s (remera, jean, sweater y blazer, mismo script). La pausa más larga bajó de 1,9–4,3 s a 0,9–1,3 s.
+- El resultado final es idéntico al anterior, punto por punto, salvo en polleras: la búsqueda vieja erraba el punto de piel más cercano y ahora es exacta.
+- **Primera carga: @@PESO@@** (meta: 15 MB). El resto se baja a medida que se usa.
+- **Se instala y anda sin conexión** (`herramientas/sw.js`). Lo usado queda guardado; un botón guarda todo lo demás (37 MB). `/marcas` nunca entra en esa lista.
+- `/?medir` suma cuánto tarda en aparecer una prenda.
+
+Flojo de la Fase 19:
+- **Criterio de salida sin confirmar:** 60 fps en la notebook y 30 en el celular solo se pueden medir en los equipos reales.
+- Después de aparecer la prenda queda una pausa corta mientras se afina.
+
+**Fase 20 (pulido): cerrada.** Muestra: `docs/fase20/muestra.jpg`.
+
+- **Ayuda y opciones:** reiniciar personaje (con pregunta; se puede deshacer y no toca el Álbum), recorrido de 6 pasos que no tapa el juego y se puede saltar, teclas, sonido, instalación y créditos.
+- **Sonido** apagado de entrada, generado por código (`src/nucleo/sonido.ts`).
+- **Créditos** en un desplegable cerrado, por pedido del usuario: por autor con enlace, desde la misma tabla que `ASSETS.md` (`contenido/creditos.json`). El texto de cada licencia se publica en `/licencias.txt`.
+- **Teclado:** vestir, mover, girar, quitar, deshacer, girar la plataforma y acercar, sin mouse. Atajo "Ir a las prendas".
+- Accesibilidad (axe, WCAG 2.2 AA) sin fallas en el recorrido y las opciones; botones de 44 px.
+- 193 pruebas automáticas. Uso real: todos los modos en PC, celular parado y acostado, más `uso_ayuda.cjs` y `uso_sin_conexion.cjs`.
+
+Flojo de la Fase 20:
+- Moldear arrastrando sobre el cuerpo y ubicar un tatuaje nuevo en otra zona piden puntero; con teclado están las barras y el mando.
+- Sin probar con un lector de pantalla real ni escuchado en parlantes: se comprobó que el sonido se dispara, no cómo suena.
+
+Para la Fase 21:
+- Las fichas de MakeHuman Community (`/node/…`) ya no abren (23/12/2026). Los créditos enlazan la página del paquete, que nombra pieza, autor y licencia (`recursos/makehuman_paquetes.json`); falta decidir si `ASSETS.md` también.
+- Borde interno irregular en el jean tonel.
+
 ## Fase 6: detalle
 
 Hecho y probado (49 pruebas automáticas; uso real en navegador en PC, celular parado y acostado, con toques reales en las pruebas `interfaz-*`):

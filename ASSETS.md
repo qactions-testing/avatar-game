@@ -52,6 +52,7 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | [`gloves_short`](http://www.makehumancommunity.org/node/1852) (guantes cortos) | MargaretToigo | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
 | [`gloves_long`](http://www.makehumancommunity.org/node/1850) (guantes largos) | MargaretToigo | CC0 | Dibujo original reemplazado por color liso; telas por código, calce recalculado |
 | Botita, stiletto, sandalia, ojota, gorra, piluso, capelina, boina, auriculares y mochila | Propios | — | Modelados por código (`blender/fase12/`) |
+| Ícono y sonidos del juego | Propios | — | Ícono dibujado en `recursos/icono.svg`; sonidos generados por código (`src/nucleo/sonido.ts`) |
 | 33 joyas, piercings, cinturones, bolsos, moños y pañuelos | Propios | — | Generados por código en el juego (`src/joyas/`, `contenido/joyas.json`) |
 | Logos de las 25 marcas ficticias | Propios | — | Generados con `herramientas/logos.py`. Letras de tipografías con licencia OFL, convertidas a trazos |
 | Pelo | Propio | — | Generado por código |

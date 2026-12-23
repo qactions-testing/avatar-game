@@ -349,6 +349,8 @@ export class Escena {
   correrVista(libre?: number): void { const w = this.lienzo.clientWidth || 1, x = libre === undefined ? 0 : Math.max(0, 0.5 - libre / w / 2); if (Math.abs(x - this.lado) < 1e-3) return; this.lado = x; if (this.foco) this.enfocar(); else this.meta.x = x; this.animando = true; this.pedir(); }
   /** Coloca la cámara sin animación, para capturas y pruebas. */
   fijar(giro: number, alto: number): void { this.meta.giro = giro; this.meta.alto = alto; this.enfocar(); Object.assign(this.cam, this.meta); this.pedir(); }
+  /** Gira la plataforma y la cámara, en grados: para el teclado. */
+  girar(giro: number, alto: number): void { const m = this.meta; m.giro += giro; m.alto = Math.max(-90, Math.min(90, m.alto + alto)); this.enfocar(); this.vel = 0; this.animando = true; this.pedir(); }
   /** Placa de video y tamaño de dibujo, para leer las mediciones. */
   equipo(): string { const g = this.render.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return `${x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'placa desconocida'} · ${this.destino.width}×${this.destino.height} · calidad ${this.nivel}`; }
   asentar(): void { Object.assign(this.cam, this.meta); this.vel = 0; this.pedir(); }

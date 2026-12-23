@@ -15,3 +15,14 @@ for k,v in N.items():
         if x['categoria']==k and x['estado']=='apta': d+=f"| [{x['nombre']}]({x['enlace']}) | {x['autor']} | {x['licencia']} | {x['triangulos']} | {'; '.join(filter(None,['reducir' if x['reducir'] else '',x['motivo']]))} |\n"
 s='| Busca cubrir | Modelo | Autor | Licencia | Triángulos |\n|---|---|---|---|---|\n'+''.join(f"| {x['busqueda']} | [{x['nombre'].replace('|','/')}]({x['enlace']}) | {x['autor']} | {x['licencia']} | {x['triangulos']} |\n" for x in sk)
 open(R+'/ASSETS.md','w').write(o.replace('{{SKETCHFAB}}',s).replace('{{DETALLE}}',d))
+# Lo que se acredita dentro del juego sale de la misma tabla: así no se desfasan
+import re
+# Las fichas sueltas de la comunidad ya no abren: se enlaza la página del paquete, que nombra pieza, autor y licencia
+M=json.load(open(R+'/recursos/makehuman_paquetes.json')); f=[]
+for l in open(R+'/recursos/ASSETS_intro.md').read().split('## En uso')[1].split('\n## ')[0].splitlines():
+    c=[x.strip() for x in l.strip('|').split(' | ')]
+    if len(c)<4 or c[1].startswith('Propi') or c[0] in ('Recurso','---') or set(c[0])<=set('-|'): continue
+    u=re.search(r'\]\((http[^)]+)\)',c[0]) or re.search(r'\]\((http[^)]+)\)',c[1]); q=re.search(r'\((?!http)([^()]+)\)\s*$',c[0]); que=q.group(1) if q else re.sub(r'\[([^\]]+)\]\([^)]+\)',r'\1',c[0])
+    n=re.match(r'\[?`([^`]+)`',c[0]); p=n and M.get(n.group(1)); e=f'https://static.makehumancommunity.org/assets/assetpacks/{p}.html' if p else u.group(1) if u else ''
+    f.append(dict(que=que,autor=re.sub(r'\[([^\]]+)\]\([^)]+\)',r'\1',c[1]),licencia=c[2],**({'enlace':e} if e else {})))
+open(R+'/contenido/creditos.json','w').write('[\n'+',\n'.join('  '+json.dumps(x,ensure_ascii=False) for x in f)+'\n]\n')

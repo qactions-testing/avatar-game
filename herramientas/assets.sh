@@ -20,3 +20,5 @@ node --experimental-transform-types --no-warnings herramientas/lecho_unas.ts
 python3 herramientas/fondos_json.py
 herramientas/fondos.sh public/fondos
 # Las miniaturas salen del juego andando: npm run build && npm run preview, y después node herramientas/laminas_escena.cjs
+# Ícono para instalar el juego
+T=$(mktemp -d); for l in 180 192 512; do node herramientas/rasterizar.cjs $l "$T" recursos/icono.svg; mv "$T/icono.png" public/icono/i$l.png; done; rmdir "$T"

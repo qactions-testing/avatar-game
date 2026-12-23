@@ -4,6 +4,8 @@ Creador de personajes y juego de vestir en 3D para el navegador. Uso personal, e
 
 Abrir en local: `npm install`, `npm run build`, `npm run preview`. Medir fluidez en un equipo: abrir `/?medir`.
 
+Se puede instalar y jugar sin conexión: botón **Ayuda y opciones**, abajo a la izquierda. Ahí están también el recorrido, las teclas, el sonido y los créditos.
+
 - `PLAN.md`: decisiones técnicas y fases.
 - `ESTADO.md`: qué está hecho y qué falta.
 - `ASSETS.md`: recursos candidatos, autores y licencias.

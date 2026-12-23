@@ -39,3 +39,6 @@ export function autoguardar(): () => void {
   const baja = useJuego.subscribe(() => { clearTimeout(r); r = window.setTimeout(ya, 250); }); window.addEventListener('pagehide', ya);
   return () => { ya(); baja(); window.removeEventListener('pagehide', ya); };
 }
+
+/** Deja el personaje como la primera vez: sin nada puesto y con el cuerpo y la cara de partida. El álbum no se toca y se puede deshacer. */
+export function empezarDeCero(): void { nuevoPaso(); const { editar, fijar, abrir } = useJuego.getState(); editar(() => INICIAL); fijar({ candados: [] }); abrir(null); }

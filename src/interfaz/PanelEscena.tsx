@@ -3,6 +3,7 @@ import { LISTA_FONDOS } from '../escena/fondos.ts';
 import type { Personaje } from '../nucleo/estado.ts';
 import { FLUIDEZ, useGustos } from '../nucleo/gustos.ts';
 import { LISTA_POSES } from '../pose/poses.ts';
+import { sonar } from '../nucleo/sonido.ts';
 import textos from '../textos.json';
 import { avisar } from './avisos.ts';
 import { Colores } from './Color.tsx';
@@ -41,7 +42,7 @@ function Foto({ sacar }: Datos) {
   // Primero se pinta «Sacando…» y recién después se ocupa el equipo
   const tomar = async () => {
     setSacando(true); await new Promise((f) => setTimeout(f, 60));
-    try { const c = sacar(w, h, fondo === 'con', encuadre === 'entera'), b = await new Promise<Blob | null>((f) => c.toBlob(f, 'image/png')); c.width = 0; if (!b) throw new Error('Foto vacía'); setLista({ url: URL.createObjectURL(b), archivo: new File([b], `${T.archivo}-${Date.now()}.png`, { type: 'image/png' }), w, h }); } catch (e) { console.warn(e); avisar(T.falla); } setSacando(false);
+    try { const c = sacar(w, h, fondo === 'con', encuadre === 'entera'), b = await new Promise<Blob | null>((f) => c.toBlob(f, 'image/png')); c.width = 0; if (!b) throw new Error('Foto vacía'); sonar('foto'); setLista({ url: URL.createObjectURL(b), archivo: new File([b], `${T.archivo}-${Date.now()}.png`, { type: 'image/png' }), w, h }); } catch (e) { console.warn(e); avisar(T.falla); } setSacando(false);
   };
   const puede = !!lista && !!navigator.canShare?.({ files: [lista.archivo] });
   return (<>

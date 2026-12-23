@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { anotar, borrar, cosmetica, exportar, importar, listar, nuevoId, type Guardado } from '../nucleo/biblioteca.ts';
 import { INICIAL, ponerse, validar, validarPuestas } from '../nucleo/estado.ts';
-import { nuevoPaso, useJuego } from '../nucleo/juego.ts';
+import { empezarDeCero, nuevoPaso, useJuego } from '../nucleo/juego.ts';
 import textos from '../textos.json';
 import { avisar, confirmar } from './avisos.ts';
 
@@ -34,6 +34,6 @@ export function Guardados({ foto }: { foto: () => string }) {
     </li>)}</ul>
     <input ref={archivo} type="file" accept=".json,application/json" multiple hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; if (f.length) subir(f); }} />
     <div className="botonera"><button onClick={() => archivo.current?.click()}>{T.importar}</button><button disabled={!lista?.length} onClick={() => bajar(lista!, T.copiaTodo)}>{T.exportarTodo}</button>
-      <button className="ancho" onClick={() => void confirmar(T.ceroP, T.cero).then((ok) => { if (ok) { nuevoPaso(); editar(() => INICIAL); useJuego.getState().fijar({ candados: [] }); abrir(null); } })}>{T.cero}</button></div>
+      <button className="ancho" onClick={() => void confirmar(T.ceroP, T.cero).then((ok) => { if (ok) empezarDeCero(); })}>{T.cero}</button></div>
   </>);
 }
