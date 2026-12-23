@@ -25,6 +25,8 @@ export class Maquillaje {
       uniforms: { caja: { value: new THREE.Vector4() }, puntos: { value: Array.from({ length: PUNTOS }, () => new THREE.Vector3()) }, partes: { value: Array.from({ length: PARTES }, () => new THREE.Vector3()) }, cuantas: { value: 0 }, suave: { value: 1 }, color: { value: new THREE.Color() }, fin: { value: new THREE.Vector3() }, fuerza: { value: 1 }, lado: { value: 0 } } });
     this.malla = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.malla.frustumCulled = false; this.escena.add(this.malla);
   }
+  /** Mallas de muestra, para armar los programas antes de usarlos. */
+  moldes(): THREE.Mesh[] { return [new THREE.Mesh(this.malla.geometry, this.mat)]; }
   /** Devuelve si hay algo pintado. Si nada cambió, no dibuja. */
   dibujar(render: THREE.WebGLRenderer, p: Personaje): boolean {
     const l = pintadas(p.maquillaje), clave = JSON.stringify(l.length ? [l, p.piel] : []); if (clave === this.clave) return l.length > 0; this.clave = clave; if (!l.length) return false;

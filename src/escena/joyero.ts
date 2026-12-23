@@ -12,6 +12,7 @@ export class Joyero {
   constructor(material: THREE.ShaderMaterial) { this.malla = new THREE.Mesh(new THREE.BufferGeometry(), material); this.malla.frustumCulled = this.malla.visible = false; this.malla.name = 'joyas';
     // Lo que deja ver a través se dibuja aparte, al final de todo
     const c = material.clone(); for (const k of Object.keys(material.uniforms)) c.uniforms[k] = material.uniforms[k]; c.defines = { ...material.defines, CALADA: '' }; c.transparent = true; c.blending = THREE.CustomBlending; c.blendSrc = THREE.OneFactor; c.blendDst = THREE.OneMinusSrcAlphaFactor; this.calada = new THREE.Mesh(this.malla.geometry, c); this.calada.frustumCulled = this.calada.visible = false; this.calada.renderOrder = 900; this.calada.name = 'joyas'; this.malla.add(this.calada); }
+  get materiales(): THREE.Material[] { return [this.malla.material, this.calada.material as THREE.Material]; }
   /** Rehace las que cambiaron. `pelo` elige las que se apoyan en el pelo, que van después de peinar. Devuelve si algo cambió. */
   tejer(l: Joya[], entorno: (j: Joya) => Entorno, version: (j: Joya) => string, pelo: boolean, borrador: boolean): boolean {
     const t0 = performance.now(); let cambio = this.hechas.length !== l.length; const viejas = this.hechas; this.hechas = l.map((j, i) => (viejas[i]?.j === j ? viejas[i] : (viejas.find((h) => h.j === j) ?? { j, partes: [], v: '', borrador: false, ancla: [0, 0, 0], desde: 0, hasta: 0 })));

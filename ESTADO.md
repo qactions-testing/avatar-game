@@ -274,6 +274,10 @@ Flojo de la Fase 20:
 
 Flojo de la Fase 21:
 - **Meta de fluidez cambiada por el usuario: 30 fps también en computadora** (antes 60). No es un tope: un equipo rápido sigue dibujando a más. La calidad automática baja la nitidez en movimiento recién por debajo de unos 28 fps; antes, desde 48 (`pruebas/uso_ritmo.cjs`). Sin medir en los equipos reales: `/?medir`.
+- **Medido por el usuario en la Asus X555QG (Radeon R7, Chrome, 974×617), 23/12/2026: mal.** Girar 0 fps, arrastrar 1 (con 95 % de los cuadros a 20 o más), control de cuerpo 9, prendas visibles en 1,8 a 3,2 s y acomodadas en 3,6 a 5,1 s. No es comparable con la tabla de la Fase 3: ahora hay 100 tatuajes, maquillaje y dibujos de prenda más complejos.
+- **Defecto confirmado:** la calidad automática descartaba los cuadros de más de 400 ms, así que un equipo muy lento nunca aliviaba la imagen (terminó en "calidad 0"). Corregido y con prueba.
+- **Causa probable de las trabas, sin confirmar:** los programas de dibujo (32 KB cada uno) se armaban recién al dibujar, y en Windows eso puede frenar varios segundos. Ahora se arman aparte: los básicos antes de abrir, los de ropa, calzado, joyas y logos apenas abre. Simulando 2 s por programa, el frenado al ponerse la primera remera pasa de 2 s a 0 y el del primer jean cosido de 6 s a 0; abrir, de 19 a 5,5 s.
+- `/?medir` rehecho: espera a la placa entre pruebas, da ritmo habitual y traba mayor por separado, gira en los tres modos de imagen, y muestra armado de programas y tiempos de cálculo. Usa 5 tatuajes: en la nube, 100 no cambian el tiempo por cuadro. Falta repetirlo en la Asus.
 - El contorno de los pantalones sueltos es apenas ondulado de costado. Alisarlo marcaba las rodillas: se descartó.
 - La versión privada se probó con un logo; `/marcas` está vacía hasta que el usuario cargue lo suyo.
 

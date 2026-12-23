@@ -59,7 +59,7 @@ export class Escena {
   private texturas = new Map<string, THREE.Texture>(); private indice!: Indice; private piso!: THREE.Mesh; private pj: Personaje | null = null; private pendientes = new Set<string>();
   // Cámara: giro de plataforma, altura (-90° nadir, 90° cenital), distancia y punto de mira
   private cam = { giro: 0, alto: 0, dist: 5, y: 0.9, x: 0 }; private meta = { ...this.cam }; private vel = 0; private animando = false; private vista_: Vista = 'frente';
-  seleccion: Seleccion = null; iman = false; /** Mostrar la silueta del lugar ideal mientras se acomoda. */ guiar = true; readonly tiempos = { cuerpo: 0, ropa: 0, pelo: 0, joyas: 0, tinta: 0, dibujo: 0, cuadros: 0 };
+  seleccion: Seleccion = null; iman = false; /** Mostrar la silueta del lugar ideal mientras se acomoda. */ guiar = true; readonly tiempos = { cuerpo: 0, ropa: 0, pelo: 0, joyas: 0, tinta: 0, dibujo: 0, cuadros: 0, programas: 0 };
   private punteros = new Map<number, { x: number; y: number }>(); private gesto: { modo: 'girar' | 'mover' | 'moldear' | 'cortar' | 'pintar'; eje?: 'x' | 'y'; f0?: Forma; signo?: number; x0: number; y0: number; /** Del puntero al centro de la prenda. */ ox?: number; oy?: number; movio: boolean; x: number; y: number; t: number } | null = null; private pinza = 0; private pinzaY = 0;
   private vivo = true; private costura!: Costura; private decorado = new Decorado(() => this.pedir());
 
@@ -93,8 +93,21 @@ export class Escena {
     this.joyero = new Joyero(this.material('JOYA', 0.845, 'piel', THREE.DoubleSide)); this.joyero.malla.material.uniforms.textura.value = 0; this.grupo.add(this.joyero.malla);
     this.manicura = new Manicura(this.material('UNA', 0.2, 'piel', THREE.DoubleSide)); this.grupo.add(this.manicura.malla);
     for (const m of [this.piel, this.melena, this.piso]) { m.frustumCulled = false; this.grupo.add(m); }
-    await Promise.all(Object.keys(FIJAS).map((id) => this.pieza(id)));
+    await Promise.all([...Object.keys(FIJAS).map((id) => this.pieza(id)), ...[this.piel, this.melena, this.piso, this.cuadro, ...this.tinta.moldes(), ...this.maquillaje.moldes()].map((o) => this.compilar(o))]);
     this.vista('frente'); Object.assign(this.cam, this.meta);
+  }
+  /** Arma los programas de dibujo sin frenar la pantalla: en Windows cada uno puede tardar segundos, y si no se hace antes se paga al dibujar. */
+  private async compilar(o: THREE.Object3D): Promise<void> { const t = performance.now(); /* si la placa se reinicia, nunca avisa: a los 15 s se sigue igual */ await Promise.race([this.render.compileAsync(o, this.camara, this.escena), new Promise((f) => setTimeout(f, 15000))]); this.tiempos.programas += performance.now() - t; }
+  private moldesDeDibujo: THREE.Mesh[] = []; private relieveDeMuestra = new Relieve();
+  /** Con el juego ya abierto, deja listos los programas que va a pedir la primera prenda de cada clase, el primer accesorio y el primer logo. */
+  async preparar(): Promise<number> {
+    if (!this.moldesDeDibujo.length) {
+      const telas = [['TALLER'], [], ['TALLER', 'ZAPATO'], ['TALLER', 'LOGOS'], ['LOGOS']].map((d) => { const m = this.material('TELA', 0, 'piel', THREE.DoubleSide); for (const k of d) m.defines![k] = ''; return m; });
+      // El programa depende también de que la malla tenga normales: la de las joyas está vacía hasta que se pone una
+      for (const m of [...telas, ...this.joyero.materiales]) this.moldesDeDibujo.push(new THREE.Mesh(this.geometria(3, new Float32Array(6), new Uint16Array([0, 1, 2])), m));
+      this.moldesDeDibujo.unshift(...this.relieveDeMuestra.moldes());
+    }
+    const t = performance.now(); const [a, b, c, ...resto] = this.moldesDeDibujo; /* el relieve y la tela común van juntos y primero: los pide casi cualquier prenda */ for (const l of [[a, b, c], ...resto.map((o) => [o])]) { if (!this.vivo) break; await Promise.all(l.map((o) => this.compilar(o))); } return performance.now() - t;
   }
   private apilado = 0; private hecho: { q: Puesta; capas: Capas; /** Colocada con el cálculo rápido. */ apurado: boolean }[] = [];
   private borrador = false; private reloj = 0; private cuerpoEnBorrador = false;
@@ -127,6 +140,7 @@ export class Escena {
   /** Lo que hace falta para armar una prenda. */
   private async encargo(id: string): Promise<Pedido> { const aj = AJENAS.get(id), f = FICHAS.get(id), entrada = aj?.entrada ?? (f?.hechura || f?.zapato ? undefined : this.indice.piezas[id]); return { hechura: aj ? undefined : f?.hechura, zapato: aj ? undefined : f?.zapato, entrada, bin: aj?.bin ?? (entrada && (await this.bin(entrada.archivo))), corte: !!f?.corte }; }
   /** La prenda ya está dibujada sobre el cuerpo. */ seVe(id: string): boolean { const z = this.piezas.get(id); return !!z?.lista && z.malla.visible; }
+  /** Vuelve recién cuando la placa terminó todo lo pedido. Solo para medir: frena la pantalla. */ vaciarPlaca(): void { const g = this.render.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }
   /** No queda nada por calcular. */ quieta(): boolean { return !this.pendientes.size && !this.borrador && !this.reloj && !Object.values(this.sucio).some(Boolean); }
   /** El puntero está sobre la prenda en el ropero: se va preparando. */
   adelantar(id: string): void { if (this.costura && FICHAS.has(id) && !this.piezas.has(id) && !this.pendientes.has(id)) this.costura.adelantar(id, () => this.encargo(id)); }
@@ -144,6 +158,7 @@ export class Escena {
       g.setAttribute('tela', new THREE.BufferAttribute(prenda.molde.tela, 4)); g.setAttribute('costura', new THREE.BufferAttribute(cos, 4)); alturas(prenda, u);
       const previa = (q.previa = new THREE.Mesh(g, materialPrevio(malla.material))); previa.frustumCulled = previa.visible = false; previa.name = id; malla.add(previa);
       if (ficha.relieve) { q.relieve = new Relieve(); u.relieve.value = q.relieve.destino.texture; } }
+    await this.compilar(malla); if (!this.vivo) return; if (aj && AJENAS.get(id) !== aj) { this.pendientes.delete(id); return this.pieza(id); }
     this.piezas.set(id, q); this.pendientes.delete(id); this.grupo.add(malla); /* Una prenda nueva no cambia el cuerpo: si lo moldea, ya se pidió al ponerla */ if (f) this.sucio.cuerpo = true; else { this.sucio.ropa = true; /* aparece enseguida con el cálculo rápido y se afina un instante después */ if (this.vGeo && !this.reloj) this.apurar(); } this.pedir();
   }
 
@@ -572,8 +587,9 @@ export class Escena {
     // Los cuadros que solo respiran van espaciados a propósito: no dicen nada del equipo
     if (this.respirando && !this.animando && !this.gesto && Math.abs(this.vel) <= 0.002) { this.cadencia.length = 0; this.ultimoCuadro = -1e9; return this.nivel ? this.lienzoDeNivel(1) : this.destino; }
     // Solo cuenta el dibujo: si el cuadro incluyó cálculo de cuerpo o ropa, bajar la resolución no ayudaría
-    if (calculo || dt > 400) this.cadencia.length = 0; else this.cadencia.push(dt);
-    if (this.cadencia.length >= 12) { const m = [...this.cadencia].sort((a, b) => a - b)[6]; this.cadencia.length = 0; if (m > LENTO && this.modo === 'auto' && this.nivel < Escena.NIVELES.length - 1) { this.nivel++; try { localStorage.setItem(CLAVE_NIVEL, String(this.nivel)); } catch { /* sin memoria: vuelve a medir la próxima */ } } }
+    // Un hueco largo es una pausa solo si nadie había pedido dibujar: si estaba pedido, el equipo no llegó
+    if (calculo || (dt > 400 && t - this.pedidoEn < 200)) this.cadencia.length = 0; else this.cadencia.push(dt);
+    if (this.cadencia.length >= 12 || (this.cadencia.length >= 4 && this.cadencia.reduce((a, b) => a + b, 0) > 1200)) { const m = [...this.cadencia].sort((a, b) => a - b)[this.cadencia.length >> 1]; this.cadencia.length = 0; if (m > LENTO && this.modo === 'auto' && this.nivel < Escena.NIVELES.length - 1) { this.nivel++; try { localStorage.setItem(CLAVE_NIVEL, String(this.nivel)); } catch { /* sin memoria: vuelve a medir la próxima */ } } }
     if (!this.nivel) return this.destino;
     this.relojQuieto = window.setTimeout(() => { this.quieto = true; this.pedir(); }, 220); return this.lienzoDeNivel(this.nivel);
   }
@@ -640,7 +656,8 @@ export class Escena {
   }
 
   // ---------- Dibujo: solo cuando algo cambia ----------
-  pedir = () => { if (!this.pedido && this.vivo) this.pedido = requestAnimationFrame(this.dibujar); };
+  private pedidoEn = 0;
+  pedir = () => { if (!this.pedido && this.vivo) { this.pedidoEn = performance.now(); this.pedido = requestAnimationFrame(this.dibujar); } };
   private dibujar = (t: number) => {
     this.pedido = 0; if (!this.cuerpo || !this.pj) return; const dt = Math.min(50, t - this.antes || 16); this.antes = t;
     if (!this.gesto && Math.abs(this.vel) > 0.002) { this.meta.giro += this.vel * dt; if (this.foco) { this.enfocar(); Object.assign(this.cam, this.meta); } this.cam.giro = this.meta.giro; this.vel *= Math.exp(-dt / 260); this.pedir(); }
@@ -654,7 +671,7 @@ export class Escena {
     this.render.setRenderTarget(D); this.render.clear(); this.render.render(this.escena, this.camara); this.render.setRenderTarget(null); this.render.render(this.cuadro, this.camaraCuadro); if (this.guiada) this.dibujarGuia(); this.tiempos.dibujo = performance.now() - ini; this.tiempos.cuadros++;
   };
   liberar(): void {
-    this.vivo = false; clearTimeout(this.reloj); clearTimeout(this.relojQuieto); clearTimeout(this.relojGuia); clearTimeout(this.relojAire); this.posador?.liberar(); this.costura?.liberar(); this.silueta?.liberar(); this.rapido?.dispose(); cancelAnimationFrame(this.pedido); this.observador.disconnect(); const l = this.lienzo;
+    this.vivo = false; this.relieveDeMuestra.liberar(); for (const m of this.moldesDeDibujo) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } clearTimeout(this.reloj); clearTimeout(this.relojQuieto); clearTimeout(this.relojGuia); clearTimeout(this.relojAire); this.posador?.liberar(); this.costura?.liberar(); this.silueta?.liberar(); this.rapido?.dispose(); cancelAnimationFrame(this.pedido); this.observador.disconnect(); const l = this.lienzo;
     l.removeEventListener('pointerdown', this.abajo); l.removeEventListener('pointermove', this.mover); l.removeEventListener('pointerup', this.arriba); l.removeEventListener('pointercancel', this.arriba); l.removeEventListener('pointerleave', this.salir); cancelAnimationFrame(this.buscar); l.removeEventListener('wheel', this.rueda);
     this.grupo.traverse((o) => { if (o instanceof THREE.Mesh) { (o.geometry as THREE.BufferGeometry).dispose(); (o.material as THREE.Material).dispose(); } }); for (const z of this.piezas.values()) z.relieve?.liberar();
     this.decorado.liberar(); this.joyero?.liberar(); this.tinta?.liberar(); this.maquillaje.liberar(); this.manicura?.liberar(); soltarEstampas(); soltarLogos(); for (const t of this.texturas.values()) t.dispose(); this.destino.dispose(); this.final.dispose(); this.render.dispose();

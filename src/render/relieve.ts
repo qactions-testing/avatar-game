@@ -12,6 +12,8 @@ export class Relieve {
   private malla = new THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>(this.geo, this.mat);
   constructor() { this.malla.frustumCulled = false; this.escena.add(this.malla); }
   private lienzo(fino: boolean): THREE.WebGLRenderTarget { return new THREE.WebGLRenderTarget(LADO, LADO, { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false, generateMipmaps: fino, minFilter: fino ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, wrapS: THREE.RepeatWrapping }); }
+  /** Mallas de muestra, para armar los programas antes de usarlos. */
+  moldes(): THREE.Mesh[] { return [new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), this.mat), new THREE.Mesh(this.hoja, this.difuso)]; }
   dibujar(render: THREE.WebGLRenderer, abajo: Prenda[]): boolean {
     const v: number[] = [];
     for (const p of abajo) for (let t = 0; t < p.triForma.length; t += 3) {

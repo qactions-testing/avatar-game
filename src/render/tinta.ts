@@ -41,6 +41,8 @@ export class Tinta {
     this.malla = new THREE.Mesh(this.geo, this.mat); this.malla.frustumCulled = false; this.escena.add(this.malla);
     const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.dil); q.frustumCulled = false; this.cuadro.add(q);
   }
+  /** Mallas de muestra, para armar los programas antes de usarlos. */
+  moldes(): THREE.Mesh[] { return [...[this.mat, this.det, this.blanco].map((m) => new THREE.Mesh(this.geo, m)), new THREE.Mesh((this.cuadro.children[0] as THREE.Mesh).geometry, this.dil)]; }
   /** El cuerpo cambió de forma: los desplegados ya no valen. */
   soltarPiel(): void { for (const p of this.pedazos.values()) p.geo.dispose(); this.pedazos.clear(); this.puestos = []; this.base = '?'; }
   private pedazo(ancla: Ancla, radio: number): Pedazo {
