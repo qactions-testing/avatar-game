@@ -249,6 +249,7 @@ void main() {
   if (vK.y > 1.53 && vK.z < 1.5 && !(abs(vK.x) > .078 && vK.y < 1.673 && vK.z > .004 && vK.z < .069)) {
     float sb = sobreLinea(vK); int s = sectorDe(vK, sb); float cob = cobertura[s], pelito = ruido(vec2(atan(vK.x, vK.z - .0389) * 150.0 + sb * 210.0, sb * 260.0)) * .5 + .5 * ruido(vec2(atan(vK.x, vK.z - .0389) * 90.0 - sb * 60.0, sb * 300.0 + 7.0));
     if (s > 2 && s != 5) cob *= mix(1.0, smoothstep(.002, .072, sb), corona.y);
+    if (corona.w > 0.0) cob = min(cob, mix(.96, .58, smoothstep(corona.w - .001, corona.w + .002, abs(vK.x))));
     tapa = smoothstep(-.35, .9, sb / .008 + (pelito - .5) * 1.7) * cob; tapa *= mix(.8 + .4 * pelito, 1.0, smoothstep(.6, .95, cob)); tapa = min(tapa, .97); colorTapa = pelos[s];
     tapa *= 1.0 - .75 * (1.0 - smoothstep(.0008, .0018, abs(vK.x - corona.x + (pelito - .5) * .0012))) * step(.03, vK.z);
   }

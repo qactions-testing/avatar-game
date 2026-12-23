@@ -4,7 +4,7 @@ export type Sector = (typeof SECTORES)[number];
 export const PATRONES = ['1A', '1B', '1C', '2A', '2B', '2C', '3A', '3B', '3C', '4A', '4B', '4C'] as const;
 export const FORMAS = ['abajo', 'cortina', 'izquierda', 'derecha', 'adelante', 'atras', 'afuera'] as const; export type FormaPelo = (typeof FORMAS)[number];
 export const TEJIDOS = ['suelto', 'trenzas', 'twists', 'locs'] as const; export type Tejido = (typeof TEJIDOS)[number];
-export const TECNICAS = ['ninguna', 'mechas', 'balayage', 'moneyPiece', 'mitades'] as const; export type Tecnica = (typeof TECNICAS)[number];
+export const TECNICAS = ['ninguna', 'mechas', 'balayage', 'moneyPiece', 'mitades', 'arcoiris'] as const; export type Tecnica = (typeof TECNICAS)[number];
 export const LADOS = ['no', 'i', 'd', 'ambos'] as const; export type LadoExt = (typeof LADOS)[number];
 export interface Tinte { raiz: string; medios: string; puntas: string }
 /** `largo`: metros por debajo de la altura de los ojos (en el flequillo, desde el nacimiento). 0 es pelado; hasta 6 mm, rapado. `patron` y `tinte` vacíos usan los generales. */
@@ -14,7 +14,15 @@ type P3 = [number, number, number];
 export interface Corte { ojo: P3; a: P3; b: P3; libres: Sector[] }
 /** Mechón pintado a mano: raíz en la cabeza de referencia y radio. */
 export interface Mechon { raiz: P3; radio: number; color: string }
+export const FORMAS_ATADO = ['cola', 'trenza', 'espiga', 'cuerda', 'rodete', 'rodeteTrenzado', 'nudo', 'pompon', 'banana', 'corona', 'rizos'] as const; export type FormaAtado = (typeof FORMAS_ATADO)[number];
+export const TOMAS = ['todo', 'arriba', 'costados', 'frente'] as const; export type Toma = (typeof TOMAS)[number];
+/** Pelo juntado en un punto. `giro`: 0 al frente, 180 atrás, positivo a la izquierda del personaje. `alto`: grados sobre el centro de la cabeza. `par`: también del otro lado. */
+export interface Atado { toma: Toma; flequillo: boolean; forma: FormaAtado; giro: number; alto: number; par: boolean; largo: number; tam: number; /** Cuánto se levanta sobre el cráneo. */ volumen: number; despeinado: number }
+export const DIBUJOS = ['no', 'atras', 'costado', 'zigzag', 'arriba'] as const, ZONAS_HILERAS = ['todo', 'costados', 'izquierda', 'adelante'] as const;
+/** Trenzas cosidas al cuero. `largo`: lo que cuelga después de la nuca. */
+export interface Hileras { dibujo: (typeof DIBUJOS)[number]; zona: (typeof ZONAS_HILERAS)[number]; cantidad: number; largo: number }
 export interface Peinado {
+  atados: Atado[]; hileras: Hileras; /** Mechones sueltos junto a la cara cuando está atado. */ sueltos: number; /** Medio ancho de la cresta; 0 sin cresta. */ cresta: number;
   fibra: { patron: number; grosor: number; densidad: number; frizz: number; brillo: number }; tejido: Tejido;
   raya: number; remolino: { x: number; z: number; giro: number }; nacimiento: { alto: number; pico: number; entradas: number };
   /** 0: corte recto, todo termina a la misma altura. 1: capas. */ capas: number; degrade: number; puntas: { curva: number; desfilado: number };
@@ -22,10 +30,12 @@ export interface Peinado {
   sectores: Record<Sector, Mecha>; extensiones: { lado: LadoExt; largo: number; cantidad: number; patron: number | null; tinte: Tinte | null };
   cortes: Corte[]; mechones: Mechon[];
 }
-export const LARGO_MAX = 1.7, FLEQUILLO_MAX = 0.7, CORTES_MAX = 24, MECHONES_MAX = 60;
+export const LARGO_MAX = 1.7, FLEQUILLO_MAX = 0.7, CORTES_MAX = 24, MECHONES_MAX = 60, ATADOS_MAX = 16;
+export const ATADO: Atado = { toma: 'todo', flequillo: true, forma: 'cola', giro: 180, alto: 20, par: false, largo: 0.4, tam: 0.5, volumen: 0.1, despeinado: 0.1 }, HILERAS: Hileras = { dibujo: 'no', zona: 'todo', cantidad: 8, largo: 0.3 };
 const T = (c: string): Tinte => ({ raiz: c, medios: c, puntas: c });
 const m = (largo: number, volumen: number, forma: FormaPelo): Mecha => ({ largo, volumen, forma, patron: null, tinte: null });
 export const PEINADO: Peinado = {
+  atados: [], hileras: HILERAS, sueltos: 0, cresta: 0,
   fibra: { patron: 3, grosor: 0.5, densidad: 0.5, frizz: 0.1, brillo: 0.5 }, tejido: 'suelto', raya: 0.35, remolino: { x: 0, z: 0, giro: 0.4 }, nacimiento: { alto: 0, pico: 0, entradas: 0 }, capas: 0.35, degrade: 0, puntas: { curva: 0, desfilado: 0.5 },
   tinte: T('#3a2a30'), tecnica: { tipo: 'ninguna', color: '#c79a55', cantidad: 0.4 },
   sectores: { flequilloI: m(0.24, 0.35, 'cortina'), flequilloC: m(0.24, 0.35, 'cortina'), flequilloD: m(0.24, 0.35, 'cortina'), ladoI: m(0.34, 0.3, 'abajo'), ladoD: m(0.34, 0.3, 'abajo'), coronilla: m(0.34, 0.4, 'abajo'), nuca: m(0.34, 0.3, 'abajo'), inferior: m(0.34, 0.2, 'abajo') },
@@ -49,7 +59,10 @@ function deTres(x: O): Peinado {
 }
 export function validarPeinado(x: unknown): Peinado | null {
   const o = obj(x); if (o.flequillo && o.izquierda) return deTres(o); if (!o.sectores || !o.fibra) return null; const D = PEINADO, f = obj(o.fibra), r = obj(o.remolino), n = obj(o.nacimiento), u = obj(o.puntas), t = obj(o.tecnica), e = obj(o.extensiones), S = obj(o.sectores), general = tinte(o.tinte, D.tinte);
+  const h = obj(o.hileras);
   return {
+    atados: (Array.isArray(o.atados) ? o.atados : []).slice(0, ATADOS_MAX).map((x) => { const q = obj(x), d = ATADO; return { toma: uno(TOMAS, q.toma, d.toma), flequillo: typeof q.flequillo === 'boolean' ? q.flequillo : d.flequillo, forma: uno(FORMAS_ATADO, q.forma, d.forma), giro: num(q.giro, -180, 180, d.giro), alto: num(q.alto, -45, 90, d.alto), par: q.par === true, largo: num(q.largo, 0.05, LARGO_MAX, d.largo), tam: num(q.tam, 0, 1, d.tam), volumen: num(q.volumen, 0, 1, d.volumen), despeinado: num(q.despeinado, 0, 1, d.despeinado) }; }),
+    hileras: { dibujo: uno(DIBUJOS, h.dibujo, 'no'), zona: uno(ZONAS_HILERAS, h.zona, 'todo'), cantidad: Math.round(num(h.cantidad, 2, 14, HILERAS.cantidad)), largo: num(h.largo, 0, LARGO_MAX, HILERAS.largo) }, sueltos: num(o.sueltos, 0, 1, 0), cresta: num(o.cresta, 0, 0.06, 0),
     fibra: { patron: patron(f.patron) ?? D.fibra.patron, grosor: num(f.grosor, 0, 1, 0.5), densidad: num(f.densidad, 0, 1, 0.5), frizz: num(f.frizz, 0, 1, 0.1), brillo: num(f.brillo, 0, 1, 0.5) }, tejido: uno(TEJIDOS, o.tejido, 'suelto'),
     raya: num(o.raya, -1, 1, 0), remolino: { x: num(r.x, -1, 1, 0), z: num(r.z, -1, 1, 0), giro: num(r.giro, -1, 1, 0) }, nacimiento: { alto: num(n.alto, -1, 1, 0), pico: num(n.pico, 0, 1, 0), entradas: num(n.entradas, 0, 1, 0) },
     capas: num(o.capas, 0, 1, 0.35), degrade: num(o.degrade, 0, 1, 0), puntas: { curva: num(u.curva, -1, 1, 0), desfilado: num(u.desfilado, 0, 1, 0.5) }, tinte: general, tecnica: { tipo: uno(TECNICAS, t.tipo, 'ninguna'), color: color(t.color, D.tecnica.color), cantidad: num(t.cantidad, 0, 1, 0.4) },
@@ -63,7 +76,7 @@ export function validarPeinado(x: unknown): Peinado | null {
 // ---------- Edición ----------
 /** Verdadero si solo cambió el color o la fibra: alcanza con volver a tejer, sin peinar de nuevo. */
 export function mismaForma(a: Peinado, b: Peinado): boolean {
-  if (a.fibra.patron !== b.fibra.patron || a.fibra.densidad !== b.fibra.densidad || (['tejido', 'raya', 'remolino', 'nacimiento', 'capas', 'degrade', 'puntas', 'cortes'] as const).some((k) => a[k] !== b[k])) return false;
+  if (a.fibra.patron !== b.fibra.patron || a.fibra.densidad !== b.fibra.densidad || (['tejido', 'raya', 'remolino', 'nacimiento', 'capas', 'degrade', 'puntas', 'cortes', 'atados', 'hileras', 'sueltos', 'cresta'] as const).some((k) => a[k] !== b[k])) return false;
   const x = a.extensiones, y = b.extensiones; if (x.lado !== y.lado || x.largo !== y.largo || x.cantidad !== y.cantidad || x.patron !== y.patron) return false;
   return SECTORES.every((s) => { const p = a.sectores[s], q = b.sectores[s]; return p === q || (p.largo === q.largo && p.volumen === q.volumen && p.forma === q.forma && p.patron === q.patron); });
 }

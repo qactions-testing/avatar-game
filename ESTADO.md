@@ -197,6 +197,24 @@ Flojo de la Fase 16:
 - El paraguas transparente se ve bien sobre el personaje, pero no refleja el fondo.
 - Sin medir en la Asus ni en el Xiaomi.
 
+**Fase 17 (pelo): cerrada.** Muestra: `docs/fase17/muestra.jpg`.
+
+Hecho y probado (182 pruebas automáticas; uso real en PC, celular parado y acostado):
+- **157 estilos** (139 nuevos): 24 cortos, 26 lacios, 17 ondulados, 13 rizados, 21 afro, 32 recogidos y 24 de trenzas.
+- Recogidos (`src/pelo/recogido.ts`): colas, trenzas, espigas, rodetes, nudos bantú, pompones, corona trenzada, trenzas cosidas con cuatro dibujos y cresta. Se combinan hasta 16 por peinado.
+- Subsolapa "Recogido" en el panel de pelo: agregar, cambiar y quitar atados, trenzas cosidas y cresta.
+- Una prueba impide que dos estilos tengan casi la misma forma: no hay relleno que sea un cambio de color.
+- **Criterio de salida:** los 157 estilos medidos en seis cuerpos y con dos conjuntos (no atraviesan piel, ropa ni piso) y una muestra revisada a ojo.
+- Arreglado: con sombrero asomaban puntitos de pelo a través de la copa.
+
+Flojo de la Fase 17:
+- **A ojo se revisaron todas las miniaturas; en varios cuerpos, solo una muestra.** El resto se midió.
+- En rulos largos queda un hundimiento leve en el medio de la coronilla.
+- El rulo afro (4A a 4C) está simplificado: de muy cerca se ven cintas, no pelo fino.
+- Con sombrero, los rodetes y pompones altos se aplastan adentro y desaparecen.
+- Con gorro o casco puede quedar algún punto de pelo aislado cerca del borde.
+- Sin movimiento, por decisión del usuario. Sin medir en la Asus ni en el Xiaomi.
+
 ## Fase 6: detalle
 
 Hecho y probado (49 pruebas automáticas; uso real en navegador en PC, celular parado y acostado, con toques reales en las pruebas `interfaz-*`):

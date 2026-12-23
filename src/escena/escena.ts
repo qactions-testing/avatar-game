@@ -172,8 +172,8 @@ export class Escena {
   /** Lo que se pinta sobre el cráneo: línea de nacimiento, rapado y raya. */
   private ponerCuero(q: Peinado): void {
     const u = this.piel.material.uniforms, w = this.melena.material.uniforms, afro = SECTORES.some((s) => (q.sectores[s].patron ?? q.fibra.patron) > 8 || q.sectores[s].forma === 'afuera'); u.linea.value = lineaDe(q.nacimiento);
-    u.cobertura.value = SECTORES.map((s) => { const l = q.sectores[s].largo; return l < 0.0005 ? 0 : q.tejido !== 'suelto' ? 0.7 : l < 0.006 ? 0.42 + (l / 0.006) * 0.4 : 0.96; }); SECTORES.forEach((s, i) => (u.pelos.value as THREE.Color[])[i].set((q.sectores[s].tinte ?? q.tinte).raiz));
-    (u.corona.value as THREE.Vector4).set(afro || q.sectores.coronilla.largo < 0.09 || q.sectores.flequilloC.forma !== 'cortina' ? 9 : q.raya * 0.05, q.degrade, q.fibra.brillo, 0); (w.corona.value as THREE.Vector4).z = q.fibra.brillo;
+    u.cobertura.value = SECTORES.map((s) => { const l = q.sectores[s].largo; return l < 0.0005 ? 0 : q.hileras.dibujo !== 'no' && q.hileras.zona !== 'adelante' ? 0.5 : q.atados.some((a) => a.forma === 'nudo') ? 0.42 : q.tejido !== 'suelto' ? 0.7 : l < 0.006 ? 0.42 + (l / 0.006) * 0.4 : 0.96; }); SECTORES.forEach((s, i) => (u.pelos.value as THREE.Color[])[i].set((q.sectores[s].tinte ?? q.tinte).raiz));
+    (u.corona.value as THREE.Vector4).set((q.atados.some((a) => a.toma === 'todo') && !q.atados.some((a) => a.par && a.toma === 'todo' && a.forma !== 'nudo')) || q.hileras.dibujo !== 'no' || q.cresta || (afro && !q.atados.length) || q.sectores.coronilla.largo < 0.09 || q.sectores.flequilloC.forma !== 'cortina' ? 9 : q.raya * 0.05, q.degrade, q.fibra.brillo, q.cresta); (w.corona.value as THREE.Vector4).z = q.fibra.brillo;
   }
   private ropaGrilla = new Grilla();
   /** Las prendas puestas, juntas, como superficie contra la que cae el pelo. */

@@ -1,1028 +1,159 @@
 [
- {
-  "id": "rapado",
-  "nombre": "Rapado",
-  "tipo": "corto",
-  "peinado": {
-   "fibra": {
-    "patron": 9
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.004,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.004,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.004,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.004,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.004,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.004,
-     "volumen": 0.4,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.004,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.004,
-     "volumen": 0.18,
-     "forma": "abajo"
-    }
-   }
-  }
- },
- {
-  "id": "pixie",
-  "nombre": "Pixie",
-  "tipo": "corto",
-  "peinado": {
-   "fibra": {
-    "patron": 1
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.075,
-     "volumen": 0.5,
-     "forma": "derecha"
-    },
-    "flequilloC": {
-     "largo": 0.075,
-     "volumen": 0.5,
-     "forma": "derecha"
-    },
-    "flequilloD": {
-     "largo": 0.075,
-     "volumen": 0.5,
-     "forma": "derecha"
-    },
-    "ladoI": {
-     "largo": 0.045,
-     "volumen": 0.35,
-     "forma": "adelante"
-    },
-    "ladoD": {
-     "largo": 0.045,
-     "volumen": 0.35,
-     "forma": "adelante"
-    },
-    "coronilla": {
-     "largo": 0.06,
-     "volumen": 0.35,
-     "forma": "adelante"
-    },
-    "nuca": {
-     "largo": 0.025,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.015,
-     "volumen": 0.21,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.8,
-   "puntas": {
-    "curva": 0,
-    "desfilado": 0.7
-   },
-   "raya": 0.5
-  }
- },
- {
-  "id": "bob_flequillo",
-  "nombre": "Bob con flequillo",
-  "tipo": "corto",
-  "peinado": {
-   "fibra": {
-    "patron": 0
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.062,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "flequilloC": {
-     "largo": 0.062,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "flequilloD": {
-     "largo": 0.062,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "ladoI": {
-     "largo": 0.12,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.12,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.12,
-     "volumen": 0.4,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.12,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.12,
-     "volumen": 0.18,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0,
-   "puntas": {
-    "curva": -0.7,
-    "desfilado": 0.15
-   },
-   "raya": 0
-  }
- },
- {
-  "id": "bob_ondulado",
-  "nombre": "Bob ondulado",
-  "tipo": "corto",
-  "peinado": {
-   "fibra": {
-    "patron": 4
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.17,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.17,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.17,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.145,
-     "volumen": 0.5,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.145,
-     "volumen": 0.5,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.145,
-     "volumen": 0.6,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.145,
-     "volumen": 0.5,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.145,
-     "volumen": 0.3,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.3,
-   "puntas": {
-    "curva": 0,
-    "desfilado": 0.4
-   },
-   "raya": 0.6
-  }
- },
- {
-  "id": "lacio_largo",
-  "nombre": "Lacio largo",
-  "tipo": "lacio",
-  "peinado": {
-   "fibra": {
-    "patron": 0,
-    "brillo": 0.8,
-    "frizz": 0
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.3,
-     "volumen": 0.15,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.3,
-     "volumen": 0.15,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.3,
-     "volumen": 0.15,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.52,
-     "volumen": 0.12,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.52,
-     "volumen": 0.12,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.52,
-     "volumen": 0.22,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.52,
-     "volumen": 0.12,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.52,
-     "volumen": 0.072,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.05,
-   "puntas": {
-    "curva": 0,
-    "desfilado": 0.2
-   },
-   "raya": 0,
-   "remolino": {
-    "x": 0,
-    "z": 0,
-    "giro": 0.2
-   }
-  }
- },
- {
-  "id": "capas",
-  "nombre": "Capas con cortina",
-  "tipo": "lacio",
-  "peinado": {
-   "fibra": {
-    "patron": 2
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.13,
-     "volumen": 0.5,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.13,
-     "volumen": 0.5,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.13,
-     "volumen": 0.5,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.34,
-     "volumen": 0.45,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.34,
-     "volumen": 0.45,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.34,
-     "volumen": 0.55,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.34,
-     "volumen": 0.45,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.34,
-     "volumen": 0.27,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.6,
-   "puntas": {
-    "curva": 0.6,
-    "desfilado": 0.7
-   },
-   "raya": 0
-  }
- },
- {
-  "id": "wolf",
-  "nombre": "Wolf cut",
-  "tipo": "ondulado",
-  "peinado": {
-   "fibra": {
-    "patron": 3
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.085,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.085,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.085,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.26,
-     "volumen": 0.55,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.26,
-     "volumen": 0.55,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.12,
-     "volumen": 0.9,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.26,
-     "volumen": 0.55,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.26,
-     "volumen": 0.33,
-     "forma": "abajo"
-    }
-   },
-   "capas": 1,
-   "puntas": {
-    "curva": 0.7,
-    "desfilado": 0.95
-   },
-   "raya": 0
-  }
- },
- {
-  "id": "ondas_playa",
-  "nombre": "Ondas de playa",
-  "tipo": "ondulado",
-  "peinado": {
-   "fibra": {
-    "patron": 4
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.26,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.26,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.26,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.36,
-     "volumen": 0.45,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.36,
-     "volumen": 0.45,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.36,
-     "volumen": 0.55,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.36,
-     "volumen": 0.45,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.36,
-     "volumen": 0.27,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.45,
-   "puntas": {
-    "curva": 0,
-    "desfilado": 0.7
-   },
-   "raya": 0.45
-  }
- },
- {
-  "id": "ondas_flequillo",
-  "nombre": "Ondas con flequillo",
-  "tipo": "ondulado",
-  "peinado": {
-   "fibra": {
-    "patron": 5
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.07,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "flequilloC": {
-     "largo": 0.07,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "flequilloD": {
-     "largo": 0.07,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "ladoI": {
-     "largo": 0.42,
-     "volumen": 0.4,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.42,
-     "volumen": 0.4,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.42,
-     "volumen": 0.5,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.42,
-     "volumen": 0.4,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.42,
-     "volumen": 0.24,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.4,
-   "raya": 0
-  }
- },
- {
-  "id": "rulos_largos",
-  "nombre": "Rulos largos",
-  "tipo": "rizado",
-  "peinado": {
-   "fibra": {
-    "patron": 6,
-    "densidad": 0.6
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.22,
-     "volumen": 0.6,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.22,
-     "volumen": 0.6,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.22,
-     "volumen": 0.6,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.34,
-     "volumen": 0.55,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.34,
-     "volumen": 0.55,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.34,
-     "volumen": 0.65,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.34,
-     "volumen": 0.55,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.34,
-     "volumen": 0.33,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.6,
-   "raya": 0.5
-  }
- },
- {
-  "id": "rizos_medios",
-  "nombre": "Rizos al hombro",
-  "tipo": "rizado",
-  "peinado": {
-   "fibra": {
-    "patron": 7,
-    "densidad": 0.6
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.14,
-     "volumen": 0.8,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.14,
-     "volumen": 0.8,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.14,
-     "volumen": 0.8,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.17,
-     "volumen": 0.8,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.17,
-     "volumen": 0.8,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.17,
-     "volumen": 0.9,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.17,
-     "volumen": 0.8,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.17,
-     "volumen": 0.48,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.8,
-   "raya": 0.3
-  }
- },
- {
-  "id": "rizos_cortos",
-  "nombre": "Rizos cortos con flequillo",
-  "tipo": "rizado",
-  "peinado": {
-   "fibra": {
-    "patron": 8,
-    "densidad": 0.6
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.07,
-     "volumen": 0.7,
-     "forma": "adelante"
-    },
-    "flequilloC": {
-     "largo": 0.07,
-     "volumen": 0.7,
-     "forma": "adelante"
-    },
-    "flequilloD": {
-     "largo": 0.07,
-     "volumen": 0.7,
-     "forma": "adelante"
-    },
-    "ladoI": {
-     "largo": 0.1,
-     "volumen": 0.7,
-     "forma": "afuera"
-    },
-    "ladoD": {
-     "largo": 0.1,
-     "volumen": 0.7,
-     "forma": "afuera"
-    },
-    "coronilla": {
-     "largo": 0.12,
-     "volumen": 0.7999999999999999,
-     "forma": "afuera"
-    },
-    "nuca": {
-     "largo": 0.1,
-     "volumen": 0.7,
-     "forma": "afuera"
-    },
-    "inferior": {
-     "largo": 0.1,
-     "volumen": 0.42,
-     "forma": "afuera"
-    }
-   },
-   "capas": 0.8
-  }
- },
- {
-  "id": "afro",
-  "nombre": "Afro redondo",
-  "tipo": "afro",
-  "peinado": {
-   "fibra": {
-    "patron": 10,
-    "densidad": 0.6,
-    "frizz": 0.4,
-    "brillo": 0.25
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "flequilloC": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "flequilloD": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "ladoI": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "ladoD": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "coronilla": {
-     "largo": 0.125,
-     "volumen": 0.7,
-     "forma": "afuera"
-    },
-    "nuca": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "inferior": {
-     "largo": 0.08,
-     "volumen": 0.36,
-     "forma": "afuera"
-    }
-   },
-   "capas": 1
-  }
- },
- {
-  "id": "afro_degrade",
-  "nombre": "Afro corto con degradé",
-  "tipo": "afro",
-  "peinado": {
-   "fibra": {
-    "patron": 11,
-    "densidad": 0.6,
-    "frizz": 0.4,
-    "brillo": 0.2
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.05,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "flequilloC": {
-     "largo": 0.05,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "flequilloD": {
-     "largo": 0.05,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "ladoI": {
-     "largo": 0.035,
-     "volumen": 0.5,
-     "forma": "afuera"
-    },
-    "ladoD": {
-     "largo": 0.035,
-     "volumen": 0.5,
-     "forma": "afuera"
-    },
-    "coronilla": {
-     "largo": 0.06,
-     "volumen": 0.6,
-     "forma": "afuera"
-    },
-    "nuca": {
-     "largo": 0.02,
-     "volumen": 0.5,
-     "forma": "afuera"
-    },
-    "inferior": {
-     "largo": 0.004,
-     "volumen": 0.3,
-     "forma": "afuera"
-    }
-   },
-   "capas": 1,
-   "degrade": 0.85
-  }
- },
- {
-  "id": "trenzas",
-  "nombre": "Trenzas africanas",
-  "tipo": "afro",
-  "peinado": {
-   "fibra": {
-    "patron": 10,
-    "grosor": 0.6,
-    "brillo": 0.35
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.42,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.42,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.42,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.46,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.46,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.46,
-     "volumen": 0.44999999999999996,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.46,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.46,
-     "volumen": 0.21,
-     "forma": "abajo"
-    }
-   },
-   "tejido": "trenzas",
-   "capas": 0.1,
-   "raya": 0
-  }
- },
- {
-  "id": "twists",
-  "nombre": "Twists al mentón",
-  "tipo": "afro",
-  "peinado": {
-   "fibra": {
-    "patron": 9,
-    "grosor": 0.6,
-    "brillo": 0.3
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.13,
-     "volumen": 0.6,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.13,
-     "volumen": 0.6,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.13,
-     "volumen": 0.6,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.12,
-     "volumen": 0.7,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.12,
-     "volumen": 0.6,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.12,
-     "volumen": 0.36,
-     "forma": "abajo"
-    }
-   },
-   "tejido": "twists",
-   "capas": 0.3,
-   "raya": 0.4
-  }
- },
- {
-  "id": "locs",
-  "nombre": "Locs",
-  "tipo": "afro",
-  "peinado": {
-   "fibra": {
-    "patron": 11,
-    "grosor": 0.8,
-    "brillo": 0.2
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.24,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloC": {
-     "largo": 0.24,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "flequilloD": {
-     "largo": 0.24,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.28,
-     "volumen": 0.5,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.28,
-     "volumen": 0.5,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.28,
-     "volumen": 0.6,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.28,
-     "volumen": 0.5,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.28,
-     "volumen": 0.3,
-     "forma": "abajo"
-    }
-   },
-   "tejido": "locs",
-   "capas": 0.35,
-   "raya": 0.5
-  }
- },
- {
-  "id": "asimetrico",
-  "nombre": "Asimétrico con extensiones",
-  "tipo": "lacio",
-  "peinado": {
-   "fibra": {
-    "patron": 1
-   },
-   "sectores": {
-    "flequilloI": {
-     "largo": 0.075,
-     "volumen": 0.35,
-     "forma": "abajo"
-    },
-    "flequilloC": {
-     "largo": 0.085,
-     "volumen": 0.35,
-     "forma": "izquierda"
-    },
-    "flequilloD": {
-     "largo": 0.3,
-     "volumen": 0.35,
-     "forma": "cortina"
-    },
-    "ladoI": {
-     "largo": 0.22,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "ladoD": {
-     "largo": 0.62,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "coronilla": {
-     "largo": 0.24,
-     "volumen": 0.4,
-     "forma": "abajo"
-    },
-    "nuca": {
-     "largo": 0.22,
-     "volumen": 0.3,
-     "forma": "abajo"
-    },
-    "inferior": {
-     "largo": 0.22,
-     "volumen": 0.18,
-     "forma": "abajo"
-    }
-   },
-   "capas": 0.1,
-   "raya": -0.35,
-   "extensiones": {
-    "lado": "ambos",
-    "largo": 0.75,
-    "cantidad": 0.6
-   }
-  }
- }
+{"id": "rapado", "nombre": "Rapado", "tipo": "corto", "peinado": {"fibra": {"patron": 9}, "sectores": {"flequilloI": {"largo": 0.004, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.004, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.004, "volumen": 0.35, "forma": "cortina"}, "ladoI": {"largo": 0.004, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.004, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.004, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.004, "volumen": 0.18, "forma": "abajo"}}}},
+{"id": "pixie", "nombre": "Pixie", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"flequilloI": {"largo": 0.075, "volumen": 0.5, "forma": "derecha"}, "flequilloC": {"largo": 0.075, "volumen": 0.5, "forma": "derecha"}, "flequilloD": {"largo": 0.075, "volumen": 0.5, "forma": "derecha"}, "ladoI": {"largo": 0.045, "volumen": 0.35, "forma": "adelante"}, "ladoD": {"largo": 0.045, "volumen": 0.35, "forma": "adelante"}, "coronilla": {"largo": 0.06, "volumen": 0.35, "forma": "adelante"}, "nuca": {"largo": 0.025, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.015, "volumen": 0.21, "forma": "abajo"}}, "capas": 0.8, "puntas": {"curva": 0, "desfilado": 0.7}, "raya": 0.5}},
+{"id": "bob_flequillo", "nombre": "Bob con flequillo", "tipo": "corto", "peinado": {"fibra": {"patron": 0}, "sectores": {"flequilloI": {"largo": 0.062, "volumen": 0.35, "forma": "abajo"}, "flequilloC": {"largo": 0.062, "volumen": 0.35, "forma": "abajo"}, "flequilloD": {"largo": 0.062, "volumen": 0.35, "forma": "abajo"}, "ladoI": {"largo": 0.12, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.12, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.12, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.12, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.12, "volumen": 0.18, "forma": "abajo"}}, "capas": 0, "puntas": {"curva": -0.7, "desfilado": 0.15}, "raya": 0}},
+{"id": "bob_ondulado", "nombre": "Bob ondulado", "tipo": "corto", "peinado": {"fibra": {"patron": 4}, "sectores": {"flequilloI": {"largo": 0.17, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.17, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.17, "volumen": 0.35, "forma": "cortina"}, "ladoI": {"largo": 0.145, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 0.145, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 0.145, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.145, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.145, "volumen": 0.3, "forma": "abajo"}}, "capas": 0.3, "puntas": {"curva": 0, "desfilado": 0.4}, "raya": 0.6}},
+{"id": "lacio_largo", "nombre": "Lacio largo", "tipo": "lacio", "peinado": {"fibra": {"patron": 0, "brillo": 0.8, "frizz": 0}, "sectores": {"flequilloI": {"largo": 0.3, "volumen": 0.15, "forma": "cortina"}, "flequilloC": {"largo": 0.3, "volumen": 0.15, "forma": "cortina"}, "flequilloD": {"largo": 0.3, "volumen": 0.15, "forma": "cortina"}, "ladoI": {"largo": 0.52, "volumen": 0.12, "forma": "abajo"}, "ladoD": {"largo": 0.52, "volumen": 0.12, "forma": "abajo"}, "coronilla": {"largo": 0.52, "volumen": 0.22, "forma": "abajo"}, "nuca": {"largo": 0.52, "volumen": 0.12, "forma": "abajo"}, "inferior": {"largo": 0.52, "volumen": 0.072, "forma": "abajo"}}, "capas": 0.05, "puntas": {"curva": 0, "desfilado": 0.2}, "raya": 0, "remolino": {"x": 0, "z": 0, "giro": 0.2}}},
+{"id": "capas", "nombre": "Capas con cortina", "tipo": "lacio", "peinado": {"fibra": {"patron": 2}, "sectores": {"flequilloI": {"largo": 0.13, "volumen": 0.5, "forma": "cortina"}, "flequilloC": {"largo": 0.13, "volumen": 0.5, "forma": "cortina"}, "flequilloD": {"largo": 0.13, "volumen": 0.5, "forma": "cortina"}, "ladoI": {"largo": 0.34, "volumen": 0.45, "forma": "abajo"}, "ladoD": {"largo": 0.34, "volumen": 0.45, "forma": "abajo"}, "coronilla": {"largo": 0.34, "volumen": 0.55, "forma": "abajo"}, "nuca": {"largo": 0.34, "volumen": 0.45, "forma": "abajo"}, "inferior": {"largo": 0.34, "volumen": 0.27, "forma": "abajo"}}, "capas": 0.6, "puntas": {"curva": 0.6, "desfilado": 0.7}, "raya": 0}},
+{"id": "wolf", "nombre": "Wolf cut", "tipo": "ondulado", "peinado": {"fibra": {"patron": 3}, "sectores": {"flequilloI": {"largo": 0.085, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.085, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.085, "volumen": 0.35, "forma": "cortina"}, "ladoI": {"largo": 0.26, "volumen": 0.55, "forma": "abajo"}, "ladoD": {"largo": 0.26, "volumen": 0.55, "forma": "abajo"}, "coronilla": {"largo": 0.12, "volumen": 0.9, "forma": "abajo"}, "nuca": {"largo": 0.26, "volumen": 0.55, "forma": "abajo"}, "inferior": {"largo": 0.26, "volumen": 0.33, "forma": "abajo"}}, "capas": 1, "puntas": {"curva": 0.7, "desfilado": 0.95}, "raya": 0}},
+{"id": "ondas_playa", "nombre": "Ondas de playa", "tipo": "ondulado", "peinado": {"fibra": {"patron": 4}, "sectores": {"flequilloI": {"largo": 0.26, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.26, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.26, "volumen": 0.35, "forma": "cortina"}, "ladoI": {"largo": 0.36, "volumen": 0.45, "forma": "abajo"}, "ladoD": {"largo": 0.36, "volumen": 0.45, "forma": "abajo"}, "coronilla": {"largo": 0.36, "volumen": 0.55, "forma": "abajo"}, "nuca": {"largo": 0.36, "volumen": 0.45, "forma": "abajo"}, "inferior": {"largo": 0.36, "volumen": 0.27, "forma": "abajo"}}, "capas": 0.45, "puntas": {"curva": 0, "desfilado": 0.7}, "raya": 0.45}},
+{"id": "ondas_flequillo", "nombre": "Ondas con flequillo", "tipo": "ondulado", "peinado": {"fibra": {"patron": 5}, "sectores": {"flequilloI": {"largo": 0.07, "volumen": 0.35, "forma": "abajo"}, "flequilloC": {"largo": 0.07, "volumen": 0.35, "forma": "abajo"}, "flequilloD": {"largo": 0.07, "volumen": 0.35, "forma": "abajo"}, "ladoI": {"largo": 0.42, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.42, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.42, "volumen": 0.5, "forma": "abajo"}, "nuca": {"largo": 0.42, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.42, "volumen": 0.24, "forma": "abajo"}}, "capas": 0.4, "raya": 0}},
+{"id": "rulos_largos", "nombre": "Rulos largos", "tipo": "rizado", "peinado": {"fibra": {"patron": 6, "densidad": 0.6}, "sectores": {"flequilloI": {"largo": 0.22, "volumen": 0.6, "forma": "cortina"}, "flequilloC": {"largo": 0.22, "volumen": 0.6, "forma": "cortina"}, "flequilloD": {"largo": 0.22, "volumen": 0.6, "forma": "cortina"}, "ladoI": {"largo": 0.34, "volumen": 0.55, "forma": "abajo"}, "ladoD": {"largo": 0.34, "volumen": 0.55, "forma": "abajo"}, "coronilla": {"largo": 0.34, "volumen": 0.65, "forma": "abajo"}, "nuca": {"largo": 0.34, "volumen": 0.55, "forma": "abajo"}, "inferior": {"largo": 0.34, "volumen": 0.33, "forma": "abajo"}}, "capas": 0.6, "raya": 0.5}},
+{"id": "rizos_medios", "nombre": "Rizos al hombro", "tipo": "rizado", "peinado": {"fibra": {"patron": 7, "densidad": 0.6}, "sectores": {"flequilloI": {"largo": 0.14, "volumen": 0.8, "forma": "cortina"}, "flequilloC": {"largo": 0.14, "volumen": 0.8, "forma": "cortina"}, "flequilloD": {"largo": 0.14, "volumen": 0.8, "forma": "cortina"}, "ladoI": {"largo": 0.17, "volumen": 0.8, "forma": "abajo"}, "ladoD": {"largo": 0.17, "volumen": 0.8, "forma": "abajo"}, "coronilla": {"largo": 0.17, "volumen": 0.9, "forma": "abajo"}, "nuca": {"largo": 0.17, "volumen": 0.8, "forma": "abajo"}, "inferior": {"largo": 0.17, "volumen": 0.48, "forma": "abajo"}}, "capas": 0.8, "raya": 0.3}},
+{"id": "rizos_cortos", "nombre": "Rizos cortos con flequillo", "tipo": "rizado", "peinado": {"fibra": {"patron": 8, "densidad": 0.6}, "sectores": {"flequilloI": {"largo": 0.07, "volumen": 0.7, "forma": "adelante"}, "flequilloC": {"largo": 0.07, "volumen": 0.7, "forma": "adelante"}, "flequilloD": {"largo": 0.07, "volumen": 0.7, "forma": "adelante"}, "ladoI": {"largo": 0.1, "volumen": 0.7, "forma": "afuera"}, "ladoD": {"largo": 0.1, "volumen": 0.7, "forma": "afuera"}, "coronilla": {"largo": 0.12, "volumen": 0.7999999999999999, "forma": "afuera"}, "nuca": {"largo": 0.1, "volumen": 0.7, "forma": "afuera"}, "inferior": {"largo": 0.1, "volumen": 0.42, "forma": "afuera"}}, "capas": 0.8}},
+{"id": "afro", "nombre": "Afro redondo", "tipo": "afro", "peinado": {"fibra": {"patron": 10, "densidad": 0.6, "frizz": 0.4, "brillo": 0.25}, "sectores": {"flequilloI": {"largo": 0.12, "volumen": 0.6, "forma": "afuera"}, "flequilloC": {"largo": 0.12, "volumen": 0.6, "forma": "afuera"}, "flequilloD": {"largo": 0.12, "volumen": 0.6, "forma": "afuera"}, "ladoI": {"largo": 0.12, "volumen": 0.6, "forma": "afuera"}, "ladoD": {"largo": 0.12, "volumen": 0.6, "forma": "afuera"}, "coronilla": {"largo": 0.125, "volumen": 0.7, "forma": "afuera"}, "nuca": {"largo": 0.12, "volumen": 0.6, "forma": "afuera"}, "inferior": {"largo": 0.08, "volumen": 0.36, "forma": "afuera"}}, "capas": 1}},
+{"id": "afro_degrade", "nombre": "Afro corto con degradé", "tipo": "afro", "peinado": {"fibra": {"patron": 11, "densidad": 0.6, "frizz": 0.4, "brillo": 0.2}, "sectores": {"flequilloI": {"largo": 0.05, "volumen": 0.6, "forma": "afuera"}, "flequilloC": {"largo": 0.05, "volumen": 0.6, "forma": "afuera"}, "flequilloD": {"largo": 0.05, "volumen": 0.6, "forma": "afuera"}, "ladoI": {"largo": 0.035, "volumen": 0.5, "forma": "afuera"}, "ladoD": {"largo": 0.035, "volumen": 0.5, "forma": "afuera"}, "coronilla": {"largo": 0.06, "volumen": 0.6, "forma": "afuera"}, "nuca": {"largo": 0.02, "volumen": 0.5, "forma": "afuera"}, "inferior": {"largo": 0.004, "volumen": 0.3, "forma": "afuera"}}, "capas": 1, "degrade": 0.85}},
+{"id": "trenzas", "nombre": "Trenzas africanas", "tipo": "afro", "peinado": {"fibra": {"patron": 10, "grosor": 0.6, "brillo": 0.35}, "sectores": {"flequilloI": {"largo": 0.42, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.42, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.42, "volumen": 0.35, "forma": "cortina"}, "ladoI": {"largo": 0.46, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.46, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.46, "volumen": 0.44999999999999996, "forma": "abajo"}, "nuca": {"largo": 0.46, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.46, "volumen": 0.21, "forma": "abajo"}}, "tejido": "trenzas", "capas": 0.1, "raya": 0}},
+{"id": "twists", "nombre": "Twists al mentón", "tipo": "afro", "peinado": {"fibra": {"patron": 9, "grosor": 0.6, "brillo": 0.3}, "sectores": {"flequilloI": {"largo": 0.13, "volumen": 0.6, "forma": "cortina"}, "flequilloC": {"largo": 0.13, "volumen": 0.6, "forma": "cortina"}, "flequilloD": {"largo": 0.13, "volumen": 0.6, "forma": "cortina"}, "ladoI": {"largo": 0.12, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.12, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.12, "volumen": 0.7, "forma": "abajo"}, "nuca": {"largo": 0.12, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.12, "volumen": 0.36, "forma": "abajo"}}, "tejido": "twists", "capas": 0.3, "raya": 0.4}},
+{"id": "locs", "nombre": "Locs", "tipo": "afro", "peinado": {"fibra": {"patron": 11, "grosor": 0.8, "brillo": 0.2}, "sectores": {"flequilloI": {"largo": 0.24, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.24, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.24, "volumen": 0.35, "forma": "cortina"}, "ladoI": {"largo": 0.28, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 0.28, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 0.28, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.28, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.28, "volumen": 0.3, "forma": "abajo"}}, "tejido": "locs", "capas": 0.35, "raya": 0.5}},
+{"id": "asimetrico", "nombre": "Asimétrico con extensiones", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"flequilloI": {"largo": 0.075, "volumen": 0.35, "forma": "abajo"}, "flequilloC": {"largo": 0.085, "volumen": 0.35, "forma": "izquierda"}, "flequilloD": {"largo": 0.3, "volumen": 0.35, "forma": "cortina"}, "ladoI": {"largo": 0.22, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.62, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.24, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.22, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.22, "volumen": 0.18, "forma": "abajo"}}, "capas": 0.1, "raya": -0.35, "extensiones": {"lado": "ambos", "largo": 0.75, "cantidad": 0.6}}},
+{"id": "pelada", "nombre": "Pelada", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0, "volumen": 0.35, "forma": "cortina"}}}},
+{"id": "pelada_arriba", "nombre": "Pelada arriba", "tipo": "corto", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.022, "volumen": 0.1, "forma": "abajo"}, "ladoD": {"largo": 0.022, "volumen": 0.1, "forma": "abajo"}, "coronilla": {"largo": 0.002, "volumen": 0.1, "forma": "abajo"}, "nuca": {"largo": 0.025, "volumen": 0.1, "forma": "abajo"}, "inferior": {"largo": 0.02, "volumen": 0.1, "forma": "abajo"}, "flequilloI": {"largo": 0, "volumen": 0.1, "forma": "cortina"}, "flequilloC": {"largo": 0, "volumen": 0.1, "forma": "cortina"}, "flequilloD": {"largo": 0, "volumen": 0.1, "forma": "cortina"}}, "capas": 1, "nacimiento": {"alto": -1, "pico": 0, "entradas": 1}}},
+{"id": "rapado_degrade", "nombre": "Rapado con degradé", "tipo": "corto", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.005, "volumen": 0.2, "forma": "abajo"}, "ladoD": {"largo": 0.005, "volumen": 0.2, "forma": "abajo"}, "coronilla": {"largo": 0.005, "volumen": 0.2, "forma": "abajo"}, "nuca": {"largo": 0.005, "volumen": 0.2, "forma": "abajo"}, "inferior": {"largo": 0.002, "volumen": 0.2, "forma": "abajo"}, "flequilloI": {"largo": 0.005, "volumen": 0.2, "forma": "cortina"}, "flequilloC": {"largo": 0.005, "volumen": 0.2, "forma": "cortina"}, "flequilloD": {"largo": 0.005, "volumen": 0.2, "forma": "cortina"}}, "degrade": 0.9}},
+{"id": "undercut", "nombre": "Undercut hacia atrás", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.13, "volumen": 0.4, "forma": "atras"}, "nuca": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "flequilloI": {"largo": 0.12, "volumen": 0.4, "forma": "atras"}, "flequilloC": {"largo": 0.12, "volumen": 0.4, "forma": "atras"}, "flequilloD": {"largo": 0.12, "volumen": 0.4, "forma": "atras"}}, "capas": 1}},
+{"id": "raya_costado_corto", "nombre": "Raya al costado corto", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.035, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.035, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.08, "volumen": 0.05, "forma": "derecha"}, "nuca": {"largo": 0.035, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.012, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.09, "volumen": 0.1, "forma": "derecha"}, "flequilloC": {"largo": 0.09, "volumen": 0.1, "forma": "derecha"}, "flequilloD": {"largo": 0.09, "volumen": 0.1, "forma": "derecha"}}, "degrade": 0.55, "raya": 0.6, "capas": 1}},
+{"id": "jopo", "nombre": "Jopo", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.03, "volumen": 0.2, "forma": "abajo"}, "ladoD": {"largo": 0.03, "volumen": 0.2, "forma": "abajo"}, "coronilla": {"largo": 0.085, "volumen": 0.9, "forma": "atras"}, "nuca": {"largo": 0.03, "volumen": 0.2, "forma": "abajo"}, "inferior": {"largo": 0.012, "volumen": 0.2, "forma": "abajo"}, "flequilloI": {"largo": 0.1, "volumen": 1, "forma": "atras"}, "flequilloC": {"largo": 0.1, "volumen": 1, "forma": "atras"}, "flequilloD": {"largo": 0.1, "volumen": 1, "forma": "atras"}}, "degrade": 0.6, "capas": 1}},
+{"id": "cesar", "nombre": "Corte césar", "tipo": "corto", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.022, "volumen": 0.2, "forma": "abajo"}, "ladoD": {"largo": 0.022, "volumen": 0.2, "forma": "abajo"}, "coronilla": {"largo": 0.035, "volumen": 0.2, "forma": "adelante"}, "nuca": {"largo": 0.022, "volumen": 0.2, "forma": "abajo"}, "inferior": {"largo": 0.012, "volumen": 0.2, "forma": "abajo"}, "flequilloI": {"largo": 0.03, "volumen": 0.2, "forma": "adelante"}, "flequilloC": {"largo": 0.03, "volumen": 0.2, "forma": "adelante"}, "flequilloD": {"largo": 0.03, "volumen": 0.2, "forma": "adelante"}}, "capas": 1, "degrade": 0.4}},
+{"id": "pixie_lateral", "nombre": "Pixie con flequillo largo", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.05, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.05, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.08, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.04, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.02, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.14, "volumen": 0.3, "forma": "izquierda"}, "flequilloC": {"largo": 0.14, "volumen": 0.3, "forma": "izquierda"}, "flequilloD": {"largo": 0.1, "volumen": 0.3, "forma": "izquierda"}}, "raya": -0.6, "capas": 1, "puntas": {"curva": 0, "desfilado": 0.8}}},
+{"id": "pixie_rulos", "nombre": "Pixie con rulos", "tipo": "corto", "peinado": {"fibra": {"patron": 7}, "sectores": {"ladoI": {"largo": 0.05, "volumen": 0.5, "forma": "afuera"}, "ladoD": {"largo": 0.05, "volumen": 0.5, "forma": "afuera"}, "coronilla": {"largo": 0.055, "volumen": 0.5, "forma": "afuera"}, "nuca": {"largo": 0.04, "volumen": 0.5, "forma": "afuera"}, "inferior": {"largo": 0.02, "volumen": 0.5, "forma": "afuera"}, "flequilloI": {"largo": 0.075, "volumen": 0.5, "forma": "derecha"}, "flequilloC": {"largo": 0.075, "volumen": 0.5, "forma": "derecha"}, "flequilloD": {"largo": 0.075, "volumen": 0.5, "forma": "afuera"}}, "capas": 1, "degrade": 0.3}},
+{"id": "pixie_despuntado", "nombre": "Pixie despuntado", "tipo": "corto", "peinado": {"fibra": {"patron": 3, "frizz": 0.4}, "sectores": {"ladoI": {"largo": 0.055, "volumen": 0.75, "forma": "abajo"}, "ladoD": {"largo": 0.055, "volumen": 0.75, "forma": "abajo"}, "coronilla": {"largo": 0.075, "volumen": 0.75, "forma": "abajo"}, "nuca": {"largo": 0.055, "volumen": 0.75, "forma": "abajo"}, "inferior": {"largo": 0.03, "volumen": 0.75, "forma": "abajo"}, "flequilloI": {"largo": 0.05, "volumen": 0.75, "forma": "adelante"}, "flequilloC": {"largo": 0.05, "volumen": 0.75, "forma": "adelante"}, "flequilloD": {"largo": 0.05, "volumen": 0.75, "forma": "adelante"}}, "capas": 1, "puntas": {"curva": 0, "desfilado": 1}}},
+{"id": "tazon", "nombre": "Corte tazón", "tipo": "corto", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.07, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.07, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.075, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.05, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "flequilloI": {"largo": 0.06, "volumen": 0.4, "forma": "abajo"}, "flequilloC": {"largo": 0.06, "volumen": 0.4, "forma": "abajo"}, "flequilloD": {"largo": 0.06, "volumen": 0.4, "forma": "abajo"}}, "capas": 0, "puntas": {"curva": -0.4, "desfilado": 0.05}, "raya": 0}},
+{"id": "garcon", "nombre": "A la garçon", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.09, "volumen": 0.12, "forma": "abajo"}, "ladoD": {"largo": 0.09, "volumen": 0.12, "forma": "abajo"}, "coronilla": {"largo": 0.1, "volumen": 0.12, "forma": "abajo"}, "nuca": {"largo": 0.05, "volumen": 0.12, "forma": "abajo"}, "inferior": {"largo": 0.03, "volumen": 0.12, "forma": "abajo"}, "flequilloI": {"largo": 0.12, "volumen": 0.12, "forma": "derecha"}, "flequilloC": {"largo": 0.12, "volumen": 0.12, "forma": "derecha"}, "flequilloD": {"largo": 0.08, "volumen": 0.12, "forma": "derecha"}}, "raya": 0.7, "puntas": {"curva": -0.6, "desfilado": 0.1}, "capas": 0.3}},
+{"id": "plumas", "nombre": "Corto en plumas", "tipo": "corto", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.1, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.1, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.1, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.09, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.08, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.07, "volumen": 0.6, "forma": "izquierda"}, "flequilloC": {"largo": 0.07, "volumen": 0.6, "forma": "abajo"}, "flequilloD": {"largo": 0.07, "volumen": 0.6, "forma": "derecha"}}, "capas": 1, "puntas": {"curva": 0.6, "desfilado": 1}}},
+{"id": "cresta", "nombre": "Cresta punk", "tipo": "corto", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.1, "volumen": 0.9, "forma": "afuera"}, "ladoD": {"largo": 0.1, "volumen": 0.9, "forma": "afuera"}, "coronilla": {"largo": 0.1, "volumen": 0.9, "forma": "afuera"}, "nuca": {"largo": 0.1, "volumen": 0.9, "forma": "afuera"}, "inferior": {"largo": 0.1, "volumen": 0.9, "forma": "afuera"}, "flequilloI": {"largo": 0.11, "volumen": 0.9, "forma": "afuera"}, "flequilloC": {"largo": 0.11, "volumen": 0.9, "forma": "afuera"}, "flequilloD": {"largo": 0.11, "volumen": 0.9, "forma": "afuera"}}, "cresta": 0.018, "capas": 1}},
+{"id": "cresta_corta", "nombre": "Falsa cresta", "tipo": "corto", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.03, "volumen": 0.5, "forma": "afuera"}, "ladoD": {"largo": 0.03, "volumen": 0.5, "forma": "afuera"}, "coronilla": {"largo": 0.045, "volumen": 0.5, "forma": "afuera"}, "nuca": {"largo": 0.03, "volumen": 0.5, "forma": "afuera"}, "inferior": {"largo": 0.03, "volumen": 0.5, "forma": "afuera"}, "flequilloI": {"largo": 0.045, "volumen": 0.5, "forma": "afuera"}, "flequilloC": {"largo": 0.045, "volumen": 0.5, "forma": "afuera"}, "flequilloD": {"largo": 0.045, "volumen": 0.5, "forma": "afuera"}}, "cresta": 0.034, "capas": 1}},
+{"id": "cresta_larga", "nombre": "Cresta larga caída", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.004, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.004, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.3, "volumen": 0.3, "forma": "izquierda"}, "nuca": {"largo": 0.3, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.004, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.28, "volumen": 0.3, "forma": "izquierda"}, "flequilloC": {"largo": 0.28, "volumen": 0.3, "forma": "izquierda"}, "flequilloD": {"largo": 0.28, "volumen": 0.3, "forma": "izquierda"}}, "cresta": 0.03, "capas": 0.5}},
+{"id": "lado_rapado", "nombre": "Un lado rapado", "tipo": "corto", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.24, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.004, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.24, "volumen": 0.35, "forma": "izquierda"}, "nuca": {"largo": 0.24, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.24, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.2, "volumen": 0.35, "forma": "izquierda"}, "flequilloC": {"largo": 0.2, "volumen": 0.35, "forma": "izquierda"}, "flequilloD": {"largo": 0.004, "volumen": 0.35, "forma": "izquierda"}}, "raya": -0.8, "capas": 0.5}},
+{"id": "nuca_rapada", "nombre": "Bob con nuca rapada", "tipo": "corto", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.13, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.13, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.13, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0.09, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.004, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.11, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.11, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.11, "volumen": 0.35, "forma": "cortina"}}, "raya": 0.4, "puntas": {"curva": -0.5, "desfilado": 0.2}, "capas": 0.1}},
+{"id": "rulos_degrade", "nombre": "Rulos con degradé", "tipo": "corto", "peinado": {"fibra": {"patron": 7}, "sectores": {"ladoI": {"largo": 0.03, "volumen": 0.4, "forma": "afuera"}, "ladoD": {"largo": 0.03, "volumen": 0.4, "forma": "afuera"}, "coronilla": {"largo": 0.06, "volumen": 0.4, "forma": "afuera"}, "nuca": {"largo": 0.03, "volumen": 0.4, "forma": "afuera"}, "inferior": {"largo": 0.008, "volumen": 0.4, "forma": "afuera"}, "flequilloI": {"largo": 0.08, "volumen": 0.4, "forma": "adelante"}, "flequilloC": {"largo": 0.08, "volumen": 0.4, "forma": "adelante"}, "flequilloD": {"largo": 0.08, "volumen": 0.4, "forma": "adelante"}}, "degrade": 0.95, "capas": 1}},
+{"id": "escalado_80", "nombre": "Escalado de los 80", "tipo": "corto", "peinado": {"fibra": {"patron": 3, "frizz": 0.3}, "sectores": {"ladoI": {"largo": 0.15, "volumen": 0.9, "forma": "abajo"}, "ladoD": {"largo": 0.15, "volumen": 0.9, "forma": "abajo"}, "coronilla": {"largo": 0.1, "volumen": 0.9, "forma": "abajo"}, "nuca": {"largo": 0.2, "volumen": 0.9, "forma": "abajo"}, "inferior": {"largo": 0.2, "volumen": 0.9, "forma": "abajo"}, "flequilloI": {"largo": 0.07, "volumen": 0.9, "forma": "atras"}, "flequilloC": {"largo": 0.07, "volumen": 0.9, "forma": "atras"}, "flequilloD": {"largo": 0.07, "volumen": 0.9, "forma": "atras"}}, "capas": 1, "puntas": {"curva": 0.7, "desfilado": 0.9}}},
+{"id": "carre", "nombre": "Carré recto", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.155, "volumen": 0.22, "forma": "abajo"}, "ladoD": {"largo": 0.155, "volumen": 0.22, "forma": "abajo"}, "coronilla": {"largo": 0.155, "volumen": 0.22, "forma": "abajo"}, "nuca": {"largo": 0.155, "volumen": 0.22, "forma": "abajo"}, "inferior": {"largo": 0.155, "volumen": 0.22, "forma": "abajo"}, "flequilloI": {"largo": 0.15, "volumen": 0.22, "forma": "cortina"}, "flequilloC": {"largo": 0.15, "volumen": 0.22, "forma": "cortina"}, "flequilloD": {"largo": 0.15, "volumen": 0.22, "forma": "cortina"}}, "raya": 0, "capas": 0, "puntas": {"curva": 0, "desfilado": 0.02}}},
+{"id": "carre_flequillo_recto", "nombre": "Carré con flequillo recto", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.15, "volumen": 0.25, "forma": "abajo"}, "ladoD": {"largo": 0.15, "volumen": 0.25, "forma": "abajo"}, "coronilla": {"largo": 0.15, "volumen": 0.25, "forma": "abajo"}, "nuca": {"largo": 0.15, "volumen": 0.25, "forma": "abajo"}, "inferior": {"largo": 0.15, "volumen": 0.25, "forma": "abajo"}, "flequilloI": {"largo": 0.07, "volumen": 0.25, "forma": "abajo"}, "flequilloC": {"largo": 0.07, "volumen": 0.25, "forma": "abajo"}, "flequilloD": {"largo": 0.07, "volumen": 0.25, "forma": "abajo"}}, "raya": 0, "capas": 0, "puntas": {"curva": -0.2, "desfilado": 0.02}}},
+{"id": "bob_frances", "nombre": "Bob francés", "tipo": "lacio", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.085, "volumen": 0.55, "forma": "abajo"}, "ladoD": {"largo": 0.085, "volumen": 0.55, "forma": "abajo"}, "coronilla": {"largo": 0.085, "volumen": 0.55, "forma": "abajo"}, "nuca": {"largo": 0.08, "volumen": 0.55, "forma": "abajo"}, "inferior": {"largo": 0.07, "volumen": 0.55, "forma": "abajo"}, "flequilloI": {"largo": 0.05, "volumen": 0.55, "forma": "abajo"}, "flequilloC": {"largo": 0.05, "volumen": 0.55, "forma": "abajo"}, "flequilloD": {"largo": 0.05, "volumen": 0.55, "forma": "abajo"}}, "raya": 0, "capas": 0.2, "puntas": {"curva": -0.8, "desfilado": 0.3}}},
+{"id": "bob_invertido", "nombre": "Bob invertido", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.17, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.17, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.13, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0.1, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.09, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.17, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.17, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.17, "volumen": 0.35, "forma": "cortina"}}, "raya": 0.4, "capas": 0.1, "puntas": {"curva": -0.3, "desfilado": 0.1}}},
+{"id": "bob_lateral", "nombre": "Bob con raya profunda", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.14, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.14, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.14, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.14, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.14, "volumen": 0.4, "forma": "abajo"}, "flequilloI": {"largo": 0.15, "volumen": 0.4, "forma": "izquierda"}, "flequilloC": {"largo": 0.15, "volumen": 0.4, "forma": "izquierda"}, "flequilloD": {"largo": 0.12, "volumen": 0.4, "forma": "izquierda"}}, "raya": -0.9, "capas": 0.1, "puntas": {"curva": -0.5, "desfilado": 0.2}}},
+{"id": "lob", "nombre": "Bob largo", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.23, "volumen": 0.25, "forma": "abajo"}, "ladoD": {"largo": 0.23, "volumen": 0.25, "forma": "abajo"}, "coronilla": {"largo": 0.23, "volumen": 0.25, "forma": "abajo"}, "nuca": {"largo": 0.23, "volumen": 0.25, "forma": "abajo"}, "inferior": {"largo": 0.23, "volumen": 0.25, "forma": "abajo"}, "flequilloI": {"largo": 0.21, "volumen": 0.25, "forma": "cortina"}, "flequilloC": {"largo": 0.21, "volumen": 0.25, "forma": "cortina"}, "flequilloD": {"largo": 0.21, "volumen": 0.25, "forma": "cortina"}}, "raya": 0, "capas": 0.05, "puntas": {"curva": 0, "desfilado": 0.15}}},
+{"id": "lob_flequillo", "nombre": "Bob largo con flequillo", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.24, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.24, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.24, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.24, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.24, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloC": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloD": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}}, "raya": 0, "capas": 0.25, "puntas": {"curva": -0.4, "desfilado": 0.4}}},
+{"id": "lacio_flequillo", "nombre": "Lacio con flequillo recto", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.46, "volumen": 0.25, "forma": "abajo"}, "ladoD": {"largo": 0.46, "volumen": 0.25, "forma": "abajo"}, "coronilla": {"largo": 0.46, "volumen": 0.25, "forma": "abajo"}, "nuca": {"largo": 0.46, "volumen": 0.25, "forma": "abajo"}, "inferior": {"largo": 0.46, "volumen": 0.25, "forma": "abajo"}, "flequilloI": {"largo": 0.068, "volumen": 0.25, "forma": "abajo"}, "flequilloC": {"largo": 0.068, "volumen": 0.25, "forma": "abajo"}, "flequilloD": {"largo": 0.068, "volumen": 0.25, "forma": "abajo"}}, "raya": 0, "capas": 0, "puntas": {"curva": 0, "desfilado": 0.05}}},
+{"id": "hime", "nombre": "Hime", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.14, "volumen": 0.22, "forma": "abajo"}, "ladoD": {"largo": 0.14, "volumen": 0.22, "forma": "abajo"}, "coronilla": {"largo": 0.62, "volumen": 0.22, "forma": "abajo"}, "nuca": {"largo": 0.62, "volumen": 0.22, "forma": "abajo"}, "inferior": {"largo": 0.62, "volumen": 0.22, "forma": "abajo"}, "flequilloI": {"largo": 0.066, "volumen": 0.22, "forma": "abajo"}, "flequilloC": {"largo": 0.066, "volumen": 0.22, "forma": "abajo"}, "flequilloD": {"largo": 0.066, "volumen": 0.22, "forma": "abajo"}}, "raya": 0, "capas": 0, "puntas": {"curva": 0, "desfilado": 0.02}}},
+{"id": "lacio_cintura", "nombre": "Lacio a la cintura", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.6, "volumen": 0.2, "forma": "abajo"}, "ladoD": {"largo": 0.6, "volumen": 0.2, "forma": "abajo"}, "coronilla": {"largo": 0.6, "volumen": 0.2, "forma": "abajo"}, "nuca": {"largo": 0.6, "volumen": 0.2, "forma": "abajo"}, "inferior": {"largo": 0.6, "volumen": 0.2, "forma": "abajo"}, "flequilloI": {"largo": 0.55, "volumen": 0.2, "forma": "cortina"}, "flequilloC": {"largo": 0.55, "volumen": 0.2, "forma": "cortina"}, "flequilloD": {"largo": 0.55, "volumen": 0.2, "forma": "cortina"}}, "raya": 0, "capas": 0, "puntas": {"curva": 0, "desfilado": 0.12}}},
+{"id": "lacio_cadera", "nombre": "Lacio a la cadera", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.82, "volumen": 0.25, "forma": "abajo"}, "ladoD": {"largo": 0.82, "volumen": 0.25, "forma": "abajo"}, "coronilla": {"largo": 0.82, "volumen": 0.25, "forma": "abajo"}, "nuca": {"largo": 0.82, "volumen": 0.25, "forma": "abajo"}, "inferior": {"largo": 0.82, "volumen": 0.25, "forma": "abajo"}, "flequilloI": {"largo": 0.6, "volumen": 0.25, "forma": "cortina"}, "flequilloC": {"largo": 0.6, "volumen": 0.25, "forma": "cortina"}, "flequilloD": {"largo": 0.6, "volumen": 0.25, "forma": "cortina"}}, "raya": 0.5, "capas": 0.15, "puntas": {"curva": 0, "desfilado": 0.4}}},
+{"id": "lacio_rodilla", "nombre": "Lacio a las rodillas", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 1.18, "volumen": 0.2, "forma": "abajo"}, "ladoD": {"largo": 1.18, "volumen": 0.2, "forma": "abajo"}, "coronilla": {"largo": 1.18, "volumen": 0.2, "forma": "abajo"}, "nuca": {"largo": 1.18, "volumen": 0.2, "forma": "abajo"}, "inferior": {"largo": 1.18, "volumen": 0.2, "forma": "abajo"}, "flequilloI": {"largo": 0.07, "volumen": 0.2, "forma": "abajo"}, "flequilloC": {"largo": 0.07, "volumen": 0.2, "forma": "abajo"}, "flequilloD": {"largo": 0.07, "volumen": 0.2, "forma": "abajo"}}, "raya": 0, "capas": 0, "puntas": {"curva": 0, "desfilado": 0.1}}},
+{"id": "lacio_piso", "nombre": "Lacio hasta el piso", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 1.62, "volumen": 0.25, "forma": "abajo"}, "ladoD": {"largo": 1.62, "volumen": 0.25, "forma": "abajo"}, "coronilla": {"largo": 1.62, "volumen": 0.25, "forma": "abajo"}, "nuca": {"largo": 1.62, "volumen": 0.25, "forma": "abajo"}, "inferior": {"largo": 1.62, "volumen": 0.25, "forma": "abajo"}, "flequilloI": {"largo": 0.65, "volumen": 0.25, "forma": "cortina"}, "flequilloC": {"largo": 0.65, "volumen": 0.25, "forma": "cortina"}, "flequilloD": {"largo": 0.65, "volumen": 0.25, "forma": "cortina"}}, "raya": 0, "capas": 0.05, "puntas": {"curva": 0, "desfilado": 0.3}}},
+{"id": "flequillo_cortina", "nombre": "Flequillo cortina", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.13, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.13, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.13, "volumen": 0.35, "forma": "cortina"}}, "raya": 0, "capas": 0.4, "puntas": {"curva": -0.3, "desfilado": 0.6}}},
+{"id": "flequillo_costado", "nombre": "Flequillo al costado", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.38, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.38, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.38, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.38, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.38, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.14, "volumen": 0.3, "forma": "derecha"}, "flequilloC": {"largo": 0.13, "volumen": 0.3, "forma": "derecha"}, "flequilloD": {"largo": 0.1, "volumen": 0.3, "forma": "derecha"}}, "raya": 0.6, "capas": 0.3}},
+{"id": "micro_flequillo", "nombre": "Microflequillo", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.2, "volumen": 0.2, "forma": "abajo"}, "ladoD": {"largo": 0.2, "volumen": 0.2, "forma": "abajo"}, "coronilla": {"largo": 0.2, "volumen": 0.2, "forma": "abajo"}, "nuca": {"largo": 0.2, "volumen": 0.2, "forma": "abajo"}, "inferior": {"largo": 0.2, "volumen": 0.2, "forma": "abajo"}, "flequilloI": {"largo": 0.036, "volumen": 0.2, "forma": "abajo"}, "flequilloC": {"largo": 0.036, "volumen": 0.2, "forma": "abajo"}, "flequilloD": {"largo": 0.036, "volumen": 0.2, "forma": "abajo"}}, "raya": 0, "capas": 0, "puntas": {"curva": -0.3, "desfilado": 0.02}}},
+{"id": "flequillo_largo", "nombre": "Flequillo sobre los ojos", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.34, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.34, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.34, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.34, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.34, "volumen": 0.4, "forma": "abajo"}, "flequilloI": {"largo": 0.082, "volumen": 0.4, "forma": "abajo"}, "flequilloC": {"largo": 0.082, "volumen": 0.4, "forma": "abajo"}, "flequilloD": {"largo": 0.082, "volumen": 0.4, "forma": "abajo"}}, "raya": 0, "capas": 0.7, "puntas": {"curva": 0, "desfilado": 0.9}}},
+{"id": "shag", "nombre": "Shag", "tipo": "lacio", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.27, "volumen": 0.7, "forma": "abajo"}, "ladoD": {"largo": 0.27, "volumen": 0.7, "forma": "abajo"}, "coronilla": {"largo": 0.16, "volumen": 0.7, "forma": "abajo"}, "nuca": {"largo": 0.28, "volumen": 0.7, "forma": "abajo"}, "inferior": {"largo": 0.27, "volumen": 0.7, "forma": "abajo"}, "flequilloI": {"largo": 0.08, "volumen": 0.7, "forma": "abajo"}, "flequilloC": {"largo": 0.08, "volumen": 0.7, "forma": "abajo"}, "flequilloD": {"largo": 0.08, "volumen": 0.7, "forma": "abajo"}}, "raya": 0, "capas": 1, "puntas": {"curva": 0.35, "desfilado": 1}}},
+{"id": "mullet", "nombre": "Mullet", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.08, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 0.08, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 0.13, "volumen": 0.5, "forma": "abajo"}, "nuca": {"largo": 0.3, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.3, "volumen": 0.5, "forma": "abajo"}, "flequilloI": {"largo": 0.07, "volumen": 0.5, "forma": "abajo"}, "flequilloC": {"largo": 0.07, "volumen": 0.5, "forma": "abajo"}, "flequilloD": {"largo": 0.07, "volumen": 0.5, "forma": "abajo"}}, "raya": 0, "capas": 1, "puntas": {"curva": 0.3, "desfilado": 0.9}}},
+{"id": "puntas_adentro", "nombre": "Paje", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.2, "volumen": 0.45, "forma": "abajo"}, "ladoD": {"largo": 0.2, "volumen": 0.45, "forma": "abajo"}, "coronilla": {"largo": 0.2, "volumen": 0.45, "forma": "abajo"}, "nuca": {"largo": 0.2, "volumen": 0.45, "forma": "abajo"}, "inferior": {"largo": 0.2, "volumen": 0.45, "forma": "abajo"}, "flequilloI": {"largo": 0.066, "volumen": 0.45, "forma": "abajo"}, "flequilloC": {"largo": 0.066, "volumen": 0.45, "forma": "abajo"}, "flequilloD": {"largo": 0.066, "volumen": 0.45, "forma": "abajo"}}, "raya": 0, "capas": 0, "puntas": {"curva": -1, "desfilado": 0.05}}},
+{"id": "puntas_afuera", "nombre": "Puntas para afuera", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.2, "volumen": 0.7, "forma": "abajo"}, "ladoD": {"largo": 0.2, "volumen": 0.7, "forma": "abajo"}, "coronilla": {"largo": 0.2, "volumen": 0.7, "forma": "abajo"}, "nuca": {"largo": 0.2, "volumen": 0.7, "forma": "abajo"}, "inferior": {"largo": 0.2, "volumen": 0.7, "forma": "abajo"}, "flequilloI": {"largo": 0.18, "volumen": 0.7, "forma": "cortina"}, "flequilloC": {"largo": 0.18, "volumen": 0.7, "forma": "cortina"}, "flequilloD": {"largo": 0.18, "volumen": 0.7, "forma": "cortina"}}, "raya": 0.3, "capas": 0.1, "puntas": {"curva": 1, "desfilado": 0.1}}},
+{"id": "emo", "nombre": "Emo", "tipo": "lacio", "peinado": {"fibra": {"patron": 0}, "sectores": {"ladoI": {"largo": 0.25, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 0.25, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 0.12, "volumen": 0.5, "forma": "abajo"}, "nuca": {"largo": 0.3, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.25, "volumen": 0.5, "forma": "abajo"}, "flequilloI": {"largo": 0.15, "volumen": 0.5, "forma": "izquierda"}, "flequilloC": {"largo": 0.15, "volumen": 0.5, "forma": "izquierda"}, "flequilloD": {"largo": 0.13, "volumen": 0.5, "forma": "izquierda"}}, "raya": -0.9, "capas": 1, "puntas": {"curva": 0, "desfilado": 1}}},
+{"id": "largo_en_v", "nombre": "Capas largas", "tipo": "lacio", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.42, "volumen": 0.45, "forma": "abajo"}, "ladoD": {"largo": 0.42, "volumen": 0.45, "forma": "abajo"}, "coronilla": {"largo": 0.6, "volumen": 0.45, "forma": "abajo"}, "nuca": {"largo": 0.66, "volumen": 0.45, "forma": "abajo"}, "inferior": {"largo": 0.6, "volumen": 0.45, "forma": "abajo"}, "flequilloI": {"largo": 0.24, "volumen": 0.45, "forma": "cortina"}, "flequilloC": {"largo": 0.24, "volumen": 0.45, "forma": "cortina"}, "flequilloD": {"largo": 0.24, "volumen": 0.45, "forma": "cortina"}}, "raya": 0.2, "capas": 0.75, "puntas": {"curva": -0.2, "desfilado": 0.8}}},
+{"id": "ondas_hombro", "nombre": "Ondas al hombro", "tipo": "ondulado", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.24, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 0.24, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 0.24, "volumen": 0.5, "forma": "abajo"}, "nuca": {"largo": 0.24, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.24, "volumen": 0.5, "forma": "abajo"}, "flequilloI": {"largo": 0.2, "volumen": 0.5, "forma": "cortina"}, "flequilloC": {"largo": 0.2, "volumen": 0.5, "forma": "cortina"}, "flequilloD": {"largo": 0.2, "volumen": 0.5, "forma": "cortina"}}, "raya": 0.3, "capas": 0.3}},
+{"id": "ondas_cintura", "nombre": "Ondas a la cintura", "tipo": "ondulado", "peinado": {"fibra": {"patron": 4}, "sectores": {"ladoI": {"largo": 0.6, "volumen": 0.45, "forma": "abajo"}, "ladoD": {"largo": 0.6, "volumen": 0.45, "forma": "abajo"}, "coronilla": {"largo": 0.6, "volumen": 0.45, "forma": "abajo"}, "nuca": {"largo": 0.6, "volumen": 0.45, "forma": "abajo"}, "inferior": {"largo": 0.6, "volumen": 0.45, "forma": "abajo"}, "flequilloI": {"largo": 0.5, "volumen": 0.45, "forma": "cortina"}, "flequilloC": {"largo": 0.5, "volumen": 0.45, "forma": "cortina"}, "flequilloD": {"largo": 0.5, "volumen": 0.45, "forma": "cortina"}}, "raya": 0, "capas": 0.35}},
+{"id": "ondas_agua", "nombre": "Ondas al agua", "tipo": "ondulado", "peinado": {"fibra": {"patron": 3, "brillo": 0.9, "frizz": 0}, "sectores": {"ladoI": {"largo": 0.24, "volumen": 0.2, "forma": "abajo"}, "ladoD": {"largo": 0.24, "volumen": 0.2, "forma": "abajo"}, "coronilla": {"largo": 0.24, "volumen": 0.2, "forma": "abajo"}, "nuca": {"largo": 0.24, "volumen": 0.2, "forma": "abajo"}, "inferior": {"largo": 0.24, "volumen": 0.2, "forma": "abajo"}, "flequilloI": {"largo": 0.22, "volumen": 0.2, "forma": "izquierda"}, "flequilloC": {"largo": 0.22, "volumen": 0.2, "forma": "izquierda"}, "flequilloD": {"largo": 0.18, "volumen": 0.2, "forma": "izquierda"}}, "raya": -0.95, "capas": 0, "puntas": {"curva": -0.6, "desfilado": 0.05}}},
+{"id": "ondas_agua_largas", "nombre": "Ondas de alfombra roja", "tipo": "ondulado", "peinado": {"fibra": {"patron": 3, "brillo": 0.9, "frizz": 0}, "sectores": {"ladoI": {"largo": 0.44, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.44, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.44, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.44, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.44, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.4, "volumen": 0.3, "forma": "izquierda"}, "flequilloC": {"largo": 0.4, "volumen": 0.3, "forma": "izquierda"}, "flequilloD": {"largo": 0.3, "volumen": 0.3, "forma": "izquierda"}}, "raya": -0.8, "capas": 0.1, "puntas": {"curva": -0.4, "desfilado": 0.1}}},
+{"id": "shag_ondulado", "nombre": "Shag ondulado", "tipo": "ondulado", "peinado": {"fibra": {"patron": 4, "frizz": 0.3}, "sectores": {"ladoI": {"largo": 0.3, "volumen": 0.8, "forma": "abajo"}, "ladoD": {"largo": 0.3, "volumen": 0.8, "forma": "abajo"}, "coronilla": {"largo": 0.18, "volumen": 0.8, "forma": "abajo"}, "nuca": {"largo": 0.32, "volumen": 0.8, "forma": "abajo"}, "inferior": {"largo": 0.3, "volumen": 0.8, "forma": "abajo"}, "flequilloI": {"largo": 0.1, "volumen": 0.8, "forma": "cortina"}, "flequilloC": {"largo": 0.1, "volumen": 0.8, "forma": "cortina"}, "flequilloD": {"largo": 0.1, "volumen": 0.8, "forma": "cortina"}}, "raya": 0, "capas": 1, "puntas": {"curva": 0.2, "desfilado": 0.9}}},
+{"id": "mullet_ondulado", "nombre": "Mullet ondulado", "tipo": "ondulado", "peinado": {"fibra": {"patron": 5}, "sectores": {"ladoI": {"largo": 0.11, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.11, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.14, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.33, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.33, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.08, "volumen": 0.6, "forma": "abajo"}, "flequilloC": {"largo": 0.08, "volumen": 0.6, "forma": "abajo"}, "flequilloD": {"largo": 0.08, "volumen": 0.6, "forma": "abajo"}}, "raya": 0, "capas": 1, "puntas": {"curva": 0, "desfilado": 0.9}}},
+{"id": "bob_ondas_flequillo", "nombre": "Bob ondulado con flequillo", "tipo": "ondulado", "peinado": {"fibra": {"patron": 4}, "sectores": {"ladoI": {"largo": 0.15, "volumen": 0.55, "forma": "abajo"}, "ladoD": {"largo": 0.15, "volumen": 0.55, "forma": "abajo"}, "coronilla": {"largo": 0.15, "volumen": 0.55, "forma": "abajo"}, "nuca": {"largo": 0.15, "volumen": 0.55, "forma": "abajo"}, "inferior": {"largo": 0.15, "volumen": 0.55, "forma": "abajo"}, "flequilloI": {"largo": 0.062, "volumen": 0.55, "forma": "abajo"}, "flequilloC": {"largo": 0.062, "volumen": 0.55, "forma": "abajo"}, "flequilloD": {"largo": 0.062, "volumen": 0.55, "forma": "abajo"}}, "raya": 0, "capas": 0.3}},
+{"id": "ondas_flequillo_costado", "nombre": "Ondas con flequillo al costado", "tipo": "ondulado", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.5, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.5, "forma": "abajo"}, "flequilloI": {"largo": 0.12, "volumen": 0.5, "forma": "izquierda"}, "flequilloC": {"largo": 0.14, "volumen": 0.5, "forma": "izquierda"}, "flequilloD": {"largo": 0.14, "volumen": 0.5, "forma": "izquierda"}}, "raya": -0.6, "capas": 0.4}},
+{"id": "melena_80", "nombre": "Melena de los 80", "tipo": "ondulado", "peinado": {"fibra": {"patron": 5, "frizz": 0.6, "densidad": 0.75}, "sectores": {"ladoI": {"largo": 0.32, "volumen": 1, "forma": "abajo"}, "ladoD": {"largo": 0.32, "volumen": 1, "forma": "abajo"}, "coronilla": {"largo": 0.2, "volumen": 1, "forma": "abajo"}, "nuca": {"largo": 0.32, "volumen": 1, "forma": "abajo"}, "inferior": {"largo": 0.32, "volumen": 1, "forma": "abajo"}, "flequilloI": {"largo": 0.1, "volumen": 1, "forma": "atras"}, "flequilloC": {"largo": 0.1, "volumen": 1, "forma": "atras"}, "flequilloD": {"largo": 0.1, "volumen": 1, "forma": "atras"}}, "raya": 0.3, "capas": 1}},
+{"id": "melena_70", "nombre": "Melena de los 70", "tipo": "ondulado", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.34, "volumen": 0.7, "forma": "abajo"}, "ladoD": {"largo": 0.34, "volumen": 0.7, "forma": "abajo"}, "coronilla": {"largo": 0.24, "volumen": 0.7, "forma": "abajo"}, "nuca": {"largo": 0.34, "volumen": 0.7, "forma": "abajo"}, "inferior": {"largo": 0.34, "volumen": 0.7, "forma": "abajo"}, "flequilloI": {"largo": 0.17, "volumen": 0.7, "forma": "cortina"}, "flequilloC": {"largo": 0.17, "volumen": 0.7, "forma": "cortina"}, "flequilloD": {"largo": 0.17, "volumen": 0.7, "forma": "cortina"}}, "raya": 0, "capas": 0.8, "puntas": {"curva": 1, "desfilado": 0.6}}},
+{"id": "mariposa", "nombre": "Corte mariposa", "tipo": "ondulado", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.3, "volumen": 0.7, "forma": "abajo"}, "ladoD": {"largo": 0.3, "volumen": 0.7, "forma": "abajo"}, "coronilla": {"largo": 0.32, "volumen": 0.7, "forma": "abajo"}, "nuca": {"largo": 0.55, "volumen": 0.7, "forma": "abajo"}, "inferior": {"largo": 0.5, "volumen": 0.7, "forma": "abajo"}, "flequilloI": {"largo": 0.17, "volumen": 0.7, "forma": "cortina"}, "flequilloC": {"largo": 0.17, "volumen": 0.7, "forma": "cortina"}, "flequilloD": {"largo": 0.17, "volumen": 0.7, "forma": "cortina"}}, "raya": 0, "capas": 0.9, "puntas": {"curva": -0.4, "desfilado": 0.7}}},
+{"id": "ondas_cadera", "nombre": "Ondas a la cadera", "tipo": "ondulado", "peinado": {"fibra": {"patron": 4}, "sectores": {"ladoI": {"largo": 0.84, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 0.84, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 0.84, "volumen": 0.5, "forma": "abajo"}, "nuca": {"largo": 0.84, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.84, "volumen": 0.5, "forma": "abajo"}, "flequilloI": {"largo": 0.62, "volumen": 0.5, "forma": "cortina"}, "flequilloC": {"largo": 0.62, "volumen": 0.5, "forma": "cortina"}, "flequilloD": {"largo": 0.62, "volumen": 0.5, "forma": "cortina"}}, "raya": 0.4, "capas": 0.3}},
+{"id": "sirena", "nombre": "Sirena hasta las rodillas", "tipo": "ondulado", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 1.2, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 1.2, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 1.2, "volumen": 0.5, "forma": "abajo"}, "nuca": {"largo": 1.2, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 1.2, "volumen": 0.5, "forma": "abajo"}, "flequilloI": {"largo": 0.66, "volumen": 0.5, "forma": "cortina"}, "flequilloC": {"largo": 0.66, "volumen": 0.5, "forma": "cortina"}, "flequilloD": {"largo": 0.66, "volumen": 0.5, "forma": "cortina"}}, "raya": 0, "capas": 0.3}},
+{"id": "ondas_asimetricas", "nombre": "Ondas de un solo lado", "tipo": "ondulado", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.45, "volumen": 0.45, "forma": "abajo"}, "ladoD": {"largo": 0.12, "volumen": 0.45, "forma": "abajo"}, "coronilla": {"largo": 0.42, "volumen": 0.45, "forma": "izquierda"}, "nuca": {"largo": 0.45, "volumen": 0.45, "forma": "abajo"}, "inferior": {"largo": 0.45, "volumen": 0.45, "forma": "abajo"}, "flequilloI": {"largo": 0.36, "volumen": 0.45, "forma": "izquierda"}, "flequilloC": {"largo": 0.3, "volumen": 0.45, "forma": "izquierda"}, "flequilloD": {"largo": 0.12, "volumen": 0.45, "forma": "izquierda"}}, "raya": -0.9, "capas": 0.3}},
+{"id": "rulos_flequillo", "nombre": "Rulos con flequillo", "tipo": "rizado", "peinado": {"fibra": {"patron": 7, "densidad": 0.6}, "sectores": {"ladoI": {"largo": 0.27, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.27, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.27, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.27, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.27, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.065, "volumen": 0.6, "forma": "abajo"}, "flequilloC": {"largo": 0.065, "volumen": 0.6, "forma": "abajo"}, "flequilloD": {"largo": 0.065, "volumen": 0.6, "forma": "abajo"}}, "raya": 0, "capas": 0.7}},
+{"id": "rulos_bob", "nombre": "Bob con rulos", "tipo": "rizado", "peinado": {"fibra": {"patron": 7}, "sectores": {"ladoI": {"largo": 0.13, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.13, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.13, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.13, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.13, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.12, "volumen": 0.6, "forma": "cortina"}, "flequilloC": {"largo": 0.12, "volumen": 0.6, "forma": "cortina"}, "flequilloD": {"largo": 0.12, "volumen": 0.6, "forma": "cortina"}}, "raya": 0.4, "capas": 0.5}},
+{"id": "rulos_bob_flequillo", "nombre": "Bob con rulos y flequillo", "tipo": "rizado", "peinado": {"fibra": {"patron": 6}, "sectores": {"ladoI": {"largo": 0.12, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.12, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.12, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.12, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.12, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.055, "volumen": 0.6, "forma": "abajo"}, "flequilloC": {"largo": 0.055, "volumen": 0.6, "forma": "abajo"}, "flequilloD": {"largo": 0.055, "volumen": 0.6, "forma": "abajo"}}, "raya": 0, "capas": 0.6}},
+{"id": "rulos_cintura", "nombre": "Rulos a la cintura", "tipo": "rizado", "peinado": {"fibra": {"patron": 6, "densidad": 0.6}, "sectores": {"ladoI": {"largo": 0.6, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.6, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.6, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.6, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.6, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.42, "volumen": 0.6, "forma": "cortina"}, "flequilloC": {"largo": 0.42, "volumen": 0.6, "forma": "cortina"}, "flequilloD": {"largo": 0.42, "volumen": 0.6, "forma": "cortina"}}, "raya": 0, "capas": 0.5}},
+{"id": "rulos_volumen", "nombre": "Rulos con mucho volumen", "tipo": "rizado", "peinado": {"fibra": {"patron": 8, "densidad": 0.8, "frizz": 0.3}, "sectores": {"ladoI": {"largo": 0.28, "volumen": 1, "forma": "abajo"}, "ladoD": {"largo": 0.28, "volumen": 1, "forma": "abajo"}, "coronilla": {"largo": 0.2, "volumen": 1, "forma": "abajo"}, "nuca": {"largo": 0.28, "volumen": 1, "forma": "abajo"}, "inferior": {"largo": 0.28, "volumen": 1, "forma": "abajo"}, "flequilloI": {"largo": 0.2, "volumen": 1, "forma": "cortina"}, "flequilloC": {"largo": 0.2, "volumen": 1, "forma": "cortina"}, "flequilloD": {"largo": 0.2, "volumen": 1, "forma": "cortina"}}, "raya": 0.2, "capas": 1}},
+{"id": "rulos_lado_rapado", "nombre": "Rulos con un lado rapado", "tipo": "rizado", "peinado": {"fibra": {"patron": 7}, "sectores": {"ladoI": {"largo": 0.24, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.004, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.24, "volumen": 0.6, "forma": "izquierda"}, "nuca": {"largo": 0.24, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.24, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.2, "volumen": 0.6, "forma": "izquierda"}, "flequilloC": {"largo": 0.2, "volumen": 0.6, "forma": "izquierda"}, "flequilloD": {"largo": 0.004, "volumen": 0.6, "forma": "izquierda"}}, "raya": -0.8, "capas": 0.7}},
+{"id": "rulos_shag", "nombre": "Shag con rulos", "tipo": "rizado", "peinado": {"fibra": {"patron": 8}, "sectores": {"ladoI": {"largo": 0.15, "volumen": 1, "forma": "abajo"}, "ladoD": {"largo": 0.15, "volumen": 1, "forma": "abajo"}, "coronilla": {"largo": 0.12, "volumen": 1, "forma": "abajo"}, "nuca": {"largo": 0.3, "volumen": 1, "forma": "abajo"}, "inferior": {"largo": 0.15, "volumen": 1, "forma": "abajo"}, "flequilloI": {"largo": 0.09, "volumen": 1, "forma": "cortina"}, "flequilloC": {"largo": 0.09, "volumen": 1, "forma": "cortina"}, "flequilloD": {"largo": 0.09, "volumen": 1, "forma": "cortina"}}, "raya": 0, "capas": 1, "puntas": {"curva": 0, "desfilado": 0.9}}},
+{"id": "rulos_mullet", "nombre": "Mullet con rulos", "tipo": "rizado", "peinado": {"fibra": {"patron": 7}, "sectores": {"ladoI": {"largo": 0.07, "volumen": 0.5, "forma": "afuera"}, "ladoD": {"largo": 0.07, "volumen": 0.5, "forma": "afuera"}, "coronilla": {"largo": 0.055, "volumen": 0.5, "forma": "afuera"}, "nuca": {"largo": 0.3, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.3, "volumen": 0.5, "forma": "abajo"}, "flequilloI": {"largo": 0.065, "volumen": 0.5, "forma": "adelante"}, "flequilloC": {"largo": 0.065, "volumen": 0.5, "forma": "adelante"}, "flequilloD": {"largo": 0.065, "volumen": 0.5, "forma": "adelante"}}, "capas": 1, "degrade": 0}},
+{"id": "rulos_cadera", "nombre": "Rulos a la cadera", "tipo": "rizado", "peinado": {"fibra": {"patron": 7, "densidad": 0.6}, "sectores": {"ladoI": {"largo": 0.85, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.85, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.85, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.85, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.85, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.5, "volumen": 0.6, "forma": "cortina"}, "flequilloC": {"largo": 0.5, "volumen": 0.6, "forma": "cortina"}, "flequilloD": {"largo": 0.5, "volumen": 0.6, "forma": "cortina"}}, "raya": 0.3, "capas": 0.5}},
+{"id": "tirabuzones", "nombre": "Tirabuzones", "tipo": "rizado", "peinado": {"fibra": {"patron": 6, "frizz": 0, "grosor": 0.9, "densidad": 0.3}, "sectores": {"ladoI": {"largo": 0.36, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.36, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.36, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.36, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.36, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.3, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.3, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.3, "volumen": 0.3, "forma": "cortina"}}, "raya": 0, "capas": 0.1}},
+{"id": "afro_corto", "nombre": "Afro corto", "tipo": "afro", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.035, "volumen": 0.6, "forma": "afuera"}, "ladoD": {"largo": 0.035, "volumen": 0.6, "forma": "afuera"}, "coronilla": {"largo": 0.035, "volumen": 0.6, "forma": "afuera"}, "nuca": {"largo": 0.035, "volumen": 0.6, "forma": "afuera"}, "inferior": {"largo": 0.035, "volumen": 0.6, "forma": "afuera"}, "flequilloI": {"largo": 0.035, "volumen": 0.6, "forma": "afuera"}, "flequilloC": {"largo": 0.035, "volumen": 0.6, "forma": "afuera"}, "flequilloD": {"largo": 0.035, "volumen": 0.6, "forma": "afuera"}}, "capas": 1}},
+{"id": "afro_grande", "nombre": "Afro grande", "tipo": "afro", "peinado": {"fibra": {"patron": 11, "densidad": 0.8, "frizz": 0.5}, "sectores": {"ladoI": {"largo": 0.18, "volumen": 0.8, "forma": "afuera"}, "ladoD": {"largo": 0.18, "volumen": 0.8, "forma": "afuera"}, "coronilla": {"largo": 0.18, "volumen": 0.8, "forma": "afuera"}, "nuca": {"largo": 0.18, "volumen": 0.8, "forma": "afuera"}, "inferior": {"largo": 0.12, "volumen": 0.8, "forma": "afuera"}, "flequilloI": {"largo": 0.18, "volumen": 0.8, "forma": "afuera"}, "flequilloC": {"largo": 0.18, "volumen": 0.8, "forma": "afuera"}, "flequilloD": {"largo": 0.18, "volumen": 0.8, "forma": "afuera"}}, "capas": 1}},
+{"id": "afro_raya", "nombre": "Afro con raya al costado", "tipo": "afro", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.14, "volumen": 0.8, "forma": "afuera"}, "ladoD": {"largo": 0.09, "volumen": 0.8, "forma": "afuera"}, "coronilla": {"largo": 0.15, "volumen": 0.8, "forma": "afuera"}, "nuca": {"largo": 0.14, "volumen": 0.8, "forma": "afuera"}, "inferior": {"largo": 0.08, "volumen": 0.8, "forma": "afuera"}, "flequilloI": {"largo": 0.12, "volumen": 0.8, "forma": "izquierda"}, "flequilloC": {"largo": 0.12, "volumen": 0.8, "forma": "izquierda"}, "flequilloD": {"largo": 0.05, "volumen": 0.8, "forma": "afuera"}}, "raya": -0.8, "capas": 1}},
+{"id": "afro_cuadrado", "nombre": "Afro alto con costados cortos", "tipo": "afro", "peinado": {"fibra": {"patron": 11}, "sectores": {"ladoI": {"largo": 0.03, "volumen": 0.5, "forma": "afuera"}, "ladoD": {"largo": 0.03, "volumen": 0.5, "forma": "afuera"}, "coronilla": {"largo": 0.13, "volumen": 0.5, "forma": "afuera"}, "nuca": {"largo": 0.04, "volumen": 0.5, "forma": "afuera"}, "inferior": {"largo": 0.012, "volumen": 0.5, "forma": "afuera"}, "flequilloI": {"largo": 0.12, "volumen": 0.5, "forma": "afuera"}, "flequilloC": {"largo": 0.12, "volumen": 0.5, "forma": "afuera"}, "flequilloD": {"largo": 0.12, "volumen": 0.5, "forma": "afuera"}}, "capas": 1, "degrade": 0.5}},
+{"id": "cresta_afro", "nombre": "Cresta afro", "tipo": "afro", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.12, "volumen": 0.7, "forma": "afuera"}, "ladoD": {"largo": 0.12, "volumen": 0.7, "forma": "afuera"}, "coronilla": {"largo": 0.12, "volumen": 0.7, "forma": "afuera"}, "nuca": {"largo": 0.12, "volumen": 0.7, "forma": "afuera"}, "inferior": {"largo": 0.12, "volumen": 0.7, "forma": "afuera"}, "flequilloI": {"largo": 0.12, "volumen": 0.7, "forma": "afuera"}, "flequilloC": {"largo": 0.12, "volumen": 0.7, "forma": "afuera"}, "flequilloD": {"largo": 0.12, "volumen": 0.7, "forma": "afuera"}}, "cresta": 0.034, "capas": 1}},
+{"id": "coils_hombro", "nombre": "Coils al hombro", "tipo": "afro", "peinado": {"fibra": {"patron": 9, "densidad": 0.6}, "sectores": {"ladoI": {"largo": 0.22, "volumen": 0.7, "forma": "abajo"}, "ladoD": {"largo": 0.22, "volumen": 0.7, "forma": "abajo"}, "coronilla": {"largo": 0.22, "volumen": 0.7, "forma": "abajo"}, "nuca": {"largo": 0.22, "volumen": 0.7, "forma": "abajo"}, "inferior": {"largo": 0.22, "volumen": 0.7, "forma": "abajo"}, "flequilloI": {"largo": 0.18, "volumen": 0.7, "forma": "cortina"}, "flequilloC": {"largo": 0.18, "volumen": 0.7, "forma": "cortina"}, "flequilloD": {"largo": 0.18, "volumen": 0.7, "forma": "cortina"}}, "raya": 0.3, "capas": 0.6}},
+{"id": "coils_flequillo", "nombre": "Coils con flequillo", "tipo": "afro", "peinado": {"fibra": {"patron": 9}, "sectores": {"ladoI": {"largo": 0.16, "volumen": 0.8, "forma": "abajo"}, "ladoD": {"largo": 0.16, "volumen": 0.8, "forma": "abajo"}, "coronilla": {"largo": 0.16, "volumen": 0.8, "forma": "abajo"}, "nuca": {"largo": 0.16, "volumen": 0.8, "forma": "abajo"}, "inferior": {"largo": 0.16, "volumen": 0.8, "forma": "abajo"}, "flequilloI": {"largo": 0.055, "volumen": 0.8, "forma": "abajo"}, "flequilloC": {"largo": 0.055, "volumen": 0.8, "forma": "abajo"}, "flequilloD": {"largo": 0.055, "volumen": 0.8, "forma": "abajo"}}, "raya": 0, "capas": 0.8}},
+{"id": "coils_largos", "nombre": "Coils largos", "tipo": "afro", "peinado": {"fibra": {"patron": 10, "densidad": 0.6}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.7, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.7, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.7, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.7, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.7, "forma": "abajo"}, "flequilloI": {"largo": 0.28, "volumen": 0.7, "forma": "cortina"}, "flequilloC": {"largo": 0.28, "volumen": 0.7, "forma": "cortina"}, "flequilloD": {"largo": 0.28, "volumen": 0.7, "forma": "cortina"}}, "raya": 0, "capas": 0.5}},
+{"id": "box_bob", "nombre": "Box braids al mentón", "tipo": "afro", "peinado": {"fibra": {"patron": 10, "grosor": 0.5}, "sectores": {"ladoI": {"largo": 0.15, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.15, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.15, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0.15, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.15, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.14, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.14, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.14, "volumen": 0.35, "forma": "cortina"}}, "tejido": "trenzas", "raya": 0.3, "capas": 0}},
+{"id": "box_largas", "nombre": "Box braids a la cintura", "tipo": "afro", "peinado": {"fibra": {"patron": 10, "grosor": 0.75}, "sectores": {"ladoI": {"largo": 0.62, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.62, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.62, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0.62, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.62, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.5, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.5, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.5, "volumen": 0.35, "forma": "cortina"}}, "tejido": "trenzas", "raya": 0, "capas": 0}},
+{"id": "box_piso", "nombre": "Box braids a las rodillas", "tipo": "afro", "peinado": {"fibra": {"patron": 10, "grosor": 0.6}, "sectores": {"ladoI": {"largo": 1.15, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 1.15, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 1.15, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 1.15, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 1.15, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.6, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.6, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.6, "volumen": 0.3, "forma": "cortina"}}, "tejido": "trenzas", "raya": 0.4, "capas": 0}},
+{"id": "twists_cortos", "nombre": "Twists cortos", "tipo": "afro", "peinado": {"fibra": {"patron": 10, "grosor": 0.9}, "sectores": {"ladoI": {"largo": 0.1, "volumen": 0.5, "forma": "abajo"}, "ladoD": {"largo": 0.1, "volumen": 0.5, "forma": "abajo"}, "coronilla": {"largo": 0.1, "volumen": 0.5, "forma": "abajo"}, "nuca": {"largo": 0.1, "volumen": 0.5, "forma": "abajo"}, "inferior": {"largo": 0.1, "volumen": 0.5, "forma": "abajo"}, "flequilloI": {"largo": 0.08, "volumen": 0.5, "forma": "adelante"}, "flequilloC": {"largo": 0.08, "volumen": 0.5, "forma": "adelante"}, "flequilloD": {"largo": 0.08, "volumen": 0.5, "forma": "adelante"}}, "tejido": "twists", "capas": 1}},
+{"id": "twists_largos", "nombre": "Twists largos", "tipo": "afro", "peinado": {"fibra": {"patron": 10, "grosor": 0.6}, "sectores": {"ladoI": {"largo": 0.55, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.55, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.55, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0.55, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.55, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.45, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.45, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.45, "volumen": 0.35, "forma": "cortina"}}, "tejido": "twists", "raya": 0.4, "capas": 0.1}},
+{"id": "locs_cortos", "nombre": "Locs cortos", "tipo": "afro", "peinado": {"fibra": {"patron": 11, "grosor": 0.9}, "sectores": {"ladoI": {"largo": 0.11, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.11, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.11, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.11, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.05, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.085, "volumen": 0.6, "forma": "adelante"}, "flequilloC": {"largo": 0.085, "volumen": 0.6, "forma": "adelante"}, "flequilloD": {"largo": 0.085, "volumen": 0.6, "forma": "adelante"}}, "tejido": "locs", "capas": 1}},
+{"id": "locs_largos", "nombre": "Locs largos", "tipo": "afro", "peinado": {"fibra": {"patron": 11, "grosor": 0.8}, "sectores": {"ladoI": {"largo": 0.66, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.66, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.66, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.66, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.66, "volumen": 0.4, "forma": "abajo"}, "flequilloI": {"largo": 0.5, "volumen": 0.4, "forma": "cortina"}, "flequilloC": {"largo": 0.5, "volumen": 0.4, "forma": "cortina"}, "flequilloD": {"largo": 0.5, "volumen": 0.4, "forma": "cortina"}}, "tejido": "locs", "raya": 0, "capas": 0.3}},
+{"id": "locs_undercut", "nombre": "Locs con costados rapados", "tipo": "afro", "peinado": {"fibra": {"patron": 11, "grosor": 0.8}, "sectores": {"ladoI": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.34, "volumen": 0.4, "forma": "izquierda"}, "nuca": {"largo": 0.34, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.004, "volumen": 0.4, "forma": "abajo"}, "flequilloI": {"largo": 0.28, "volumen": 0.4, "forma": "izquierda"}, "flequilloC": {"largo": 0.28, "volumen": 0.4, "forma": "izquierda"}, "flequilloD": {"largo": 0.28, "volumen": 0.4, "forma": "izquierda"}}, "tejido": "locs", "capas": 0.4}},
+{"id": "cola_alta", "nombre": "Cola alta", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cola", "giro": 180, "alto": 48, "par": false, "largo": 0.42, "tam": 0.6, "volumen": 0.1, "despeinado": 0}], "sueltos": 0}, "vista": 110},
+{"id": "cola_baja", "nombre": "Cola baja", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cola", "giro": 180, "alto": -12, "par": false, "largo": 0.4, "tam": 0.5, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 140},
+{"id": "cola_flequillo", "nombre": "Cola con flequillo", "tipo": "recogido", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloC": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloD": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "cola", "giro": 180, "alto": 30, "par": false, "largo": 0.38, "tam": 0.5, "volumen": 0.1, "despeinado": 0}], "sueltos": 0.5}, "vista": 110},
+{"id": "cola_lateral", "nombre": "Cola al costado", "tipo": "recogido", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.14, "volumen": 0.3, "forma": "derecha"}, "flequilloC": {"largo": 0.14, "volumen": 0.3, "forma": "derecha"}, "flequilloD": {"largo": 0.14, "volumen": 0.3, "forma": "derecha"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "cola", "giro": 105, "alto": -8, "par": false, "largo": 0.38, "tam": 0.5, "volumen": 0.25, "despeinado": 0}], "raya": -0.6}, "vista": 60},
+{"id": "cola_rulos", "nombre": "Cola alta con rulos", "tipo": "recogido", "peinado": {"fibra": {"patron": 7}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cola", "giro": 180, "alto": 50, "par": false, "largo": 0.34, "tam": 0.55, "volumen": 0.1, "despeinado": 0}]}, "vista": 110},
+{"id": "cola_cadera", "nombre": "Cola pulida hasta la cadera", "tipo": "recogido", "peinado": {"fibra": {"patron": 0, "brillo": 0.95, "frizz": 0}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cola", "giro": 180, "alto": 42, "par": false, "largo": 0.95, "tam": 0.55, "volumen": 0, "despeinado": 0}], "puntas": {"curva": 0, "desfilado": 0.1}}, "vista": 140},
+{"id": "cola_volumen", "nombre": "Cola con jopo", "tipo": "recogido", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cola", "giro": 180, "alto": 30, "par": false, "largo": 0.36, "tam": 0.5, "volumen": 1, "despeinado": 0}]}, "vista": 100},
+{"id": "dos_colas", "nombre": "Dos colas altas", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloC": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloD": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "cola", "giro": 100, "alto": 38, "par": true, "largo": 0.36, "tam": 0.35, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 30},
+{"id": "dos_colas_bajas", "nombre": "Dos colas bajas", "tipo": "recogido", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.17, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.17, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.17, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "cola", "giro": 122, "alto": -26, "par": true, "largo": 0.32, "tam": 0.35, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 40},
+{"id": "dos_colas_rulos", "nombre": "Dos colas con rulos", "tipo": "recogido", "peinado": {"fibra": {"patron": 7}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cola", "giro": 95, "alto": 42, "par": true, "largo": 0.26, "tam": 0.4, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 30},
+{"id": "media_cola", "nombre": "Media cola", "tipo": "recogido", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.44, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.44, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.44, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.44, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.44, "volumen": 0.4, "forma": "abajo"}, "flequilloI": {"largo": 0.352, "volumen": 0.4, "forma": "cortina"}, "flequilloC": {"largo": 0.352, "volumen": 0.4, "forma": "cortina"}, "flequilloD": {"largo": 0.352, "volumen": 0.4, "forma": "cortina"}}, "atados": [{"toma": "arriba", "flequillo": true, "forma": "cola", "giro": 180, "alto": 22, "par": false, "largo": 0.36, "tam": 0.15, "volumen": 0.4, "despeinado": 0}], "capas": 0.3}, "vista": 140},
+{"id": "media_cola_alta", "nombre": "Media cola alta", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.4, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.4, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.4, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "arriba", "flequillo": true, "forma": "cola", "giro": 180, "alto": 62, "par": false, "largo": 0.4, "tam": 0.35, "volumen": 0.1, "despeinado": 0}], "sueltos": 0.4, "capas": 0.1}, "vista": 100},
+{"id": "rodete_alto", "nombre": "Rodete alto", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rodete", "giro": 180, "alto": 78, "par": false, "largo": 0.4, "tam": 0.6, "volumen": 0.1, "despeinado": 0}]}, "vista": 45},
+{"id": "rodete_ballet", "nombre": "Rodete de ballet", "tipo": "recogido", "peinado": {"fibra": {"patron": 0, "brillo": 0.9, "frizz": 0}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rodete", "giro": 180, "alto": 30, "par": false, "largo": 0.4, "tam": 0.45, "volumen": 0, "despeinado": 0}]}, "vista": 100},
+{"id": "chignon", "nombre": "Rodete bajo", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.2, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.2, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.2, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rodete", "giro": 180, "alto": -16, "par": false, "largo": 0.4, "tam": 0.6, "volumen": 0.15, "despeinado": 0}], "raya": 0}, "vista": 115},
+{"id": "rodete_desprolijo", "nombre": "Rodete desprolijo", "tipo": "recogido", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rodete", "giro": 180, "alto": 66, "par": false, "largo": 0.4, "tam": 0.75, "volumen": 0.45, "despeinado": 1}], "sueltos": 0.8}, "vista": 50},
+{"id": "rodete_flequillo", "nombre": "Rodete con flequillo", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloC": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloD": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "rodete", "giro": 180, "alto": 74, "par": false, "largo": 0.4, "tam": 0.65, "volumen": 0.1, "despeinado": 0.4}], "sueltos": 0.5}, "vista": 35},
+{"id": "dos_rodetes", "nombre": "Dos rodetes", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rodete", "giro": 62, "alto": 50, "par": true, "largo": 0.4, "tam": 0.3, "volumen": 0.1, "despeinado": 0}], "raya": 0, "sueltos": 0.4}, "vista": 25},
+{"id": "dos_rodetes_sueltos", "nombre": "Dos rodetes y pelo suelto", "tipo": "recogido", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.45, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.45, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.45, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.45, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.45, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.068, "volumen": 0.3, "forma": "abajo"}, "flequilloC": {"largo": 0.068, "volumen": 0.3, "forma": "abajo"}, "flequilloD": {"largo": 0.068, "volumen": 0.3, "forma": "abajo"}}, "atados": [{"toma": "arriba", "flequillo": false, "forma": "rodete", "giro": 62, "alto": 50, "par": true, "largo": 0.4, "tam": 0.15, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 25},
+{"id": "medio_rodete", "nombre": "Medio rodete", "tipo": "recogido", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.36, "volumen": 0.4, "forma": "abajo"}, "ladoD": {"largo": 0.36, "volumen": 0.4, "forma": "abajo"}, "coronilla": {"largo": 0.36, "volumen": 0.4, "forma": "abajo"}, "nuca": {"largo": 0.36, "volumen": 0.4, "forma": "abajo"}, "inferior": {"largo": 0.36, "volumen": 0.4, "forma": "abajo"}, "flequilloI": {"largo": 0.288, "volumen": 0.4, "forma": "cortina"}, "flequilloC": {"largo": 0.288, "volumen": 0.4, "forma": "cortina"}, "flequilloD": {"largo": 0.288, "volumen": 0.4, "forma": "cortina"}}, "atados": [{"toma": "arriba", "flequillo": true, "forma": "rodete", "giro": 180, "alto": 70, "par": false, "largo": 0.4, "tam": 0.3, "volumen": 0.2, "despeinado": 0.6}], "capas": 0.4}, "vista": 60},
+{"id": "rodete_trenzado", "nombre": "Rodete trenzado", "tipo": "recogido", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rodeteTrenzado", "giro": 180, "alto": 2, "par": false, "largo": 0.4, "tam": 0.75, "volumen": 0.1, "despeinado": 0}], "raya": 0.3}, "vista": 125},
+{"id": "banana", "nombre": "Banana", "tipo": "recogido", "peinado": {"fibra": {"patron": 1, "brillo": 0.8}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "banana", "giro": 180, "alto": 10, "par": false, "largo": 0.4, "tam": 0.6, "volumen": 0.5, "despeinado": 0.3}]}, "vista": 125},
+{"id": "recogido_rizos", "nombre": "Recogido de rizos", "tipo": "recogido", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rizos", "giro": 180, "alto": 8, "par": false, "largo": 0.4, "tam": 0.6, "volumen": 0.5, "despeinado": 0}], "sueltos": 0.7}, "vista": 130},
+{"id": "recogido_costado", "nombre": "Recogido de rizos al costado", "tipo": "recogido", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.15, "volumen": 0.3, "forma": "izquierda"}, "flequilloC": {"largo": 0.15, "volumen": 0.3, "forma": "izquierda"}, "flequilloD": {"largo": 0.15, "volumen": 0.3, "forma": "izquierda"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "rizos", "giro": 128, "alto": -8, "par": false, "largo": 0.4, "tam": 0.35, "volumen": 0.4, "despeinado": 0}], "raya": -0.7, "sueltos": 0.4}, "vista": 70},
+{"id": "pompon_alto", "nombre": "Pompón alto", "tipo": "recogido", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "pompon", "giro": 180, "alto": 64, "par": false, "largo": 0.4, "tam": 0.8, "volumen": 0.1, "despeinado": 0}]}, "vista": 30},
+{"id": "pompon_bajo", "nombre": "Pompón bajo", "tipo": "recogido", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "pompon", "giro": 180, "alto": -10, "par": false, "largo": 0.4, "tam": 0.6, "volumen": 0.1, "despeinado": 0}], "raya": 0.4}, "vista": 120},
+{"id": "dos_pompones", "nombre": "Dos pompones", "tipo": "recogido", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "pompon", "giro": 70, "alto": 44, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 20},
+{"id": "anana", "nombre": "Ananá", "tipo": "recogido", "peinado": {"fibra": {"patron": 8}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "pompon", "giro": 0, "alto": 78, "par": false, "largo": 0.4, "tam": 1, "volumen": 0.1, "despeinado": 0.8}]}, "vista": 40},
+{"id": "trenzas_rodete", "nombre": "Box braids en rodete", "tipo": "recogido", "peinado": {"fibra": {"patron": 10, "grosor": 0.7}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rodete", "giro": 180, "alto": 66, "par": false, "largo": 0.4, "tam": 1, "volumen": 0.1, "despeinado": 0}], "tejido": "trenzas"}, "vista": 50},
+{"id": "trenzas_cola", "nombre": "Box braids en cola", "tipo": "recogido", "peinado": {"fibra": {"patron": 10, "grosor": 0.6}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cola", "giro": 180, "alto": 46, "par": false, "largo": 0.6, "tam": 0.5, "volumen": 0.1, "despeinado": 0}], "tejido": "trenzas"}, "vista": 110},
+{"id": "trenzas_media_cola", "nombre": "Box braids en media cola", "tipo": "recogido", "peinado": {"fibra": {"patron": 10, "grosor": 0.55}, "sectores": {"ladoI": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.5, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.4, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.4, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.4, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "arriba", "flequillo": true, "forma": "cola", "giro": 180, "alto": 52, "par": false, "largo": 0.45, "tam": 0.5, "volumen": 0.1, "despeinado": 0}], "tejido": "trenzas"}, "vista": 120},
+{"id": "locs_recogidos", "nombre": "Locs en media cola", "tipo": "recogido", "peinado": {"fibra": {"patron": 11, "grosor": 0.8}, "sectores": {"ladoI": {"largo": 0.42, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.42, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.42, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0.42, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.42, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.336, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.336, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.336, "volumen": 0.35, "forma": "cortina"}}, "atados": [{"toma": "arriba", "flequillo": true, "forma": "rodete", "giro": 180, "alto": 48, "par": false, "largo": 0.4, "tam": 0.8, "volumen": 0.1, "despeinado": 0}], "tejido": "locs"}, "vista": 120},
+{"id": "trenza_baja", "nombre": "Trenza baja", "tipo": "trenzas", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "trenza", "giro": 180, "alto": -6, "par": false, "largo": 0.62, "tam": 1, "volumen": 0.5, "despeinado": 0.6}], "raya": 0.3, "sueltos": 0.5}, "vista": 150},
+{"id": "trenza_costado", "nombre": "Trenza al costado", "tipo": "trenzas", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.15, "volumen": 0.3, "forma": "derecha"}, "flequilloC": {"largo": 0.15, "volumen": 0.3, "forma": "derecha"}, "flequilloD": {"largo": 0.15, "volumen": 0.3, "forma": "derecha"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "trenza", "giro": 112, "alto": -24, "par": false, "largo": 0.38, "tam": 0.7, "volumen": 0.3, "despeinado": 0.5}], "raya": -0.6, "sueltos": 0.4}, "vista": 55},
+{"id": "trenza_alta", "nombre": "Trenza alta", "tipo": "trenzas", "peinado": {"fibra": {"patron": 1, "brillo": 0.8}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "trenza", "giro": 180, "alto": 48, "par": false, "largo": 0.7, "tam": 0.6, "volumen": 0.1, "despeinado": 0}]}, "vista": 120},
+{"id": "trenza_espiga", "nombre": "Trenza espiga", "tipo": "trenzas", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.18, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.18, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.18, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "espiga", "giro": 115, "alto": -26, "par": false, "largo": 0.38, "tam": 0.7, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 60},
+{"id": "dos_trenzas", "nombre": "Dos trenzas", "tipo": "trenzas", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloC": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloD": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "trenza", "giro": 112, "alto": -28, "par": true, "largo": 0.36, "tam": 0.4, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 40},
+{"id": "dos_espigas", "nombre": "Dos espigas", "tipo": "trenzas", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "espiga", "giro": 112, "alto": -28, "par": true, "largo": 0.42, "tam": 0.35, "volumen": 0.1, "despeinado": 0}], "raya": 0, "sueltos": 0.4}, "vista": 40},
+{"id": "cola_cuerda", "nombre": "Cola en cuerda", "tipo": "trenzas", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cuerda", "giro": 180, "alto": 30, "par": false, "largo": 0.5, "tam": 0.55, "volumen": 0.1, "despeinado": 0}]}, "vista": 130},
+{"id": "corona_trenzada", "nombre": "Corona trenzada", "tipo": "trenzas", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "corona", "giro": 180, "alto": 26, "par": false, "largo": 0.4, "tam": 0.6, "volumen": 0.1, "despeinado": 0}], "sueltos": 0.4, "raya": 0.4}, "vista": 40},
+{"id": "corona_grande", "nombre": "Corona trenzada ancha", "tipo": "trenzas", "peinado": {"fibra": {"patron": 3}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloC": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}, "flequilloD": {"largo": 0.066, "volumen": 0.3, "forma": "abajo"}}, "atados": [{"toma": "todo", "flequillo": false, "forma": "corona", "giro": 180, "alto": 45, "par": false, "largo": 0.4, "tam": 1, "volumen": 0.1, "despeinado": 0.5}], "sueltos": 0.3}, "vista": 40},
+{"id": "trencitas_frente", "nombre": "Trencitas adelante y pelo suelto", "tipo": "trenzas", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.5, "volumen": 0.35, "forma": "abajo"}, "ladoD": {"largo": 0.5, "volumen": 0.35, "forma": "abajo"}, "coronilla": {"largo": 0.5, "volumen": 0.35, "forma": "abajo"}, "nuca": {"largo": 0.5, "volumen": 0.35, "forma": "abajo"}, "inferior": {"largo": 0.5, "volumen": 0.35, "forma": "abajo"}, "flequilloI": {"largo": 0.4, "volumen": 0.35, "forma": "cortina"}, "flequilloC": {"largo": 0.4, "volumen": 0.35, "forma": "cortina"}, "flequilloD": {"largo": 0.4, "volumen": 0.35, "forma": "cortina"}}, "atados": [{"toma": "costados", "flequillo": false, "forma": "trenza", "giro": 74, "alto": 2, "par": true, "largo": 0.36, "tam": 0, "volumen": 0.1, "despeinado": 0}], "raya": 0}, "vista": 30},
+{"id": "boxeadoras", "nombre": "Trenzas boxeadoras", "tipo": "trenzas", "peinado": {"fibra": {"patron": 1}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "hileras": {"dibujo": "atras", "zona": "todo", "cantidad": 2, "largo": 0.34}}, "vista": 125},
+{"id": "cuatro_cosidas", "nombre": "Cuatro trenzas cosidas", "tipo": "trenzas", "peinado": {"fibra": {"patron": 2}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "hileras": {"dibujo": "atras", "zona": "todo", "cantidad": 4, "largo": 0.4}}, "vista": 125},
+{"id": "cosidas", "nombre": "Trenzas cosidas hacia atrás", "tipo": "trenzas", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "hileras": {"dibujo": "atras", "zona": "todo", "cantidad": 8, "largo": 0.3}}, "vista": 60},
+{"id": "cosidas_finas", "nombre": "Trenzas cosidas finas", "tipo": "trenzas", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "hileras": {"dibujo": "atras", "zona": "todo", "cantidad": 13, "largo": 0.55}}, "vista": 60},
+{"id": "cosidas_costado", "nombre": "Trenzas cosidas al costado", "tipo": "trenzas", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "hileras": {"dibujo": "costado", "zona": "todo", "cantidad": 9, "largo": 0.34}}, "vista": 60},
+{"id": "cosidas_zigzag", "nombre": "Trenzas cosidas en zigzag", "tipo": "trenzas", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "hileras": {"dibujo": "zigzag", "zona": "todo", "cantidad": 6, "largo": 0.3}}, "vista": 60},
+{"id": "cosidas_rodete", "nombre": "Trenzas cosidas con rodete", "tipo": "trenzas", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "hileras": {"dibujo": "arriba", "zona": "todo", "cantidad": 16, "largo": 0}, "atados": [{"toma": "todo", "flequillo": true, "forma": "rodete", "giro": 180, "alto": 70, "par": false, "largo": 0.4, "tam": 0.7, "volumen": 0.1, "despeinado": 0}]}, "vista": 60},
+{"id": "cosidas_cola", "nombre": "Trenzas cosidas con cola", "tipo": "trenzas", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "hileras": {"dibujo": "atras", "zona": "todo", "cantidad": 9, "largo": 0}, "atados": [{"toma": "todo", "flequillo": true, "forma": "cola", "giro": 180, "alto": 22, "par": false, "largo": 0.5, "tam": 0.5, "volumen": 0.1, "despeinado": 0}], "tejido": "trenzas"}, "vista": 100},
+{"id": "cosidas_un_lado", "nombre": "Un costado cosido", "tipo": "trenzas", "peinado": {"fibra": {"patron": 7}, "sectores": {"ladoI": {"largo": 0.26, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.26, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.26, "volumen": 0.6, "forma": "derecha"}, "nuca": {"largo": 0.26, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.26, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.2, "volumen": 0.6, "forma": "derecha"}, "flequilloC": {"largo": 0.22, "volumen": 0.6, "forma": "derecha"}, "flequilloD": {"largo": 0.22, "volumen": 0.6, "forma": "derecha"}}, "hileras": {"dibujo": "atras", "zona": "izquierda", "cantidad": 9, "largo": 0}, "raya": 0.8, "capas": 0.6}, "vista": 60},
+{"id": "cosidas_costados", "nombre": "Costados cosidos y rulos", "tipo": "trenzas", "peinado": {"fibra": {"patron": 9}, "sectores": {"ladoI": {"largo": 0.08, "volumen": 0.6, "forma": "afuera"}, "ladoD": {"largo": 0.08, "volumen": 0.6, "forma": "afuera"}, "coronilla": {"largo": 0.07, "volumen": 0.6, "forma": "afuera"}, "nuca": {"largo": 0.08, "volumen": 0.6, "forma": "afuera"}, "inferior": {"largo": 0.08, "volumen": 0.6, "forma": "afuera"}, "flequilloI": {"largo": 0.08, "volumen": 0.6, "forma": "adelante"}, "flequilloC": {"largo": 0.08, "volumen": 0.6, "forma": "adelante"}, "flequilloD": {"largo": 0.08, "volumen": 0.6, "forma": "adelante"}}, "hileras": {"dibujo": "atras", "zona": "costados", "cantidad": 10, "largo": 0.03}, "capas": 1}, "vista": 60},
+{"id": "cosidas_adelante", "nombre": "Frente cosido y afro atrás", "tipo": "trenzas", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.15, "volumen": 0.7, "forma": "afuera"}, "ladoD": {"largo": 0.15, "volumen": 0.7, "forma": "afuera"}, "coronilla": {"largo": 0.15, "volumen": 0.7, "forma": "afuera"}, "nuca": {"largo": 0.15, "volumen": 0.7, "forma": "afuera"}, "inferior": {"largo": 0.15, "volumen": 0.7, "forma": "afuera"}, "flequilloI": {"largo": 0.12, "volumen": 0.7, "forma": "cortina"}, "flequilloC": {"largo": 0.12, "volumen": 0.7, "forma": "cortina"}, "flequilloD": {"largo": 0.12, "volumen": 0.7, "forma": "cortina"}}, "hileras": {"dibujo": "atras", "zona": "adelante", "cantidad": 9, "largo": 0}, "capas": 1}, "vista": 50},
+{"id": "nudos_bantu", "nombre": "Nudos bantú", "tipo": "trenzas", "peinado": {"fibra": {"patron": 10}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 28, "alto": 40, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}, {"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 84, "alto": 24, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}, {"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 134, "alto": 34, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}, {"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 152, "alto": -10, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}, {"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 180, "alto": 72, "par": false, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}, {"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 100, "alto": 64, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}]}, "vista": 40},
+{"id": "nudos_bantu_grandes", "nombre": "Nudos bantú grandes", "tipo": "trenzas", "peinado": {"fibra": {"patron": 11}, "sectores": {"ladoI": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "ladoD": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "coronilla": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "nuca": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "inferior": {"largo": 0.4, "volumen": 0.3, "forma": "abajo"}, "flequilloI": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloC": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}, "flequilloD": {"largo": 0.32, "volumen": 0.3, "forma": "cortina"}}, "atados": [{"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 45, "alto": 42, "par": true, "largo": 0.4, "tam": 1, "volumen": 0.1, "despeinado": 0}, {"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 140, "alto": 20, "par": true, "largo": 0.4, "tam": 1, "volumen": 0.1, "despeinado": 0}, {"toma": "todo", "flequillo": true, "forma": "nudo", "giro": 180, "alto": 78, "par": false, "largo": 0.4, "tam": 1, "volumen": 0.1, "despeinado": 0}]}, "vista": 40},
+{"id": "nudos_y_suelto", "nombre": "Nudos bantú y pelo suelto", "tipo": "trenzas", "peinado": {"fibra": {"patron": 9}, "sectores": {"ladoI": {"largo": 0.25, "volumen": 0.6, "forma": "abajo"}, "ladoD": {"largo": 0.25, "volumen": 0.6, "forma": "abajo"}, "coronilla": {"largo": 0.25, "volumen": 0.6, "forma": "abajo"}, "nuca": {"largo": 0.25, "volumen": 0.6, "forma": "abajo"}, "inferior": {"largo": 0.25, "volumen": 0.6, "forma": "abajo"}, "flequilloI": {"largo": 0.2, "volumen": 0.6, "forma": "cortina"}, "flequilloC": {"largo": 0.2, "volumen": 0.6, "forma": "cortina"}, "flequilloD": {"largo": 0.2, "volumen": 0.6, "forma": "cortina"}}, "atados": [{"toma": "arriba", "flequillo": true, "forma": "nudo", "giro": 30, "alto": 44, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}, {"toma": "arriba", "flequillo": true, "forma": "nudo", "giro": 88, "alto": 42, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}, {"toma": "arriba", "flequillo": true, "forma": "nudo", "giro": 150, "alto": 50, "par": true, "largo": 0.4, "tam": 0.45, "volumen": 0.1, "despeinado": 0}], "capas": 0.5}, "vista": 40}
 ]
