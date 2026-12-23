@@ -7,7 +7,7 @@ import { POSES, QUIETA } from '../pose/poses.ts';
 import type { Prenda } from '../prendas/prenda.ts';
 
 export interface Ropa { malla: THREE.Mesh; prenda: Prenda; corrida: boolean; falda: boolean; /** Va entera con la cabeza. */ cabeza: boolean; /** Va con la espalda aunque se muevan los brazos. */ espalda: boolean; calzado: boolean; /** Comparte huesos con lo que la tapa. */ capas: boolean; /** No deja ver lo que tiene debajo. */ opaca: boolean }
-export interface Vestuario { piel: THREE.Mesh; ropa: Ropa[]; pelo: { malla: THREE.Mesh; pos: Float32Array; n: number } | null; joyas: { malla: THREE.Mesh; partes: { pos: Float32Array; modo: 'rigida' | 'sigue' | 'cuelga' }[] } | null; unas: { malla: THREE.Mesh; por: number }; alto: Float32Array; suelo: number }
+export interface Vestuario { piel: THREE.Mesh; ropa: Ropa[]; pelo: { malla: THREE.Mesh; pos: Float32Array; n: number } | null; joyas: { malla: THREE.Mesh; partes: { pos: Float32Array; /** Cómo acompaña al cuerpo, o el hueso con el que va. */ modo: string }[] } | null; unas: { malla: THREE.Mesh; por: number }; alto: Float32Array; suelo: number }
 const DURA = 420, CICLO = 3800;
 /** Lleva todo lo que se ve de la postura base a la pose elegida, con los huesos en la placa de video. */
 export class Posador {

@@ -19,3 +19,5 @@ export const CUERPOS: Record<string, Record<string, number>> = {
   alta: { altura: 1, largoMuslo: 1, largoPantorrilla: 1, peso: -0.7, cuello: 0.6 }, baja: { altura: -1, largoMuslo: -0.6, largoPantorrilla: -0.6, peso: 0.5 }, grande: { peso: 1, abdomen: 1, brazo: 1, antebrazo: 1, hombros: 0.8, busto: 0.7 },
 };
 export const alto = (c: Cuerpo, n: number) => { let a = -1e9, b = 1e9; for (let i = 1; i < n * 3; i += 3) { a = Math.max(a, c.pos[i]); b = Math.min(b, c.pos[i]); } return a - b; };
+/** Distancia con signo de cada punto de la joya a la superficie que tiene más cerca, en milímetros. */
+export const roce = (o: { pos: ArrayLike<number> }, pos: ArrayLike<number>, normal: ArrayLike<number>, cerca: (x: number, y: number, z: number) => number) => { const r: number[] = []; for (let i = 0; i < o.pos.length; i += 3) { const b = cerca(o.pos[i], o.pos[i + 1], o.pos[i + 2]) * 3; if (b >= 0) r.push(((o.pos[i] - pos[b]) * normal[b] + (o.pos[i + 1] - pos[b + 1]) * normal[b + 1] + (o.pos[i + 2] - pos[b + 2]) * normal[b + 2]) * 1000); } return r; };

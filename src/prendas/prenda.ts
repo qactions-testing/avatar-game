@@ -115,7 +115,7 @@ export class Prenda {
     if (corte && entalle) { const { ref, w: b, apoyo: a } = this, r = c.reposo; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) a[i + k] = b[i] * r[ref[i] * 3 + k] + b[i + 1] * r[ref[i + 1] * 3 + k] + b[i + 2] * r[ref[i + 2] * 3 + k]; this.molde.entallar(p, a, corte, entalle, c, this.pesosVivos); w = this.pesosVivos; }
     if ((corte || this.pano) && !borrador) this.molde.desplegar(p);
     if (!borrador || !this.largas.length) this.medirLargas(p);
-    c.posar(p, w, this.cantidad, this.pies); if (this.rigida) this.apoyar(c, p);
+    c.posar(p, w, this.cantidad, this.pies); if (c.sostiene[0] || c.sostiene[1]) { const y = c.piso; for (let i = 1; i < p.length; i += 3) p[i] -= y; c.agarre.mover(c, c.sostiene, p, this.cantidad, this.ref, this.w); for (let i = 1; i < p.length; i += 3) p[i] += y; } if (this.rigida) this.apoyar(c, p);
     const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     for (let i = 0; i < p.length; i++) { const k = i % 3; if (p[i] < mn[k]) mn[k] = p[i]; if (p[i] > mx[k]) mx[k] = p[i]; }
     for (let k = 0; k < 3; k++) this.centro[k] = (mn[k] + mx[k]) / 2;

@@ -34,7 +34,7 @@ import { PanelMaquillaje } from './PanelMaquillaje.tsx';
 import { TATUAJES } from '../pintura/tatuajes.ts';
 import { PanelEscena } from './PanelEscena.tsx';
 import { Ropero } from './Ropero.tsx';
-import { JOYAS, JOYAS_MAX, TAM_JOYA, type Joya } from '../joyas/joyas.ts';
+import { JOYAS, JOYAS_MAX, lugarUnico, TAM_JOYA, type Joya } from '../joyas/joyas.ts';
 import { ojosAlAzar, peloAlAzar, pielAlAzar, velloAlAzar } from '../nucleo/azar.ts';
 import { colorMarca } from '../render/rasgos.ts';
 
@@ -107,9 +107,9 @@ export function App() {
 
   // ---------- Ropa ----------
   /** Orden de capas: interior, calzado, exterior, accesorios. Dentro de cada una, la última va por fuera. */
-  const poner = (id: string) => { const f = FICHAS.get(id)!; setP((b) => { if (b.puestas.some((q) => q.id === id)) return b; /* un corpiño reemplaza al otro */ const a = f.lugar ? { ...b, puestas: b.puestas.filter((q) => FICHAS.get(q.id)?.lugar !== f.lugar) } : b, n = a.puestas.findIndex((q) => nivel(FICHAS.get(q.id)!) > nivel(f)), [q] = validarPuestas([{ id, ...EN_SU_LUGAR, color: colorInicial(f) }]), l = [...a.puestas]; l.splice(n < 0 ? l.length : n, 0, q); return { ...a, puestas: f.lugar === 'pies' || f.corte?.dobla === 'piernas' ? sobreElPantalon(l) : l }; }); };
+  const poner = (id: string) => { const f = FICHAS.get(id)!; setP((b) => { if (b.puestas.some((q) => q.id === id)) return b; /* un corpiño reemplaza al otro */ const a = f.lugar ? { ...b, puestas: b.puestas.filter((q) => FICHAS.get(q.id)?.lugar !== f.lugar), joyas: b.joyas.filter((j) => lugarUnico(JOYAS.get(j.id)!) !== f.lugar) } : b, n = a.puestas.findIndex((q) => nivel(FICHAS.get(q.id)!) > nivel(f)), [q] = validarPuestas([{ id, ...EN_SU_LUGAR, color: colorInicial(f) }]), l = [...a.puestas]; l.splice(n < 0 ? l.length : n, 0, q); return { ...a, puestas: f.lugar === 'pies' || f.corte?.dobla === 'piernas' ? sobreElPantalon(l) : l }; }); };
   /** Suma una joya en su lugar de siempre y la deja elegida. Devuelve su lugar en la lista. */
-  const ponerJoya = (id: string): number => { const e = escena.current, n = actual.current.joyas.length; if (!e) return -1; if (n >= JOYAS_MAX) { avisar(textos.joyas.lleno.replace('{n}', String(JOYAS_MAX))); return -1; } const j = e.nuevaJoya(id); setP((a) => ({ ...a, joyas: [...a.joyas, j] })); setSel({ tipo: 'joya', n }); setMando(!chica()); return n; };
+  const ponerJoya = (id: string): number => { const e = escena.current, n = actual.current.joyas.length; if (!e) return -1; if (n >= JOYAS_MAX) { avisar(textos.joyas.lleno.replace('{n}', String(JOYAS_MAX))); return -1; } const j = e.nuevaJoya(id); const u = lugarUnico(JOYAS.get(id)!), libre = (k: Joya) => !u || lugarUnico(JOYAS.get(k.id)!) !== u, m = actual.current.joyas.filter(libre).length; /* un sombrero reemplaza al otro */ setP((a) => ({ ...a, puestas: u ? a.puestas.filter((q) => FICHAS.get(q.id)?.lugar !== u) : a.puestas, joyas: [...a.joyas.filter(libre), j] })); setSel({ tipo: 'joya', n: m }); setMando(!chica()); return m; };
   /** Suma un tatuaje donde está mirando la cámara, o en el punto indicado. Devuelve su lugar en la lista. */
   const ponerTatuaje = (id: string, en?: Tatuaje['ancla']): number => { const e = escena.current, n = actual.current.tatuajes.length; if (!e) return -1; const ancla = en ?? e.anclaALaVista(); setP((a) => ({ ...a, tatuajes: [...a.tatuajes, { id, ancla, tam: TATUAJES.get(id)?.tam ?? 0.12, giro: 0, color: '', opacidad: 0.92 }] })); setSel({ tipo: 'tatuaje', n }); setMando(!chica()); return n; };
   const tomar = (id: string) => (e: PE) => { if (e.button) return; (e.target as Element).releasePointerCapture?.(e.pointerId); const dedo = e.pointerType !== 'mouse', t = { id, x: e.clientX, y: e.clientY, activa: false, lista: !dedo, reloj: 0 }; clearTimeout(traida.current?.reloj); if (dedo) t.reloj = window.setTimeout(() => { t.lista = true; navigator.vibrate?.(15); }, 260); traida.current = t; };

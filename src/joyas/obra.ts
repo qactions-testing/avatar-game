@@ -17,29 +17,29 @@ export const correr = (m: Marco, x: number, y: number, z: number): Marco => ({ .
 export function marco(o: V3, z: V3, arriba: V3): Marco { let y = mas(arriba, z, -por(arriba, z)); if (largo(y) < 1e-3) y = mas([0, 0, 1], z, -z[2]); y = unir(y); return { o, x: cruz(y, z), y, z }; }
 
 /** Con qué se pinta: color de 0 a 255 y comportamiento de la luz. */
-export interface Pintura { color: V3; satinado: number; dureza: number; terciopelo: number; metal: number; trama: number; paso: number; contraste: number }
+export interface Pintura { color: V3; satinado: number; dureza: number; terciopelo: number; metal: number; trama: number; paso: number; contraste: number; /** De 0 (no se ve) a 1. */ alfa?: number }
 /** Hilo: cómo es lo que da la vuelta. */
 export type Estilo = { de: 'cinta'; ancho: number; grosor: number } | { de: 'tubo' | 'cadena' | 'cuentas'; r: number };
 
 export class Obra {
   pos: number[] = []; normal: number[] = []; color: number[] = []; brillo: number[] = []; hilo: number[] = []; tri: number[] = [];
-  pintura!: Pintura;
+  pintura!: Pintura; /** Opacidad de lo que se suma, si no es la del material. */ alfa: number | null = null;
   get vertices(): number { return this.pos.length / 3; }
   /** Suma una malla. Dos caras que forman un ángulo mayor que `canto` (coseno) no comparten la luz. */
   malla(P: V3[], T: number[], canto = 0.75, uv?: number[]): void {
     const n = T.length / 3, N = new Float32Array(n * 3), c = new Uint32Array(P.length + 1); for (const v of T) c[v + 1]++; for (let i = 0; i < P.length; i++) c[i + 1] += c[i]; const p = c.slice(), de = new Uint32Array(T.length);
     for (let t = 0; t < n; t++) { const a = P[T[t * 3]], b = P[T[t * 3 + 1]], d = P[T[t * 3 + 2]], q = cruz(menos(b, a), menos(d, a)); for (let k = 0; k < 3; k++) { N[t * 3 + k] = q[k]; de[p[T[t * 3 + k]]++] = t; } }
-    const ya: Map<string, number>[] = [], L = new Float32Array(n); for (let t = 0; t < n; t++) L[t] = Math.hypot(N[t * 3], N[t * 3 + 1], N[t * 3 + 2]) || 1e-12; const { color: C, satinado, dureza, terciopelo, metal, trama, paso, contraste } = this.pintura;
+    const ya: Map<string, number>[] = [], L = new Float32Array(n); for (let t = 0; t < n; t++) L[t] = Math.hypot(N[t * 3], N[t * 3 + 1], N[t * 3 + 2]) || 1e-12; const { color: C, satinado, dureza, terciopelo, metal, trama, paso, contraste } = this.pintura, alfa = Math.round(255 * (this.alfa ?? this.pintura.alfa ?? 1));
     for (let t = 0; t < n; t++) { if (L[t] < 1e-14) continue; const A = t * 3; for (let k = 0; k < 3; k++) {
       const v = T[A + k]; let x = 0, y = 0, z = 0; for (let j = c[v]; j < c[v + 1]; j++) { const B = de[j] * 3, q = (N[A] * N[B] + N[A + 1] * N[B + 1] + N[A + 2] * N[B + 2]) / L[t] / L[de[j]]; if (q > canto) { x += N[B]; y += N[B + 1]; z += N[B + 2]; } }
       const l = Math.hypot(x, y, z) || 1, m = (ya[v] ??= new Map()), clave = `${((x / l) * 50) | 0},${((y / l) * 50) | 0},${((z / l) * 50) | 0}`; let i = m.get(clave);
-      if (i === undefined) { i = this.vertices; m.set(clave, i); this.pos.push(...P[v]); this.normal.push(x / l, y / l, z / l); this.color.push(C[0], C[1], C[2], 255); this.brillo.push(satinado * 255, dureza * 255, terciopelo * 255, metal * 255); this.hilo.push(uv ? trama : 0, uv ? uv[v * 2] / paso : 0, uv ? uv[v * 2 + 1] / paso : 0, contraste); }
+      if (i === undefined) { i = this.vertices; m.set(clave, i); this.pos.push(...P[v]); this.normal.push(x / l, y / l, z / l); this.color.push(C[0], C[1], C[2], alfa); this.brillo.push(satinado * 255, dureza * 255, terciopelo * 255, metal * 255); this.hilo.push(uv ? trama : 0, uv ? uv[v * 2] / paso : 0, uv ? uv[v * 2 + 1] / paso : 0, contraste); }
       this.tri.push(i);
     } }
   }
   /** Une anillos de igual cantidad de puntos. `tapas` cierra las puntas. */
-  anillos(R: V3[][], cerrado: boolean, tapas = true, canto = 0.75, conUv = false): void {
-    const m = R[0].length, P = R.flat(), T: number[] = [], n = R.length; for (let i = 0; i < (cerrado ? n : n - 1); i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + ((j + 1) % m), c = ((i + 1) % n) * m + j, d = ((i + 1) % n) * m + ((j + 1) % m); T.push(a, b, d, a, d, c); }
+  anillos(R: V3[][], cerrado: boolean, tapas = true, canto = 0.75, conUv = false, abierta = false): void {
+    const m = R[0].length, P = R.flat(), T: number[] = [], n = R.length; for (let i = 0; i < (cerrado ? n : n - 1); i++) for (let j = 0; j < (abierta ? m - 1 : m); j++) { const a = i * m + j, b = i * m + ((j + 1) % m), c = ((i + 1) % n) * m + j, d = ((i + 1) % n) * m + ((j + 1) % m); T.push(a, b, d, a, d, c); }
     if (!cerrado && tapas) for (const [i, s] of [[0, 1], [n - 1, 0]]) { const o = P.length; P.push(R[i].reduce((a, b) => mas(a, b, 1 / m), [0, 0, 0] as V3)); for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + ((j + 1) % m); if (s) T.push(o, b, a); else T.push(o, a, b); } }
     let uv: number[] | undefined; if (conUv) { uv = []; let u = 0; for (let i = 0; i < n; i++) { if (i) u += largo(menos(R[i][0], R[i - 1][0])); let v = 0; for (let j = 0; j < m; j++) { uv.push(u, v); v += largo(menos(R[i][(j + 1) % m], R[i][j])); } } while (uv.length < P.length * 2) uv.push(u, 0); }
     this.malla(P, T, canto, uv);

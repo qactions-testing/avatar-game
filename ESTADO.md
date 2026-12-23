@@ -107,7 +107,7 @@ Hecho y probado (121 pruebas automáticas, 21 modos de uso real en navegador):
 - Medido en la nube, 5 prendas: arrastrar 19 ms (18 en la Fase 11), al soltar un control 164 ms (268). Sin medir en equipos reales.
 
 Flojo de la Fase 12:
-- **Faltan abanicos y paraguas**: necesitan una mano que agarre. Quedan para la Fase 16.
+- Faltaban abanicos y paraguas: hechos en la Fase 16.
 - Un cinturón entra hasta unos 11 mm en el cuerpo en 2 a 3 % de sus puntos; bajo una campera ajustada puede asomar.
 - La punta del stiletto es más cuadrada de lo que debería; la botita, algo abultada adelante.
 - Con pelo largo y lacio, el pelo sobresale a los costados de la gorra y tapa los aros de perfil.
@@ -176,6 +176,25 @@ Flojo de la Fase 15:
 - Meter a mano un abrigo largo dentro de un pantalón deja pedazos asomando.
 - Escote, manga y largo no se editan desde el juego: se elige otra prenda del molde.
 - De 2024 a 2026 hay solo cinco prendas, y ninguna de 2026: se completa en la Fase 18. `traje_pantalon` y `conjunto_deportivo` tienen tres cada uno.
+- Sin medir en la Asus ni en el Xiaomi.
+
+**Fase 16 (calzado y accesorios): cerrada.** Muestras: `docs/fase16/muestra.jpg` y `docs/fase16/accesorios.jpg`.
+
+Hecho y probado (180 pruebas automáticas; uso real en PC, celular parado y acostado):
+- **156 calzados** (145 nuevos, 44 hormas) y **255 accesorios** (201 nuevos). En total, 946 cosas en el ropero.
+- Zapatero (`src/prendas/taller/zapatero.ts`): arma cada calzado en el momento desde `contenido/hormas.json` y `contenido/calzado.json`.
+- Taller de accesorios (`src/joyas/taller.ts`): sombreros, anteojos con cristal, guantes, correas y lo que se lleva en la mano. Todo sale de `contenido/joyas.json`.
+- La mano agarra (`src/pose/agarre.ts`): sube el antebrazo, gira la muñeca y cierra los dedos sobre el mango. Paraguas, abanicos, bastón, carteras y maletín; la manga acompaña.
+- Un solo sombrero y un solo par de anteojos a la vez.
+- **Criterio de salida:** cada accesorio nuevo medido en seis cuerpos (no flota y no se hunde), y una muestra revisada a ojo en seis cuerpos y cuatro ángulos.
+- Arreglado un error que ya estaba publicado: con ropa puesta, la vincha se estiraba hasta la cadera.
+
+Flojo de la Fase 16:
+- **A ojo, en los seis cuerpos y cuatro ángulos, se revisó una muestra**, no los 201. El resto se midió y se miró en uno o dos cuerpos.
+- Con caderas muy anchas o mucha panza, la cartera del antebrazo se inclina bastante hacia afuera para no atravesar el cuerpo.
+- Las cosas de la mano van siempre en la derecha, salvo que se arrastren. Si una pose mueve ese brazo, manda el agarre.
+- El sobre y la cajita de fiesta se apoyan contra la palma: los dedos no los envuelven.
+- El paraguas transparente se ve bien sobre el personaje, pero no refleja el fondo.
 - Sin medir en la Asus ni en el Xiaomi.
 
 ## Fase 6: detalle

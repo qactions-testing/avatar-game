@@ -294,7 +294,12 @@ void main() {
   float luz = nl * mix(.5, 1.0, ao);
   float s1 = banda(luz, .60), s2 = banda(luz, .42);
 #ifdef JOYA
-  float lab = 0.0, hueco = 0.0; vec4 Bri = vJ; vec3 b = vC.rgb; float hilo = trama(int(vH.x + .5), vH.yz, vH.w, V, N, hueco);
+  float lab = 0.0, hueco = 0.0; vec4 Bri = vJ; vec3 b = vC.rgb; float hilo = trama(int(vH.x + .5), vH.yz, vH.w, V, N, hueco), alfa = vC.a;
+#ifdef CALADA
+  if (alfa > .992) discard; alfa = (alfa > .98 ? 1.0 : 1.0 - pow(1.0 - alfa, .55 / max(abs(dot(N, V)), .12) + .45)) * (1.0 - hueco * .94); if (alfa < .02) discard;
+#else
+  if (alfa <= .992) discard;
+#endif
 #elif defined(UNA)
   vec3 b = t.rgb; float lab = 0.0;
 #elif !defined(TELA)
@@ -402,6 +407,8 @@ void main() {
 #ifdef TELA
   // Mezcla con lo de atrás: el color va multiplicado por la opacidad y la línea guarda la zona
   oColor = vec4(col, 1.0) * alfa; oLinea = vec4((normalize(vN) * .5 + .5) * (acabado.w > .5 ? id : 1.0), id);
+#elif defined(CALADA)
+  oColor = vec4(col, 1.0) * alfa; oLinea = vec4(normalize(vN) * .5 + .5, 1.0) * (vK.y < .5 ? 0.0 : id);
 #else
   oColor = vec4(col, 1.0);
   oLinea = vec4(normalize(vN) * .5 + .5, id);

@@ -59,6 +59,8 @@ export class Esqueleto {
 
   /** Acomoda una pose a este cuerpo: los pies quedan en el piso y las manos llegan a donde se apoyan. `alto`: grosor de la ropa sobre cada punto de la piel. */
   resolver(p: Pose, alto?: Float32Array): Postura {
+    // El brazo que sostiene algo se queda como está
+    const S = this.c.sostiene; if (S[0] || S[1]) p = { ...p, brazos: { i: S[0] ? {} : p.brazos?.i, d: S[1] ? {} : p.brazos?.d } };
     const r = this.quieta(), G = r.giros, I = (n: string) => this.id.get(n)!, J = (n: string) => this.j[I(n)], Q: Q4[] = [], P: V3[] = [];
     const mundo = (n: string, q: Q4) => { const i = I(n), a = this.padre[i]; Q[i] = q; G[i] = a < 0 ? q : mult(inverso(Q[a]), q); P[i] = a < 0 ? suma(this.j[i], r.cadera) : suma(P[a], llevar(Q[a], resta(this.j[i], this.j[a]))); };
     const local = (n: string, g: Q4) => { const a = this.padre[I(n)]; mundo(n, a < 0 ? g : mult(Q[a], g)); };
@@ -108,6 +110,8 @@ export class Esqueleto {
     }
     return r;
   }
+  /** Cierra los dedos de una mano sobre una postura dada, sin tocar el resto. */
+  cerrar(p: Postura, l: string, s: number, d: Dedos): void { const J = (n: string) => this.j[this.id.get(n)!], W0 = J(`mano.${l}`), nud = resta(J(`dedo21.${l}`), J(`dedo51.${l}`)); let N0 = uno(cruz(resta(J(`dedo31.${l}`), W0), nud)); if (N0[0] * s > 0) N0 = N0.map((x) => -x) as V3; this.dedos(l, s, d, nud, N0, (n, g) => { p.giros[this.id.get(n)!] = g; }); }
   private dedos(l: string, s: number, d: Dedos, nud: V3, N0: V3, local: (n: string, g: Q4) => void): void {
     const J = (n: string) => this.j[this.id.get(n)!], fl = d.flex ?? [0, 0, 0, 0], ab = d.abrir ?? 0;
     for (let f = 2; f <= 5; f++) for (let k = 1; k <= 3; k++) { const x = fl[f - 2], g = eje(nud, s * (x >= 0 ? x * PUNIO[k - 1] : x * SUELTA[k - 1][f - 2])); local(`dedo${f}${k}.${l}`, k > 1 ? g : mult(eje(N0, s * ab * [-9, -2, 5, 12][f - 2]), g)); }

@@ -8,7 +8,7 @@ import { lineaDe, obstaculoDe, Pelo, type Obstaculo } from '../pelo/pelo.ts';
 import { mismaForma, SECTORES, type Corte, type Peinado } from '../pelo/peinado.ts';
 import { Grilla } from '../cuerpo/grilla.ts';
 import type { Ancla } from '../pintura/desplegar.ts';
-import { centroDe, JOYAS, lugarDe, nueva, type Joya } from '../joyas/joyas.ts';
+import { centroDe, JOYAS, ladoDe, lugarDe, nueva, sosteniendo, type Joya } from '../joyas/joyas.ts';
 import { puntoDe, type Entorno } from '../joyas/lazo.ts';
 import { Joyero } from './joyero.ts';
 import { Posador, type Vestuario } from './posador.ts';
@@ -143,7 +143,8 @@ export class Escena {
     const a = this.pj; this.pj = p; const cambio = <K extends keyof Personaje>(k: K) => !a || a[k] !== p[k];
     const moldes = (x: Personaje | null) => x?.puestas.map((q) => (this.enSuLugar(q) && (FICHAS.get(q.id)?.molde || FICHAS.get(q.id)?.forma || FICHAS.get(q.id)?.pie) ? q.id : '')).join();
     const malla = cambio('cuerpo') && (!a || !igual(geometria(a.cuerpo), geometria(p.cuerpo)));
-    if (malla || moldes(a) !== moldes(p)) {
+    const manos = JSON.stringify(sosteniendo(p.joyas, this.cuerpo)); if (malla || moldes(a) !== moldes(p) || manos !== this.manos) {
+      this.manos = manos;
       this.sucio.cuerpo = true;
       // Barra en movimiento: borrador rápido. El reposo se cuenta desde que se terminó de dibujar, no desde el cambio:
       // así una computadora lenta también lo aprovecha
@@ -238,7 +239,7 @@ export class Escena {
     const p = this.pj; if (!p) return; const s = this.sucio, c = this.cuerpo, crono = (k: 'cuerpo' | 'ropa' | 'pelo' | 'tinta' | 'joyas', f: () => void) => { const t = performance.now(); f(); this.tiempos[k] = performance.now() - t; };
     if (s.cuerpo) crono('cuerpo', () => {
       const m: Record<string, number> = {}; for (const q of p.puestas) { const f = FICHAS.get(q.id); if (f?.molde && this.enSuLugar(q)) m[f.molde] = 1; }
-      c.calcular(conForma(p.cuerpo, p.puestas.filter((q) => this.enSuLugar(q))), m, this.borrador, pieDe(p.puestas)); const desde = this.seMovio(); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) if (id in FIJAS) q.prenda.ajustar(c); else if (!this.lejosDe(q.prenda, desde)) q.hechura = undefined; s.ropa = true; if (!this.borrador) { s.pelo = s.tinta = true; this.tinta.soltarPiel(); this.avisos.alto(c.alto); }
+      c.sostiene = sosteniendo(p.joyas, c); c.calcular(conForma(p.cuerpo, p.puestas.filter((q) => this.enSuLugar(q))), m, this.borrador, pieDe(p.puestas)); const desde = this.seMovio(); this.cuerpoEnBorrador = this.borrador; for (const [id, q] of this.piezas) if (id in FIJAS) q.prenda.ajustar(c); else if (!this.lejosDe(q.prenda, desde)) q.hechura = undefined; s.ropa = true; if (!this.borrador) { s.pelo = s.tinta = true; this.tinta.soltarPiel(); this.avisos.alto(c.alto); }
     });
     if (s.ropa) crono('ropa', () => {
       const abajo: Prenda[] = [], puestas: { p: Prenda; t: Tela }[] = [], hecho = this.hecho; let n = 0, igual = !s.cuerpo || this.parcial, movido = false; if (!igual) hecho.length = 0;
@@ -283,7 +284,7 @@ export class Escena {
     this.sucio = { cuerpo: false, ropa: false, pelo: false, tinta: false, tinte: false, joyas: false, unas: false, cara: false };
   }
   // ---------- Pose ----------
-  private vGeo = 0; private enPose = false; private relojAire = 0;
+  private manos = '[null,null]'; private vGeo = 0; private enPose = false; private relojAire = 0;
   /** Con la pose puesta solo se gira y se acerca: lo que se toca y se arrastra trabaja en la postura base. */
   posar(si: boolean): void { if (si === this.enPose) return; this.enPose = si; if (si) this.iluminar(null); this.pedir(); }
   get posando(): boolean { return this.enPose; }
@@ -291,7 +292,7 @@ export class Escena {
     const p = this.pj!, c = this.cuerpo, ropa: Vestuario['ropa'] = [], orden = [...this.piezas].sort((a, b) => p.puestas.findIndex((k) => k.id === a[0]) - p.puestas.findIndex((k) => k.id === b[0])); for (const [id, z] of orden) {
       const q = p.puestas.find((k) => k.id === id), f = FICHAS.get(id); if (!q || !f) { if (id in FIJAS) ropa.push({ malla: z.malla, prenda: z.prenda, corrida: false, falda: false, cabeza: true, espalda: false, calzado: false, capas: false, opaca: false }); continue; }
       const ok = this.enSuLugar(q); ropa.push({ malla: z.malla, prenda: z.prenda, corrida: !ok, falda: ok && !!f.corte && f.corte.dobla !== 'piernas', cabeza: ok && !!f.lugar && ['cabeza', 'lentes', 'orejas'].includes(f.lugar), espalda: ok && f.lugar === 'espalda', calzado: f.capa === 'calzado' && ok, capas: ok && (!!f.corte || f.capa === 'interior'), opaca: !seVe(arreglo(q)) }); }
-    const joyas = this.joyero.malla.visible ? { malla: this.joyero.malla as THREE.Mesh, partes: this.joyero.partes().map(({ j, pos }) => { const f = JOYAS.get(j.id)!, v = c.triForma[j.ancla.tri * 3]; return { pos, modo: j.id === 'cartera' ? 'cuelga' as const : f.modo === 'punto' || (f.modo === 'lazo' && (enBrazo(c, v) || c.base[v * 3 + 1] < 0.4)) ? 'rigida' as const : 'sigue' as const }; }) } : null;
+    const joyas = this.joyero.malla.visible ? { malla: this.joyero.malla as THREE.Mesh, partes: this.joyero.partes().map(({ j, pos }) => { const f = JOYAS.get(j.id)!, v = c.triForma[j.ancla.tri * 3]; return { pos, modo: f.modo === 'mano' ? `${f.lleva === 'antebrazo' ? 'ante2' : 'mano'}.${ladoDe(c, j.ancla) ? 'r' : 'l'}` : f.modo === 'cabeza' || f.modo === 'lentes' ? 'cabeza' : f.hacia === 'hombro' ? 'cuelga' as const : f.modo === 'punto' || (f.modo === 'lazo' && (enBrazo(c, v) || c.base[v * 3 + 1] < 0.4)) ? 'rigida' as const : 'sigue' as const }; }) } : null;
     return { piel: this.piel, ropa, joyas, pelo: this.melena.visible ? { malla: this.melena, pos: this.pelo.pos, n: this.pelo.vertices } : null, unas: { malla: this.manicura.malla, por: POR_UNA }, alto: this.capas.alto, suelo: this.piso.position.y };
   }
   private acomodar(dt: number): void {

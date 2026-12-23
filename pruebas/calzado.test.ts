@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict'; import { existsSync } from 'node:fs'; import { test } from 'node:test'; import textos from '../src/textos.json' with { type: 'json' }; import hormas from '../contenido/hormas.json' with { type: 'json' };
 import { NB } from '../src/cuerpo/cuerpo.ts'; import { decada, FICTICIAS } from '../src/marcas/marcas.ts'; import { armarCatalogo } from '../src/prendas/catalogo.ts'; import { Capas, type Prenda, type Puesta } from '../src/prendas/prenda.ts'; import { PRENDAS, TELAS, pieDe } from '../src/prendas/vestir.ts';
 import { CUERPOS, cuerpo, prenda } from './comun.ts';
@@ -28,3 +29,5 @@ for (let k = 0; k < 4; k++) test(`la suela sostiene al pie y los dedos quedan ad
     assert.ok(Math.max(...d) / Math.min(...d) < 1.5, `${f.id}: ${d.map((x) => (x * 1000).toFixed(0))}`);
   }
 });
+
+test('moldes y hormas no comparten nombre: una clave repetida pisaría a la otra', () => { const de = (n: string) => Object.keys(JSON.parse(readFileSync(new URL(`../contenido/${n}.json`, import.meta.url), 'utf8'))), m = new Set(de('moldes')); assert.deepEqual(de('hormas').filter((k) => m.has(k)), []); });

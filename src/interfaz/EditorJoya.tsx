@@ -8,7 +8,7 @@ import { Colores } from './Color.tsx';
 
 const E = textos.joyas, GRADOS = (g: number) => ((((g + 180) % 360) + 360) % 360) - 180;
 /** Primero, lo que se usa en joyas y accesorios; después, el resto de las telas. */
-const MATERIALES = ['metal', 'nacar', 'cristal', 'plastico', 'goma', 'cuero', 'charol', 'gamuza', 'terciopelo', 'saten', 'seda', 'punto'], TODOS = [...new Set([...MATERIALES, ...TELAS.keys()])].filter((k) => TELAS.has(k) && !['gasa', 'tul', 'encaje', 'vidrio'].includes(k)); /* las caladas no: acá no se ve a través */
+const MATERIALES = ['metal', 'nacar', 'cristal', 'plastico', 'goma', 'cuero', 'charol', 'gamuza', 'terciopelo', 'saten', 'seda', 'punto'], TODOS = [...new Set([...MATERIALES, ...TELAS.keys()])].filter((k) => TELAS.has(k));
 interface Datos { f: FichaJoya; j: Joya; n: number; /** Las que hay puestas de este modelo. */ iguales: number[]; puestas: Puesta[]; alCambiar: (x: Partial<Joya>) => void; elegir: (n: number) => void; otra: () => void }
 /** Color, material, tamaño y por encima de qué va una joya o un accesorio. */
 export function EditorJoya({ f, j, n, iguales, puestas, alCambiar, elegir, otra }: Datos) {

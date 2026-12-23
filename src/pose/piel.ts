@@ -47,7 +47,8 @@ export function dePelo(pos: Float32Array, n: number, e: Esqueleto): Atadura {
   for (let i = 0; i < n; i++) { const y = pos[i * 3 + 1], h = Math.max(0, Math.min(1, (y - y1) / (y0 - y1))), s = h * h * (3 - 2 * h), b = Math.max(0, Math.min(1, (y2 - y) / 0.2)); d[cab] = s; d[tor] = (1 - s) * (1 - b); d[col] = (1 - s) * b; elegir(d, a, i); d.fill(0); } return a;
 }
 /** Joyas: las chicas van enteras con la piel que tienen al lado; las que dan una vuelta siguen punto por punto. */
-export function dePieza(pos: Float32Array, n: number, c: Cuerpo, a: Atadura, desde: number, modo: 'rigida' | 'sigue' | 'cuelga', e: Esqueleto): void {
+export function dePieza(pos: Float32Array, n: number, c: Cuerpo, a: Atadura, desde: number, modo: string, e: Esqueleto): void {
+  const fijo = e.id.get(modo); if (fijo !== undefined) { for (let i = desde; i < desde + n; i++) { a.i[i * 4] = fijo; a.w[i * 4] = 255; } return; }
   const cerca = (x: number, y: number, z: number) => Math.max(0, c.grilla.cercano(x, y, z, 0.4)), mn = [9, 9, 9], mx = [-9, -9, -9]; for (let i = 0; i < n * 3; i++) { mn[i % 3] = Math.min(mn[i % 3], pos[i]); mx[i % 3] = Math.max(mx[i % 3], pos[i]); }
   if (modo === 'rigida') { let v = 0, d = 9; for (let i = 0; i < n; i += 1 + (n >> 6)) { const x = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], b = cerca(x[0], x[1], x[2]), q = Math.hypot(...x.map((k, j) => k - c.pos[b * 3 + j])); if (q < d) { d = q; v = b; } } for (let i = 0; i < n; i++) copiar(c, v, a, desde + i); return; }
   if (modo === 'sigue') { for (let i = 0; i < n; i++) copiar(c, cerca(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), a, desde + i); return; }
