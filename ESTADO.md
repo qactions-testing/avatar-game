@@ -263,9 +263,18 @@ Flojo de la Fase 20:
 - Moldear arrastrando sobre el cuerpo y ubicar un tatuaje nuevo en otra zona piden puntero; con teclado están las barras y el mando.
 - Sin probar con un lector de pantalla real ni escuchado en parlantes: se comprobó que el sonido se dispara, no cómo suena.
 
-Para la Fase 21:
-- Las fichas de MakeHuman Community (`/node/…`) ya no abren (23/12/2026). Los créditos enlazan la página del paquete, que nombra pieza, autor y licencia (`recursos/makehuman_paquetes.json`); falta decidir si `ASSETS.md` también.
-- Borde interno irregular en el jean tonel.
+**Fase 21 (prueba final): cerrada, con la fluidez sin confirmar en equipos reales.** Muestra: `docs/fase21/muestra.jpg`.
+
+- **Recorrido completo como jugador nuevo**, en PC y celular, del primer aviso a la foto, el Álbum y volver a abrir. Quedó como prueba: `pruebas/uso_recorrido.cjs`.
+- Fallas encontradas y corregidas: al pasar a Tatuaje, Escena o Álbum la cámara quedaba pegada a la cara o a las uñas; el mando de un lunar, una prenda o un tatuaje seguía abierto en otras secciones; borde interno roto en los jeans más anchos (tonel y barril).
+- **Uso al azar:** `pruebas/uso_mono.cjs [pc|celular] [semilla] [segundos]` aprieta botones, mueve barras y arrastra buscando errores; al final recarga y compara.
+- **Licencias:** autor y licencia contrastados con la página de origen el 23/12/2026: 47 modelos de Sketchfab (45 CC BY, 2 CC0) y 42 piezas de MakeHuman. En los 113 dibujos de Openclipart se contrastó el autor; el sitio entero es CC0. Los enlaces muertos de MakeHuman en `ASSETS.md` ahora van a la página del paquete.
+- **Las dos versiones**, probadas en el navegador con una marca inventada: su logo aparece en la privada y no en la pública (`docs/MARCAS.md`).
+
+Flojo de la Fase 21:
+- 60 fps en la notebook y 30 en el celular siguen sin medirse en los equipos reales: `/?medir`.
+- El contorno de los pantalones sueltos es apenas ondulado de costado. Alisarlo marcaba las rodillas: se descartó.
+- La versión privada se probó con un logo; `/marcas` está vacía hasta que el usuario cargue lo suyo.
 
 ## Fase 6: detalle
 

@@ -43,6 +43,7 @@ import { ojosAlAzar, peloAlAzar, pielAlAzar, velloAlAzar } from '../nucleo/azar.
 import { colorMarca } from '../render/rasgos.ts';
 
 /** Grado, en radianes. */
+/** Secciones que dejan la cámara cerca. */ const CERCA: Solapa[] = ['cara', 'piel', 'ojos', 'pelo', 'maquillaje'];
 const GRADO = Math.PI / 180, TECLAS: Record<string, string> = { q: 'girarI', Q: 'girarI', e: 'girarD', E: 'girarD', '+': 'agrandar', '-': 'achicar' };
 const SOLAPAS = ['cuerpo', 'cara', 'piel', 'ojos', 'pelo', 'ropa', 'maquillaje', 'tatuaje', 'escena', 'guardados'] as const; export type Solapa = (typeof SOLAPAS)[number];
 declare global { interface Window { juego?: { escena: Escena; leer: () => Personaje; poner: (p: Partial<Personaje>) => void; azar: (n: number) => Forma; azarCara: (n: number) => Rasgos; peinado: (e: unknown) => Peinado } } }
@@ -173,7 +174,12 @@ export function App() {
   const nombreLogo = (id: string, n: number) => { const q = p.puestas.find((k) => k.id === id), l = q && arreglo(q).logos[n]; return `${textos.logos.logo}: ${(l && LOGOS.get(l.id)?.nombre) ?? textos.logos.falta}`; };
   const nombreTat = (n: number) => { const t = p.tatuajes[n]; return !t ? '' : marca(t.id) ? nombres[t.id] : nombreTatuaje(t); }, nombreSel = sel?.tipo === 'prenda' ? FICHAS.get(sel.id)?.nombre : sel?.tipo === 'logo' ? nombreLogo(sel.id, sel.n) : sel?.tipo === 'joya' ? JOYAS.get(p.joyas[sel.n]?.id)?.nombre : sel ? nombreTat(sel.n) : '';
   const alCandado = (id: string) => fijar((a) => ({ ...a, candados: a.candados.includes(id) ? a.candados.filter((k) => k !== id) : [...a.candados, id] }));
-  const irA = (s: Solapa) => { setSolapa(s); setPanel(true); if (s === solapa) return; if (s === 'escena' || s === 'guardados') setSel(null); if (s === 'cara' || s === 'ojos' || s === 'maquillaje') escena.current?.vista('cara'); else if (s === 'pelo') escena.current?.vista('pelo'); else if ((s === 'cuerpo' || s === 'ropa' || s === 'escena' || s === 'guardados') && (solapa === 'pelo' || solapa === 'cara' || solapa === 'ojos' || solapa === 'piel' || solapa === 'maquillaje')) escena.current?.vista('frente'); };
+  /** Cada sección arranca con la vista que le sirve y sin el mando de lo que se editaba en otra. */
+  const irA = (s: Solapa) => {
+    setSolapa(s); setPanel(true); if (s === solapa) return; setSel(null); const e = escena.current;
+    if (s === 'cara' || s === 'ojos' || s === 'maquillaje') e?.vista('cara'); else if (s === 'pelo') e?.vista('pelo');
+    else if (s === 'escena' || s === 'guardados' ? solapa !== 'escena' && solapa !== 'guardados' : s !== 'piel' && CERCA.includes(solapa)) e?.vista('frente');
+  };
   useEffect(() => { document.getElementById(`solapa-${solapa}`)?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [solapa]);
   const flechas = (e: KE) => { const d = ['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 0; if (!d) return; e.preventDefault(); const s = SOLAPAS[(SOLAPAS.indexOf(solapa) + d + SOLAPAS.length) % SOLAPAS.length]; irA(s); document.getElementById(`solapa-${s}`)?.focus(); };
   const imagen = useMemo(() => (gotero ? escena.current?.pixeles() ?? null : null), [gotero]);
