@@ -31,6 +31,7 @@ def tinta(p):
         for i, t in enumerate(p.get('van', range(1, len(p['matices']) + 1))): w[..., t] += c * (k == i)
         w[..., 0] = np.clip((1 - mx - lo * .5) / (hi - lo), 0, 1) * (1 - c * .25)
     else: w[..., p.get('va', 0)] = np.clip((1 - rgb @ [.3, .59, .11] - lo) / (hi - lo), 0, 1) ** p.get('gama', 1)
+    if 'corte' in p: x0, y0, x1, y1 = p['corte']; h, a = w.shape[:2]; m = np.zeros((h, a)); m[int(y0 * h):int(y1 * h), int(x0 * a):int(x1 * a)] = 1; w *= m[..., None]
     return w
 def nube(rng, h, w, celdas, oct=4):
     s = np.zeros((h, w)); q = 0
@@ -41,7 +42,7 @@ def lavado(r, sil, k):
     rng = np.random.default_rng(k); h, w = sil.shape; y, x = np.mgrid[0:h, 0:w] / max(h, w); o = np.zeros((h, w, 4)); borde = nube(rng, h, w, 5); grano = nube(rng, h, w, 9, 5)
     for t, cx, cy, R, f in r['manchas']:
         d = np.hypot(x - cx, y - cy) / R + (borde - .5) * (1.5 if r.get('libre') else .5); m = np.clip((1 - d) / (.10 if r.get('libre') else .7), 0, 1); orla = np.exp(-((1 - d) / .05) ** 2) * .35 if r.get('libre') else 0
-        borde = np.roll(borde, (h // 3, w // 5), (0, 1)); o[..., t] = np.maximum(o[..., t], np.clip(m * (.55 + .55 * grano) + orla * m, 0, 1) * f)
+        borde = nube(rng, h, w, 5); o[..., t] = np.maximum(o[..., t], np.clip(m * (.55 + .55 * grano) + orla * m, 0, 1) * f)
     if r.get('libre'):
         for _ in range(r.get('gotas', 40)): t = r['manchas'][rng.integers(len(r['manchas']))]; a = rng.random() * 6.283; q = t[3] * (1.0 + rng.random() * .75); R = .004 + .013 * rng.random() ** 3; o[..., t[0]] = np.maximum(o[..., t[0]], np.clip((R - np.hypot(x - t[1] - q * np.cos(a), y - t[2] - q * np.sin(a))) / .0015, 0, 1) * t[4] * .8)
     else: o *= sil[..., None]

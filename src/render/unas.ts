@@ -3,8 +3,9 @@ import type { Cuerpo } from '../cuerpo/cuerpo.ts';
 import type { Personaje } from '../nucleo/estado.ts';
 import type { Acabado } from '../maquillaje/maquillaje.ts';
 import { apoyos, CARAS, COLUMNAS, FILAS, moldear, POR_UNA, UNAS_VERTICES, type Medidas } from '../unas/malla.ts';
-import { anchoEn, disenoUna, formaUna, UNAS_N, type CapaUna, type Una } from '../unas/unas.ts';
+import { anchoEn, disenoUna, formaUna, UNAS_N, type Una } from '../unas/unas.ts';
 import { entonar } from './rasgos.ts';
+import { DIBUJOS, type Capa } from './unas_dibujos.ts';
 
 type C2 = CanvasRenderingContext2D;
 const CW = 200, CH = 256, COL = 5, FIL = 4;
@@ -14,7 +15,8 @@ export const pielUna = (piel: string) => entonar(piel, 1.04, 0.99, 0.99, 14);
 export const coloresUna = (u: Una, piel: string): string[] => disenoUna(u.diseno).colores.map((c, i) => u.colores[i] || c || pielUna(piel));
 
 /** Cada capa dibuja en milímetros: x hacia un costado, y de la raíz a la punta. `w` es el ancho, `l` el largo total y `e` el lecho. */
-const CAPAS: Record<string, (g: C2, q: CapaUna, C: string[], w: number, l: number, e: number) => void> = {
+const CAPAS: Record<string, Capa> = {
+  ...DIBUJOS,
   medialuna: (g, q, _, w) => { g.globalAlpha = q.a ?? 1; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(w / 2, 0, w * 0.32, w * 0.2, 0, 0, 7); g.fill(); },
   borde: (g, q, _, w, l, e) => { g.globalAlpha = q.a ?? 1; g.fillStyle = '#fffaf2'; sonrisa(g, w, l, e, 0.25, 0); g.fill(); },
   frances: (g, q, C, w, l, e) => { g.fillStyle = C[q.c]; sonrisa(g, w, l, e - w * 0.12, q.curva ?? 0.5, 0); g.fill(); },
@@ -40,10 +42,11 @@ export function pintarUna(g: C2, u: Una, piel: string, x: number, y: number, w: 
 }
 export const TIPOS_CAPA = Object.keys(CAPAS);
 
-const fotos = new Map<string, string>();
+const fotos = new Map<string, string>(), clave = (u: Una, piel: string) => JSON.stringify([u, u.diseno === 'natural' && piel]);
+/** La foto, si ya se dibujó. */ export const fotoHecha = (u: Una, piel: string): string | undefined => fotos.get(clave(u, piel));
 /** Miniatura con el contorno de la forma, para los catálogos. */
 export function fotoUna(u: Una, piel: string): string {
-  const k = JSON.stringify([u, u.diseno === 'natural' && piel]), y = fotos.get(k); if (y) return y; const c = document.createElement('canvas'), g = c.getContext('2d')!, W = 0.012, lecho = 0.012, total = lecho + W * 2.3 * u.largo ** 1.35, H = 132, e = H / (lecho + W * 1.35), f = formaUna(u.forma), w = W * e, h = total * e; c.width = 84; c.height = H + 8; g.translate(42, 4); const P = new Path2D();
+  const k = clave(u, piel), y = fotos.get(k); if (y) return y; const c = document.createElement('canvas'), g = c.getContext('2d')!, W = 0.012, lecho = 0.012, total = lecho + W * 2.3 * u.largo ** 1.35, H = 132, e = H / (lecho + W * 1.35), f = formaUna(u.forma), w = W * e, h = total * e; c.width = 84; c.height = H + 8; g.translate(42, 4); const P = new Path2D();
   for (const s of [-1, 1]) for (let i = 0; i <= 60; i++) { const t = s < 0 ? 1 - i / 60 : i / 60, d = t * total, a = Math.min(1, d / (W * 0.36)), m = Math.min(anchoEn(f, d, lecho, total), 0.4 + 0.6 * Math.sqrt(1 - (1 - a) ** 2)), x = (s * m * w) / 2, z = d * e + (f.sesgo && d > lecho * 0.8 ? ((d - lecho * 0.8) / (total - lecho * 0.8)) * f.sesgo * w * 0.5 * (s * m - 1) : 0); if (s < 0 && !i) P.moveTo(x, z); else P.lineTo(x, z); }
   P.closePath(); g.save(); g.clip(P); pintarUna(g, u, piel, -w / 2, 0, w, h, { ancho: W, lecho, total }); const l = g.createLinearGradient(-w / 2, 0, w / 2, 0), b = u.acabado || disenoUna(u.diseno).acabado, br = b === 'mate' ? 0 : b === 'satinado' ? 0.3 : 0.7; if (b === 'metal') { l.addColorStop(0, '#0008'); l.addColorStop(0.3, '#fffc'); l.addColorStop(0.5, '#0003'); l.addColorStop(0.75, '#0007'); l.addColorStop(1, '#fff8'); } else { l.addColorStop(0, '#0003'); l.addColorStop(0.2, '#0000'); l.addColorStop(0.26, `rgba(255,255,255,${br})`); l.addColorStop(0.36, `rgba(255,255,255,${br})`); l.addColorStop(0.42, '#0000'); l.addColorStop(0.8, '#0000'); l.addColorStop(1, '#0003'); } g.fillStyle = l; g.fillRect(-w, 0, w * 2, h); g.restore(); g.strokeStyle = '#0005'; g.lineWidth = 1.5; g.stroke(P);
   const r = c.toDataURL('image/webp', 0.9); fotos.set(k, r); return r;

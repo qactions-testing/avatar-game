@@ -39,7 +39,7 @@ export class Cuerpo {
     this.aristas = l('aristas'); this.ojos = indice.ojos; this.controles = indice.controles;
     this.vec = vecinos(NB, this.aristas); this.triForma = this.tri.map((v) => this.mapa[v]);
     for (const [k, e] of Object.entries(indice.escala)) this.deltas.set(k, { i: l(`${k}#i`), d: l(`${k}#d`), e });
-    this.liso = this.puntaBusto();
+    this.liso = this.puntaBusto(); for (const { v, f } of this.liso) this.emparejar[v] = f;
     // Reparto izquierda/derecha con transición suave de 4 cm en el centro del cuerpo
     const n = this.base.length / 3; this.izq = new Float32Array(n); for (let i = 0; i < n; i++) { const t = Math.max(0, Math.min(1, (this.base[i * 3] + 0.02) / 0.04)); this.izq[i] = t * t * (3 - 2 * t); }
     // Antebrazo y mano, salteados: alcanza para saber si tocan la cadera
@@ -65,6 +65,7 @@ export class Cuerpo {
   /** `controles` va de -1 a 1; `moldes`, de 0 a 1, es lo que hacen las prendas interiores. */
   /** La segunda piel es lisa: nada se marca en la punta del busto, ni en la piel ni en la ropa que apoya ahí. */
   private liso: { v: number; f: number }[] = [];
+  /** Cuánto se empareja la tela apoyada en cada vértice (0 a 1). */ readonly emparejar = new Float32Array(NB);
   private puntaBusto(): { v: number; f: number }[] {
     const B = this.base, { ini, lista } = this.vec, r: { v: number; f: number }[] = [];
     for (const s of [1, -1]) {

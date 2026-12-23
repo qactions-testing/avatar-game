@@ -220,6 +220,14 @@ export class Prenda {
     return movidos;
   }
 
+  /** Sobre la punta del busto la malla junta triángulos muy chicos y el brillo marcaría un punto: las normales se reparten desde el contorno. */
+  private emparejar(c: Cuerpo): void {
+    const g = this.normal, { ini, lista } = this.vec, l: number[] = []; for (let i = 0; i < this.cantidad; i++) if (this.cerca[i] >= 0 && c.emparejar[this.cerca[i]] > 0.02 && ini[i + 1] > ini[i]) l.push(i);
+    const q = new Float32Array(l.length * 3); for (let n = 0; n < 24; n++) {
+      l.forEach((i, m) => { let x = 0, y = 0, z = 0; for (let e = ini[i]; e < ini[i + 1]; e++) { const o = lista[e] * 3; x += g[o]; y += g[o + 1]; z += g[o + 2]; } const f = Math.min(1, c.emparejar[this.cerca[i]] * 1.5), d = Math.hypot(x, y, z) || 1, j = i * 3; q[m * 3] = g[j] + (x / d - g[j]) * f; q[m * 3 + 1] = g[j + 1] + (y / d - g[j + 1]) * f; q[m * 3 + 2] = g[j + 2] + (z / d - g[j + 2]) * f; });
+      l.forEach((i, m) => { for (let k = 0; k < 3; k++) g[i * 3 + k] = q[m * 3 + k]; });
+    }
+  }
   /** Lugar: aplica posición, giro y escala exactos y separa de la piel y de las capas de abajo lo que la atraviese. */
   colocar(c: Cuerpo, capas: Capas, q: Puesta, t: Tela, borrador = false): void {
     const pasadas = borrador ? 2 : 7;
@@ -263,7 +271,7 @@ export class Prenda {
       if (!borrador) for (let k = 0, m: Uint8Array | undefined; k < (t.desde ? 0 : 4); k++) m = this.tapar(c, capas, m);
       if (this.orden) { if (!borrador && this.holgado) this.aflojar(c, capas, t); this.orden.ordenar(p, this.cerca, this.distancia, borrador ? 2 : 5); if (!borrador) this.medir(c); }
     }
-    normales(p, this.triForma, this.normal);
+    normales(p, this.triForma, this.normal); if (!borrador) this.emparejar(c);
     const cn = this.canon;
     for (let i = 0; i < this.cantidad; i++) for (let k = 0; k < 3; k++) { const b = this.cerca[i], j = i * 3 + k; cn[j] = b < 0 ? 9 : c.base[b * 3 + k] + p[j] - c.pos[b * 3 + k]; }
     suavizar(cn, 3, this.vec, this.tmp, 0.5);

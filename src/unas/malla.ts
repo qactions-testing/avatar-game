@@ -17,6 +17,8 @@ const mas = (a: V, b: V, k: number): V => [a[0] + b[0] * k, a[1] + b[1] * k, a[2
  */
 export function moldear(c: Cuerpo, n: number, u: Una, pos: Float32Array, normal: Float32Array, uv: Float32Array, canon: Float32Array): Medidas {
   const G = L[n].map((q): V => { const [i, j, k] = [q[0] * 3, q[1] * 3, q[2] * 3], z = 1 - q[3] - q[4], P = c.pos; return [0, 1, 2].map((e) => P[i + e] * q[3] + P[j + e] * q[4] + P[k + e] * z) as V; });
+  // La yema se angosta en la punta, la uña no: ahí conserva casi todo su ancho en vez de quedar con cuello
+  const fila = resta(G[8], G[6]), falta = largo(resta(G[5], G[3])) * 0.95 - largo(fila); if (falta > 0) { const s = uno(fila); G[6] = mas(G[6], s, -falta / 2); G[8] = mas(G[8], s, falta / 2); }
   const f = formaUna(u.forma), l1 = largo(resta(G[4], G[1])), l2 = largo(resta(G[7], G[4])), lc = l1 + l2, medio = Math.max(0.15, Math.min(0.85, l1 / lc)), ancho = largo(resta(G[5], G[3]));
   const libre = ancho * (esPie(n) ? 0.05 + 0.35 * u.largo : 0.07 + 2.3 * u.largo ** 1.35 + (u.largo > 0.02 ? (f.minimo ?? 0) * 0.12 : 0)), total = lc + libre;
   // Superficie del lecho: parábola por las tres columnas y por las tres filas

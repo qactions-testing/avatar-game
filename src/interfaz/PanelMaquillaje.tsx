@@ -1,9 +1,9 @@
-import { memo, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ACABADOS, buscarLooks, capaNueva, FORMAS, formaDe, LOOKS, PINTADAS, ponerCapa, TIPOS, VARIAS, type Capa, type TipoCapa } from '../maquillaje/maquillaje.ts';
 import type { Personaje } from '../nucleo/estado.ts';
 import { colorDe, pintadas } from '../render/maquillaje.ts';
 import { labiosDe } from '../render/rasgos.ts';
-import { coloresUna, fotoUna } from '../render/unas.ts';
+import { coloresUna, fotoHecha, fotoUna } from '../render/unas.ts';
 import textos from '../textos.json';
 import { DISENOS, disenoUna, FORMAS_UNA, UNA, UNAS, type Una, type Unas } from '../unas/unas.ts';
 import { Barra } from './Barra.tsx';
@@ -21,6 +21,12 @@ const Carita = memo(function Carita({ capas, piel, cejas }: { capas: Capa[]; pie
     <path d="M12 -1675C24 -1681 38 -1684 52 -1676" fill="none" stroke={cejas} strokeWidth={3.6 * (1 + (ceja ? formaDe(ceja).grosor! * 0.6 : 0))} strokeLinecap="round" opacity={ceja && formaDe(ceja).borra ? 0.25 : 0.85} /></g>;
   return <svg viewBox="-66 -1714 132 142" aria-hidden="true"><rect x="-70" y="-1760" width="140" height="240" fill={piel} />{[1, -1].map(mitad)}<path d="M-8 -1622Q0 -1615 8 -1622" fill="none" stroke="#0003" strokeWidth="2" />
     <path d="M-24 -1597C-14 -1606 -5 -1609 0 -1606C5 -1609 14 -1606 24 -1597C14 -1583 -14 -1583 -24 -1597Z" fill={labial ? colorDe(labial, p) : labiosDe(piel)} fillOpacity={labial ? 0.4 + labial.intensidad * 0.6 : 1} stroke={borde ? colorDe(borde, p) : 'none'} strokeWidth="1.8" /><path d="M-23 -1597Q0 -1593 23 -1597" fill="none" stroke="#0004" strokeWidth="1" /></svg>;
+});
+/** Se dibuja recién cuando entra en pantalla: todas juntas frenan una computadora lenta. */
+const FotoUna = memo(function FotoUna({ diseno, piel }: { diseno: string; piel: string }) {
+  const u = useMemo<Una>(() => ({ ...UNA, forma: 'almendra', largo: 0.35, diseno }), [diseno]), ref = useRef<HTMLImageElement>(null), [, pintar] = useState(0), src = fotoHecha(u, piel);
+  useEffect(() => { if (src || !ref.current) return; const o = new IntersectionObserver((l) => { if (l.some((e) => e.isIntersecting)) { o.disconnect(); fotoUna(u, piel); pintar((n) => n + 1); } }, { rootMargin: '80px' }); o.observe(ref.current); return () => o.disconnect(); }, [src, u, piel]);
+  return <img ref={ref} src={src} alt="" width={84} height={140} />;
 });
 interface Datos { p: Personaje; cara: (l: Capa[]) => void; unas: (u: Unas) => void; mirar: (que: 'cara' | number, dedo?: number) => void; tapadas: (l: number[]) => boolean }
 export function PanelMaquillaje(d: Datos) {
@@ -63,7 +69,7 @@ function PanelUnas({ p, unas, mirar, tapadas }: Datos) {
     {uno && <div className="zonas dedos" role="group" aria-label={U.dedo}>{[-1, 0, 1, 2, 3, 4].map((k) => <button key={k} aria-pressed={dedo === k} onClick={() => ver(grupo, k)}>{k < 0 ? U.cinco : (G[0] > 1 ? U.dedosPie : U.dedosMano)[k]}</button>)}</div>}
     {tapadas(cuales) && <p className="nota">{U.tapadas}</p>}
     <h2>{U.diseno}</h2><div className="zonas tira" role="group" aria-label={U.estilos}>{['', ...etiquetas].map((e) => <button key={e} aria-pressed={etiqueta === e} onClick={() => setEtiqueta(e)}>{e ? e[0].toUpperCase() + e.slice(1) : T.todos}</button>)}</div>
-    <div className="unas" role="group" aria-label={U.diseno}>{DISENOS.filter((x) => !etiqueta || x.etiquetas.includes(etiqueta)).map((x) => <button key={x.id} aria-pressed={todas((q) => q.diseno === x.id)} onClick={() => { setColor(0); poner({ diseno: x.id, colores: [], acabado: '' }); }}><img src={fotoUna({ ...UNA, forma: 'almendra', largo: 0.35, diseno: x.id }, p.piel)} alt="" /><span>{x.nombre}</span></button>)}</div>
+    <div className="unas" role="group" aria-label={U.diseno}>{DISENOS.filter((x) => !etiqueta || x.etiquetas.includes(etiqueta)).map((x) => <button key={x.id} aria-pressed={todas((q) => q.diseno === x.id)} onClick={() => { setColor(0); poner({ diseno: x.id, colores: [], acabado: '' }); }}><FotoUna diseno={x.id} piel={p.piel} /><span>{x.nombre}</span></button>)}</div>
     {d.colores.length > 1 && <div className="zonas partes" role="group" aria-label={U.colores}>{d.colores.map((_, k) => <button key={k} className="con-icono" aria-pressed={elegido === k} onClick={() => setColor(k)}><i className="punto" style={{ background: base[k] }} />{k ? `${U.dibujo} ${k}` : U.fondo}</button>)}</div>}
     <Colores key={`${u.diseno}${elegido}`} nombre={elegido ? `${U.dibujo} ${elegido}` : U.fondo} lista={['#b3122b', '#f3cfc4', '#17151a', '#ffffff', '#7f4fc9']} valor={base[elegido]} alCambiar={(c) => poner({ colores: d.colores.map((_, k) => (k === elegido ? c : u.colores[k] ?? '')) })} />
     {u.colores.some(Boolean) && <button className="suave limpiar" onClick={() => poner({ colores: [] })}>{U.original}</button>}

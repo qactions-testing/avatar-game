@@ -6,7 +6,9 @@ export const UNAS_N = 20;
 export interface Una { forma: string; largo: number; diseno: string; colores: string[]; acabado: Acabado | '' }
 /** Mano izquierda (pulgar a meñique), mano derecha, pie izquierdo (gordo a chico) y pie derecho. */
 export type Unas = Una[];
-export interface CapaUna { t: string; c: number; c2?: number; a?: number; curva?: number; sube?: number; ancho?: number; desde?: number; hasta?: number; x?: number; y?: number; r?: number; n?: number; semilla?: number; fino?: number; menos?: number }
+export interface CapaUna { t: string; c: number; c2?: number; a?: number; curva?: number; sube?: number; ancho?: number; desde?: number; hasta?: number; x?: number; y?: number; r?: number; n?: number; semilla?: number; fino?: number; menos?: number;
+  /** `d` es el motivo suelto; `puntas`, cuántas tiene; `giro`, en grados. */
+  d?: string; c3?: number; giro?: number; puntas?: number }
 /** Perfil: [avance, medio ancho] desde donde empieza a afinarse hasta la punta. */
 export interface FormaUna { id: string; nombre: string; desde: number; perfil: number[][]; sesgo?: number; filo?: number; minimo?: number }
 export interface DisenoUna { id: string; nombre: string; etiquetas: string[]; colores: string[]; acabado: Acabado; capas: CapaUna[] }

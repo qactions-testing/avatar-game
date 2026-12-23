@@ -12,7 +12,9 @@ export function meter(adentro: Prenda, afuera: Prenda, c: Cuerpo, aire = 0.005):
     for (let i = 0; i < n; i++) {
       const j = i * 3, x = V[j] + D[j], y = V[j + 1] + D[j + 1], z = V[j + 2] + D[j + 2], b = g.cercano(x, y, z, 0.16) * 3; if (b < 0) continue;
       const dx = x - S[b], dy = y - S[b + 1], dz = z - S[b + 2], d = dx * N[b] + dy * N[b + 1] + dz * N[b + 2]; if (d <= -aire || Math.hypot(dx - d * N[b], dy - d * N[b + 1], dz - d * N[b + 2]) > 0.035) continue;
-      for (let k = 0; k < 3; k++) D[j + k] -= N[b + k] * (d + aire); if (!v) corridos++;
+      // Bajo la panza la tela de afuera mira al piso, y lo que cuelga más abajo del ruedo ya salió: empujarlo lo metería entre las piernas
+      const f = Math.min(1, Math.max(0, (N[b + 1] + 0.75) / 0.35)) * (afuera.anillo[b / 3] < 1 ? Math.min(1, Math.max(0, 1 + (dy + 0.022) / 0.03)) : 1); if (!f) continue;
+      for (let k = 0; k < 3; k++) D[j + k] -= N[b + k] * (d + aire) * f; if (!v) corridos++;
     }
     if (!corridos) return 0; if (v < 4) suavizar(D, 3, adentro.vec, t, 0.5);
   }

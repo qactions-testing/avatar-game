@@ -8,7 +8,7 @@ import { cuerpo, CUERPOS } from './comun.ts';
 const HEX = /^#[0-9a-f]{6}$/, unicos = (l: { id: string }[]) => assert.equal(new Set(l.map((x) => x.id)).size, l.length), RAIZ = new URL('..', import.meta.url), tat = { id: 'ancla', ancla: { tri: 5, a: 0.3, b: 0.3 }, tam: 0.1, giro: 0, color: '', opacidad: 0.9 };
 
 test('Fase 13: 60 diseños o más entre tatuajes, looks y uñas, en los 14 estilos pedidos', () => {
-  assert.ok(TATUAJES.size + LOOKS.length + DISENOS.length >= 60); assert.equal(FORMAS_UNA.length, 12); assert.equal(ESTILOS.length, 14);
+  assert.ok(TATUAJES.size >= 160 && LOOKS.length >= 80 && DISENOS.length >= 80); assert.equal(FORMAS_UNA.length, 12); assert.equal(ESTILOS.length, 14);
 });
 test('tatuajes: ficha completa, archivo en su lugar y contexto en los de los pueblos', () => {
   for (const f of TATUAJES.values()) {

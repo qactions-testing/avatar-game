@@ -83,7 +83,92 @@ Incorporados el 22/12/2026. Salida en `public/f3`; se regeneran con `npm run ass
 | [Openclipart 339484](https://openclipart.org/detail/339484) (tatuaje: Polilla) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
 | [Openclipart 346758](https://openclipart.org/detail/346758) (tatuaje: Daga y rosa) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
 | [Openclipart 352188](https://openclipart.org/detail/352188) (tatuaje: Grullas) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 22/12/2026 |
-| 20 tatuajes, 15 looks de maquillaje, 12 formas y 17 diseños de uñas | Propios | — | Dibujados por código (`herramientas/tatuajes_propios.py`, `contenido/maquillaje.json`, `contenido/unas.json`) |
+| [Openclipart 964](https://openclipart.org/detail/964) (tatuaje: Música con shamisen) | johnny_automatic | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 1523](https://openclipart.org/detail/1523) (tatuaje: Abeja) | johnny_automatic | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 7460](https://openclipart.org/detail/7460) (tatuaje: Escorpión) | johnny_automatic | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 7535](https://openclipart.org/detail/7535) (tatuaje: Faro en la costa) | johnny_automatic | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 7610](https://openclipart.org/detail/7610) (tatuaje: Cangrejo) | johnny_automatic | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 16864](https://openclipart.org/detail/16864) (tatuaje: Loto en acuarela) | sebek | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 23317](https://openclipart.org/detail/23317) (tatuaje: Nopal en flor) | warszawianka | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 25699](https://openclipart.org/detail/25699) (tatuaje: Cuadro de nudos) | francesco_rollandin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 25776](https://openclipart.org/detail/25776) (tatuaje: Libélula) | kattekrab | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 125695](https://openclipart.org/detail/125695) (tatuaje: Diamante) | lmproulx | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 140503](https://openclipart.org/detail/140503) (tatuaje: Grulla de papel) | yamachem | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 163783](https://openclipart.org/detail/163783) (tatuaje: Polilla luna) | Borboleta_org | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 164155](https://openclipart.org/detail/164155) (tatuaje: Tiburón) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 168397](https://openclipart.org/detail/168397) (tatuaje: Máscara de filos) | ivoermejo | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 171059](https://openclipart.org/detail/171059) (tatuaje: Máscara de teatro noh) | stilg4r | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 173360](https://openclipart.org/detail/173360) (tatuaje: Reloj de arena) | markroth8 | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 177780](https://openclipart.org/detail/177780) (tatuaje: Medusa en acuarela) | Child_of_Light | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 192051](https://openclipart.org/detail/192051) (tatuaje: Hongos) | ohsoniftyvintagegraphics | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 192720](https://openclipart.org/detail/192720) (tatuaje: Ciervo en rombo) | bf5man | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 192723](https://openclipart.org/detail/192723) (tatuaje: Golondrina en vuelo) | bf5man | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 201714](https://openclipart.org/detail/201714) (tatuaje: Girasol óptico) | JicJac | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 204016](https://openclipart.org/detail/204016) (tatuaje: Cardo) | Firkin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 216895](https://openclipart.org/detail/216895) (tatuaje: Telaraña de codo) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 220731](https://openclipart.org/detail/220731) (tatuaje: León de filos) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 223000](https://openclipart.org/detail/223000) (tatuaje: Serpiente alada) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 223009](https://openclipart.org/detail/223009) (tatuaje: Unicornio de filos) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 224282](https://openclipart.org/detail/224282) (tatuaje: Elefante de caras planas) | karthikeyan | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 228991](https://openclipart.org/detail/228991) (tatuaje: Rama florecida) | Firkin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 228993](https://openclipart.org/detail/228993) (tatuaje: Anémona) | Firkin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 228995](https://openclipart.org/detail/228995) (tatuaje: Flor de bulbo) | Firkin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 238680](https://openclipart.org/detail/238680) (tatuaje: Búho) | microcosme | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 241490](https://openclipart.org/detail/241490) (tatuaje: Gato de espaldas) | Trulygolden | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 245573](https://openclipart.org/detail/245573) (tatuaje: Medusa de mar) | frankes | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 250696](https://openclipart.org/detail/250696) (tatuaje: Mariposa de filos) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 254016](https://openclipart.org/detail/254016) (tatuaje: Ramas en espejo) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 255137](https://openclipart.org/detail/255137) (tatuaje: Remate de encaje) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 255161](https://openclipart.org/detail/255161) (tatuaje: Arabesco) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 259889](https://openclipart.org/detail/259889) (tatuaje: Calavera de flores) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 261745](https://openclipart.org/detail/261745) (tatuaje: Colibrí de círculos) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 262134](https://openclipart.org/detail/262134) (tatuaje: Florón de damasco) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 263874](https://openclipart.org/detail/263874) (tatuaje: Dragón alado) | TikiGawd | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 264087](https://openclipart.org/detail/264087) (tatuaje: Magnolia) | Firkin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 264583](https://openclipart.org/detail/264583) (tatuaje: Polilla leopardo) | Firkin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 267109](https://openclipart.org/detail/267109) (tatuaje: Zorro) | pitr | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 268638](https://openclipart.org/detail/268638) (tatuaje: Luna entrelazada) | TikiGawd | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 268673](https://openclipart.org/detail/268673) (tatuaje: Aro trenzado) | TikiGawd | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 284716](https://openclipart.org/detail/284716) (tatuaje: Sol de filos) | Pinguino17 | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 285288](https://openclipart.org/detail/285288) (tatuaje: Manos de huesos) | Firkin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 286686](https://openclipart.org/detail/286686) (tatuaje: Oso facetado) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 286687](https://openclipart.org/detail/286687) (tatuaje: León facetado) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 295024](https://openclipart.org/detail/295024) (tatuaje: Caballo de trazo fino) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 298467](https://openclipart.org/detail/298467) (tatuaje: Rama de cerezo) | Firkin | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 299779](https://openclipart.org/detail/299779) (tatuaje: Zorro en líneas) | Falco276 | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 302301](https://openclipart.org/detail/302301) (tatuaje: Luna de círculos) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 307333](https://openclipart.org/detail/307333) (tatuaje: Árbol con raíces) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 308815](https://openclipart.org/detail/308815) (tatuaje: Grulla y sol) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 314927](https://openclipart.org/detail/314927) (tatuaje: Mandala de encaje) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 317643](https://openclipart.org/detail/317643) (tatuaje: Pluma de pavo real) | maja135 | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 318860](https://openclipart.org/detail/318860) (tatuaje: Mano de huesos) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 319439](https://openclipart.org/detail/319439) (tatuaje: Casete) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 319761](https://openclipart.org/detail/319761) (tatuaje: Herradura de la suerte) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 321246](https://openclipart.org/detail/321246) (tatuaje: Ballena en acuarela) | oksmith | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 321583](https://openclipart.org/detail/321583) (tatuaje: Lobo de filos) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 322294](https://openclipart.org/detail/322294) (tatuaje: Saturno) | NicholasJudy567 | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 323551](https://openclipart.org/detail/323551) (tatuaje: Tigre con las fauces abiertas) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 325881](https://openclipart.org/detail/325881) (tatuaje: Medusa de mármol) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 327671](https://openclipart.org/detail/327671) (tatuaje: Caballito de mar en acuarela) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 331412](https://openclipart.org/detail/331412) (tatuaje: León ornamental) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 334557](https://openclipart.org/detail/334557) (tatuaje: Calavera entre rosas) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 335173](https://openclipart.org/detail/335173) (tatuaje: Dos carpas) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 335622](https://openclipart.org/detail/335622) (tatuaje: Medusa) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 336368](https://openclipart.org/detail/336368) (tatuaje: Águila con cinta) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 336951](https://openclipart.org/detail/336951) (tatuaje: León de melena larga) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 337035](https://openclipart.org/detail/337035) (tatuaje: Helecho) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 337351](https://openclipart.org/detail/337351) (tatuaje: Tigre) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 337352](https://openclipart.org/detail/337352) (tatuaje: Elefante) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 337353](https://openclipart.org/detail/337353) (tatuaje: León) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 337356](https://openclipart.org/detail/337356) (tatuaje: Zorro atento) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 337362](https://openclipart.org/detail/337362) (tatuaje: Caballo) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 338123](https://openclipart.org/detail/338123) (tatuaje: Cabeza de águila) | GDJ | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 338821](https://openclipart.org/detail/338821) (tatuaje: Micrófono) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 341837](https://openclipart.org/detail/341837) (tatuaje: Calavera y rosas en negro) | liftarn | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 346170](https://openclipart.org/detail/346170) (tatuaje: Hongo del bosque) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 348604](https://openclipart.org/detail/348604) (tatuaje: Pantera al acecho) | nerdy | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| [Openclipart 352587](https://openclipart.org/detail/352587) (tatuaje: Calavera con corona de rosas) | j4p4n | CC0 | Pasado a mapa de tinta de hasta cuatro colores; bajado el 23/12/2026 |
+| 57 tatuajes, 80 looks de maquillaje, 12 formas y 83 diseños de uñas | Propios | — | Dibujados por código (`herramientas/tatuajes_propios.py`, `contenido/maquillaje.json`, `contenido/unas.json`) |
 | Pirata One, Pinyon Script, Sacramento, Cinzel y Rye (letras de tatuaje), por [Fontsource](https://fontsource.org) | Autores de cada tipografía | OFL-1.1 | Sin cambios |
 | 35 fondos en 3D y sus miniaturas | Propios | — | Generados con `blender/fase14` y `herramientas/laminas_escena.cjs`. Los carteles usan Fredoka (OFL-1.1), convertida a volumen |
 | Special Elite (letra de tatuaje), por [Fontsource](https://fontsource.org) | Astigmatic | Apache-2.0 | Sin cambios |

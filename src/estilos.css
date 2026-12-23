@@ -104,7 +104,7 @@ textarea { font: inherit; font-size: 16px; color: inherit; width: 100%; padding:
 
 /* Maquillaje y uñas */
 .looks, .unas { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; margin: 8px 0; } .looks button, .unas button { display: grid; grid-template-rows: auto 1fr; gap: 3px; padding: 3px 3px 5px; min-width: 0; font-size: 12px; line-height: 1.15; align-items: center; overflow: hidden; }
-.looks svg { width: 100%; border-radius: 7px; display: block; content-visibility: auto; } .unas { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); } .unas img { height: 74px; justify-self: center; } .zonas.dos { display: grid; grid-template-columns: 1fr 1fr; } .zonas.dos button { width: 100%; }
+.looks svg { width: 100%; border-radius: 7px; display: block; content-visibility: auto; } .unas { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); } .unas img { height: 74px; width: auto; aspect-ratio: 3 / 5; justify-self: center; } .looks span, .unas span { hyphens: auto; overflow-wrap: anywhere; } .zonas.dos { display: grid; grid-template-columns: 1fr 1fr; } .zonas.dos button { width: 100%; }
 .zonas .usada::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: #c2255c; vertical-align: middle; } .zonas .editando { outline: 2px solid #7a1f41; outline-offset: 1px; } .ajustes { margin-top: 6px; } .panel h3 { font-size: 14px; margin: 10px 0 4px; }
 
 /* Escena */

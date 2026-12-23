@@ -17,7 +17,7 @@ const FILAS = Math.ceil(LAMINA.length / LAMINA_COLUMNAS), fotos = new Map<string
 export const nombreTatuaje = (t: Pick<Tatuaje, 'id' | 'texto'>): string => { const f = TATUAJES.get(t.id); return f ? (f.texto ? `«${(t.texto ?? f.texto).replace(/\n/g, ' ')}»` : f.nombre) : LOGOS.get(t.id)?.nombre ?? T.falta; };
 /** Miniatura: recorte de la lámina, texto con su letra o imagen propia. */
 export function Muestra({ t }: { t: Pick<Tatuaje, 'id' | 'texto' | 'letra'> }) {
-  const f = TATUAJES.get(t.id), i = LAMINA.indexOf(t.id); if (f?.texto) return <span className="letra" style={{ fontFamily: `'${LETRAS.get(t.letra ?? f.letra!)!.familia}'` }}>{t.texto ?? f.texto}</span>;
+  const f = TATUAJES.get(t.id), i = LAMINA.indexOf(t.id); if (f?.texto) return <span className="letra" style={{ fontFamily: `'${LETRAS.get(t.letra ?? f.letra!)!.familia}'`, fontSize: Math.max(9, Math.min(21, 100 / Math.max(...(t.texto ?? f.texto).split('\n').map((x) => x.length)))) }}>{t.texto ?? f.texto}</span>;
   if (i >= 0) return <span className="dibujo" style={{ backgroundSize: `${LAMINA_COLUMNAS * 100}% ${FILAS * 100}%`, backgroundPosition: `${((i % LAMINA_COLUMNAS) / (LAMINA_COLUMNAS - 1)) * 100}% ${(Math.floor(i / LAMINA_COLUMNAS) / Math.max(1, FILAS - 1)) * 100}%` }} />;
   return foto(t.id) ? <img src={foto(t.id)} alt="" /> : <span className="letra">?</span>;
 }

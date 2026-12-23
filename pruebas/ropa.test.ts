@@ -16,7 +16,7 @@ test('cada ficha está completa y es coherente', () => {
   }
 });
 test('hay ropa de cada década y para cada ocasión', () => {
-  for (const x of [1980, 1990, 2000, 2010, 2020]) assert.ok(COSIDAS.filter((f) => decada(f.anio) === x).length >= 50, `${x}`);
+  for (const x of [1980, 1990, 2000, 2010, 2020]) assert.ok(COSIDAS.filter((f) => decada(f.anio) === x).length >= 50, `${x}`); assert.ok(COSIDAS.filter((f) => f.anio >= 2024).length >= 60, '2024 a 2026'); for (const p of ['traje_pantalon', 'conjunto_deportivo']) assert.ok(COSIDAS.filter((f) => f.patron === p).length >= 12, p);
   for (const o of Object.keys(textos.ropero.ocasiones)) assert.ok(COSIDAS.filter((f) => f.ocasiones!.includes(o)).length >= 10, o);
 });
 test('la búsqueda por color reparte bien', () => {

@@ -175,7 +175,7 @@ Flojo de la Fase 15:
 - El hombro de las mangas largas es ancho; en hombreras suma, en blusas finas resta.
 - Meter a mano un abrigo largo dentro de un pantalón deja pedazos asomando.
 - Escote, manga y largo no se editan desde el juego: se elige otra prenda del molde.
-- De 2024 a 2026 hay solo cinco prendas, y ninguna de 2026: se completa en la Fase 18. `traje_pantalon` y `conjunto_deportivo` tienen tres cada uno.
+- De 2024 a 2026 había solo cinco prendas y ninguna de 2026: completado en la Fase 18.
 - Sin medir en la Asus ni en el Xiaomi.
 
 **Fase 16 (calzado y accesorios): cerrada.** Muestras: `docs/fase16/muestra.jpg` y `docs/fase16/accesorios.jpg`.
@@ -214,6 +214,27 @@ Flojo de la Fase 17:
 - Con sombrero, los rodetes y pompones altos se aplastan adentro y desaparecen.
 - Con gorro o casco puede quedar algún punto de pelo aislado cerca del borde.
 - Sin movimiento, por decisión del usuario. Sin medir en la Asus ni en el Xiaomi.
+
+**Fase 18 (tatuajes, uñas, maquillaje y más ropa): cerrada.** Muestra: `docs/fase18/muestra.jpg`.
+
+Hecho y probado (183 pruebas automáticas; uso real en PC, celular parado y acostado):
+- **170 tatuajes** (122 nuevos): 29 dibujos propios, 8 frases y el resto de Openclipart (dominio público), con autor registrado en `ASSETS.md`.
+- **83 diseños de uñas** (66 nuevos), con un motor de capas y 21 motivos (`src/render/unas_dibujos.ts`).
+- **80 looks** de maquillaje de los 80 a 2026 (65 nuevos) y 14 formas nuevas de sombra, delineado y rubor.
+- **80 prendas nuevas** (594 en `ropa.json`): 23 de 2024, 23 de 2025 y 13 de 2026. `traje_pantalon` y `conjunto_deportivo` pasan de 3 a 12 cada uno.
+- Las 80 prendas se miraron puestas en dos cuerpos y se midieron en los seis, con los tres talles.
+- Arreglado, también en lo anterior: los enteritos sin mangas tenían un agujero en la pantorrilla; las telas brillosas marcaban un punto en el busto; las uñas largas quedaban con cuello en los dedos anchos.
+- Arreglado, de fases anteriores: una mini debajo de un suéter largo perdía el frente en el cuerpo con panza. Hay una prueba que lo cuida (`pruebas/polleras.test.ts`).
+- Las miniaturas de uñas se dibujan al llegar a ellas: abrir el panel bajó de 1.506 a 583 ms con el procesador frenado cuatro veces.
+
+Flojo de la Fase 18:
+- **Los looks se miraron todos en una cara cada uno**, no en las seis: el maquillaje va pintado sobre la misma malla.
+- Los tatuajes nuevos se vieron todos en lámina y 84 puestos sobre cuerpos.
+- Los tatuajes de línea muy fina se leen poco desde lejos.
+- Las faldas globo se ven rígidas: no hay simulación de tela.
+- En los cuerpos con busto grande queda un pico de tela debajo del pecho en algunas prendas ajustadas.
+- Se sacó un samurái: la imagen original tenía los bordes cortados.
+- Sin medir en la Asus ni en el Xiaomi.
 
 ## Fase 6: detalle
 
