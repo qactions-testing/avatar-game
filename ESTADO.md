@@ -267,6 +267,7 @@ Flojo de la Fase 20:
 
 - **Recorrido completo como jugador nuevo**, en PC y celular, del primer aviso a la foto, el Álbum y volver a abrir. Quedó como prueba: `pruebas/uso_recorrido.cjs`.
 - Fallas encontradas y corregidas: al pasar a Tatuaje, Escena o Álbum la cámara quedaba pegada a la cara o a las uñas; el mando de un lunar, una prenda o un tatuaje seguía abierto en otras secciones; borde interno roto en los jeans más anchos (tonel y barril).
+- También: con el equipo ocupado, un toque corto en el mando podía contar como mantener apretado y girar 9° en vez de 1°. Manda la hora real del dedo (`pruebas/uso_toque.cjs`).
 - **Uso al azar:** `pruebas/uso_mono.cjs [pc|celular] [semilla] [segundos]` aprieta botones, mueve barras y arrastra buscando errores; al final recarga y compara.
 - **Licencias:** autor y licencia contrastados con la página de origen el 23/12/2026: 47 modelos de Sketchfab (45 CC BY, 2 CC0) y 42 piezas de MakeHuman. En los 113 dibujos de Openclipart se contrastó el autor; el sitio entero es CC0. Los enlaces muertos de MakeHuman en `ASSETS.md` ahora van a la página del paquete.
 - **Las dos versiones**, probadas en el navegador con una marca inventada: su logo aparece en la privada y no en la pública (`docs/MARCAS.md`).

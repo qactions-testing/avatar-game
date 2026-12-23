@@ -221,7 +221,7 @@ export function App() {
         {recorrido && estado === 'listo' && !gotero && <Tutorial irA={irA} cerrar={() => setRecorrido(false)} />}
         {linea && <svg className="tijera" aria-hidden="true"><line {...{ x1: linea.x0, y1: linea.y0, x2: linea.x1, y2: linea.y1 }} /></svg>}
         {gotero && imagen && <Gotero imagen={imagen} responder={gotero} />}
-        {sel && estado === 'listo' && !gotero && (mando ? <Mando nombre={nombreSel ?? ''} ayudas={sel.tipo === 'prenda'} correr={correr} accion={accion} /> : <button className="abrir-mando" onClick={() => setMando(true)}><Icono de="moldear" />{textos.mando.abrir}</button>)}
+        {sel && estado === 'listo' && !gotero && (mando ? <Mando nombre={nombreSel ?? ''} ayudas={sel.tipo === 'prenda'} correr={correr} accion={accion} foto={() => { const { puestas, joyas, tatuajes } = actual.current; return () => setP({ puestas, joyas, tatuajes }); }} /> : <button className="abrir-mando" onClick={() => setMando(true)}><Icono de="moldear" />{textos.mando.abrir}</button>)}
       </div>
       <Dialogo />{opciones && <Opciones cerrar={() => setOpciones(false)} recorrer={() => { setOpciones(false); setSel(null); setRecorrido(true); }} reiniciar={() => { empezarDeCero(); setOpciones(false); setSel(null); escena.current?.vista('frente'); avisar(textos.opciones.reiniciado); }} />}<p className="globo" role="status">{aviso}</p>
     </main>
