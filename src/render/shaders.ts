@@ -48,7 +48,7 @@ layout(location = 0) out vec4 oColor;
 layout(location = 1) out vec4 oLinea;
 in vec2 vUv; in vec3 vN; in vec3 vV; in vec4 vC; in vec3 vP; in vec3 vK; in float vZona;
 uniform sampler2D mapa, tinta, relieve; uniform float hayRelieve, fuerza, difuso; uniform vec3 base2, seleccion; uniform vec4 interior; 
-uniform vec3 pelos[8]; uniform float linea[10], cobertura[8]; uniform vec4 corona; // corona: raya, degradé, brillo del pelo
+uniform vec3 pelos[8]; uniform float linea[10], cobertura[8]; uniform sampler2D cuero; uniform vec4 corona; // corona: raya, degradé, brillo del pelo
 uniform vec3 base; uniform vec3 labios; uniform vec3 parpado;
 uniform float zona, satinado; uniform mat4 giroCuerpo;
 // Variante C "Editorial", elegida en la Fase 2
@@ -250,6 +250,7 @@ void main() {
     float sb = sobreLinea(vK); int s = sectorDe(vK, sb); float cob = cobertura[s], pelito = ruido(vec2(atan(vK.x, vK.z - .0389) * 150.0 + sb * 210.0, sb * 260.0)) * .5 + .5 * ruido(vec2(atan(vK.x, vK.z - .0389) * 90.0 - sb * 60.0, sb * 300.0 + 7.0));
     if (s > 2 && s != 5) cob *= mix(1.0, smoothstep(.002, .072, sb), corona.y);
     if (corona.w > 0.0) cob = min(cob, mix(.96, .58, smoothstep(corona.w - .001, corona.w + .002, abs(vK.x))));
+    vec3 kc = vK - vec3(0.0, 1.70425, .0389); cob = min(cob, texture(cuero, vec2(atan(kc.x, kc.z) / 6.2831853 + .5, acos(clamp(kc.y / length(kc), -1.0, 1.0)) / 3.1415927)).r); // rapado a mano
     tapa = smoothstep(-.35, .9, sb / .008 + (pelito - .5) * 1.7) * cob; tapa *= mix(.8 + .4 * pelito, 1.0, smoothstep(.6, .95, cob)); tapa = min(tapa, .97); colorTapa = pelos[s];
     tapa *= 1.0 - .75 * (1.0 - smoothstep(.0008, .0018, abs(vK.x - corona.x + (pelito - .5) * .0012))) * step(.03, vK.z);
   }

@@ -1,12 +1,12 @@
 import { NB, type Cuerpo } from '../cuerpo/cuerpo.ts';
 import { Grilla } from '../cuerpo/grilla.ts';
 import type { Capas, Prenda } from '../prendas/prenda.ts';
-import { SECTORES, type Corte, type FormaPelo, type Mecha, type Peinado, type Tinte } from './peinado.ts';
-import { enHileras, recoger, toma, type RaizViva, type Traza, type V3 } from './recogido.ts';
+import { ATADO, HILERAS, leerMapa, RAICES, SECTOR_DE, SECTORES, type Atado, type Corte, type FormaPelo, type Mecha, type Peinado, type Tinte } from './peinado.ts';
+import { enHileras, recoger, toma, type Cola, type RaizViva, type Traza, type V3 } from './recogido.ts';
 
-interface Raiz { v: [number, number, number]; w: [number, number, number]; /** Lugar en la cabeza de referencia. */ x: number; y: number; z: number; nivel: number; azar: number; azar2: number }
+export interface Raiz { v: [number, number, number]; w: [number, number, number]; /** Lugar en la cabeza de referencia. */ x: number; y: number; z: number; nivel: number; azar: number; azar2: number }
 /** Un mechón ya peinado: recorrido desde la raíz hasta la punta. */
-interface Hebra { r: Raiz; s: number; n: number; ini: number; paso: number; largo: number; ext: boolean; alto: number; patron: number; capa: number; bola: boolean; /** Armado por `recoger`: no se peina ni se curva. */ fija?: boolean; tipo?: 0 | 1 | 2; w?: number; cordon?: Traza['cordon'] }
+export interface Hebra { /** Lugar de su raíz en `raices`. */ cel: number; /** Largo con el peinado y sin cortes a mano. */ nat: number; /** Rapado: no se dibuja. */ no?: boolean; /** Va de su raíz al nudo. */ propia?: boolean; /** Por dónde se va a cortar, mientras se dibuja el trazo. */ marca: number; r: Raiz; s: number; n: number; ini: number; paso: number; largo: number; ext: boolean; alto: number; patron: number; capa: number; bola: boolean; /** Armado por `recoger`: no se peina ni se curva. */ fija?: boolean; tipo?: 0 | 1 | 2; w?: number; cordon?: Traza['cordon'] }
 /** Prendas puestas, como superficie contra la que choca el pelo. */
 export interface Obstaculo { grilla: Grilla; pos: Float32Array; normal: Float32Array; n: number }
 
@@ -19,6 +19,8 @@ export function obstaculoDe(l: Prenda[], c: Cuerpo, grilla: Grilla): Obstaculo |
 
 // Por patrón, de 1A a 4C: ancho de la onda o radio del rulo, distancia entre vueltas, y cuánto pesa (cae) el pelo
 const AMP = [0, 0.0012, 0.003, 0.006, 0.009, 0.012, 0.0125, 0.0095, 0.0072, 0.0056, 0.0048, 0.0043], VUELTA = [0.3, 0.2, 0.16, 0.115, 0.088, 0.068, 0.042, 0.03, 0.0215, 0.016, 0.0135, 0.0115], PESO = [1, 1, 0.95, 0.85, 0.8, 0.7, 0.55, 0.42, 0.32, 0.13, 0.08, 0.05];
+/** Color de lo que la tijera está por cortar. */ const CAE = [255, 92, 150];
+/** Rodete chico que sostiene lo apartado. */ const SUJETA: Partial<Atado> = { toma: 'todo', flequillo: true, forma: 'rodete', par: false, tam: 0.12, volumen: 0, despeinado: 0 };
 const RULO = 6, NODOS = 200, HEBRAS = 2600, TOPE_V = 150000, TOPE_I = 660000, NIVELES = [0.0145, 0.0115, 0.0086, 0.0066, 0.0053];
 /** Línea de nacimiento: ángulo alrededor de la cabeza (0 al frente) y altura sobre los ojos. La misma tabla va al shader. */
 export const LINEA_A = [0, 14, 28, 46, 62, 82, 98, 112, 140, 180], LINEA_H = [0.082, 0.081, 0.077, 0.055, 0.03, 0.01, 0.012, -0.018, -0.063, -0.073];
@@ -31,11 +33,22 @@ const rgb = (h: string): [number, number, number] => { const n = parseInt(h.slic
 /** Colores del arcoíris, uno al lado del otro. */
 function arcoiris(t: number): [number, number, number] { const f = (n: number) => { const k = (n + (t - Math.floor(t)) * 12) % 12; return 255 * (0.56 - 0.38 * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return [f(0), f(8), f(4)]; }
 
+/** Zonas que aparta la pinza: sectores y lugar del rodete que las sostiene. */
+export const PINZAS = { flequillo: { de: [0, 1, 2], giro: 0, alto: 62 }, arriba: { de: [5], giro: 180, alto: 78 }, ladoI: { de: [3], giro: 82, alto: 46 }, ladoD: { de: [4], giro: -82, alto: 46 }, atras: { de: [6], giro: 180, alto: 18 }, abajo: { de: [7], giro: 180, alto: -12 } } as const;
+export type Pinza = keyof typeof PINZAS;
+/** Desde acá se puede atar; más corto queda suelto. */ const ATABLE = 0.05;
+
 export class Pelo {
-  readonly raices: Raiz[] = []; private hebras: Hebra[] = [];
+  readonly raices: Raiz[] = []; hebras: Hebra[] = []; colas: Cola[] = [];
+  /** Hasta dónde llega cada raíz, en vivo: propio y extensiones. */ readonly topes = new Float32Array(RAICES); readonly topesExt = new Float32Array(RAICES);
+  /** Zonas apartadas con la pinza: no son parte del personaje. */ apartadas: readonly (keyof typeof PINZAS)[] = [];
+  /** Peina todo como si no hubiera cortes, para poder hacerlo crecer. */ entero = false;
+  /** Raíces que caen sueltas: ni atadas ni apartadas. */ readonly sueltas = new Uint8Array(RAICES);
+  readonly sectorDe = SECTOR_DE;
+  /** Marca con color lo que está por cortarse. */ marcando = false;
   readonly pos = new Float32Array(TOPE_V * 3); readonly normal = new Float32Array(TOPE_V * 3); readonly uv = new Float32Array(TOPE_V * 2); readonly color = new Uint8Array(TOPE_V * 4); readonly tri = new Uint32Array(TOPE_I);
   /** Mechón al que pertenece cada vértice. */ private de = new Uint16Array(TOPE_V);
-  vertices = 0; indices = 0; private caminos = new Float32Array(HEBRAS * NODOS * 3); private afuera = new Float32Array(HEBRAS * NODOS * 3); private luz = new Float32Array(HEBRAS * NODOS); /** Vértice de la piel más cercano a cada punto del pelo atado. */ private piel = new Int32Array(HEBRAS * NODOS); private cuerpo: Cuerpo | null = null; private hitos: Record<'tope' | 'ojo' | 'oreja' | 'nuca' | 'frente', number>;
+  vertices = 0; indices = 0; readonly caminos = new Float32Array(HEBRAS * NODOS * 3); private afuera = new Float32Array(HEBRAS * NODOS * 3); private luz = new Float32Array(HEBRAS * NODOS); /** Vértice de la piel más cercano a cada punto del pelo atado. */ private piel = new Int32Array(HEBRAS * NODOS); private cuerpo: Cuerpo | null = null; private hitos: Record<'tope' | 'ojo' | 'oreja' | 'nuca' | 'frente', number>;
   /** Marco de la cabeza actual: ojos, centro y escala. */ marco = { oy: 0, cz: 0, ky: 1, tope: 0, topeZ: 0 };
 
   constructor(c: Cuerpo) {
@@ -54,7 +67,7 @@ export class Pelo {
     }
     cand.sort((a, b) => a.azar2 - b.azar2); const puestas = new Set<Raiz>(), celdas = new Map<string, Raiz[]>(), K = 0.0165, cl = (r: Raiz, i = 0, j = 0, l = 0) => `${Math.floor(r.x / K) + i},${Math.floor(r.y / K) + j},${Math.floor(r.z / K) + l}`;
     NIVELES.forEach((d, nivel) => { for (const r of cand) { if (puestas.has(r)) continue; let ok = true; for (let i = -1; ok && i < 2; i++) for (let j = -1; ok && j < 2; j++) for (let l = -1; ok && l < 2; l++) for (const q of celdas.get(cl(r, i, j, l)) ?? []) if (Math.hypot(q.x - r.x, q.y - r.y, q.z - r.z) < d) { ok = false; break; } if (!ok) continue; r.nivel = nivel; puestas.add(r); const k = cl(r), a = celdas.get(k); if (a) a.push(r); else celdas.set(k, [r]); this.raices.push(r); } });
-    this.raices.sort((a, b) => a.y - b.y); this.raices.forEach((r, i) => { r.azar2 = azar(i + 0.5); });
+    this.raices.sort((a, b) => a.y - b.y); this.raices.forEach((r, i) => { r.azar2 = azar(i + 0.5); const ang = Math.abs(Math.atan2(r.x, r.z - cz)) * 57.2958; SECTOR_DE[i] = Pelo.sector(r.x, r.y, r.z, oy, oz, r.y - oy - interp(LINEA_H, ang), ang); });
   }
 
   tope(c: Cuerpo): [number, number] { const t = this.hitos.tope * 3; return [c.pos[t + 1], c.pos[t + 2]]; }
@@ -71,6 +84,7 @@ export class Pelo {
     this.cuerpo = c; this.marco = { oy, cz, ky, tope: y0(H.tope), topeZ: P[H.tope * 3 + 2] };
     const linea = lineaDe(p.nacimiento), tejido = p.tejido !== 'suelto', rx = p.raya * 0.05, mx = p.remolino.x * 0.045, mz = czb - 0.045 + p.remolino.z * 0.04, G = this.caminos, M = this.afuera; this.hebras.length = 0;
     const caraZ = cz + 0.052 * kz, menton = oy - 0.135 * ky, hombro = oy - 0.15 * ky, ex = p.extensiones;
+    leerMapa(p.mapa, this.topes); leerMapa(p.mapaExt, this.topesExt); this.sueltas.fill(0); this.colas.length = 0; const T = this.topes; let cel = 0;
     const una = (r: Raiz, m: Mecha, s: number, ext: boolean, sobre: number) => {
       const h = this.hebras.length; if (h >= HEBRAS) return; const ini = h * NODOS * 3, pt = m.patron ?? p.fibra.patron, fle = s < 3, corto = m.largo < 0.09 && !(fle && (m.forma === 'abajo' || m.forma === 'cortina')), peso = tejido ? 0.75 : m.forma === 'afuera' && pt < RULO ? Math.min(0.5, PESO[pt]) : PESO[pt];
       let largo = m.largo; if (p.degrade > 0 && !fle && s !== 5) largo *= 1 - p.degrade * (1 - suave(0.005, 0.075, sobre)); if (m.forma === 'afuera' && !fle && largo > 0.03 && r.y < oyb + 0.045 && r.z > czb - 0.004) largo *= 0.4; /* patilla: no tapa la cara */ if (largo < 0.006) return;
@@ -124,22 +138,27 @@ export class Pelo {
       }
       // Recto: todo termina a la misma altura. En capas: cada mechón mide lo mismo desde su raíz
       const enCapas = Math.min(sBlunt, (largo + 0.05) * desf), fin = Math.min(n * paso, largo * desf + (sBlunt + (enCapas - sBlunt) * p.capas - largo * desf) * recto);
-      this.luz.fill(1, h * NODOS, h * NODOS + n + 1); this.hebras.push({ r, s, n, ini, paso, largo: Math.max(0.004, fin), ext, alto: orden, patron: pt, capa, bola: F === 'afuera' && pt >= RULO });
+      this.luz.fill(1, h * NODOS, h * NODOS + n + 1); this.hebras.push({ cel, nat: 0, marca: Infinity, r, s, n, ini, paso, largo: Math.max(0.004, fin), ext, alto: orden, patron: pt, capa, bola: F === 'afuera' && pt >= RULO });
     };
     const nivel = tejido ? 0 : p.fibra.densidad < 0.12 ? 0 : p.fibra.densidad < 0.4 ? 1 : 2;
-    const atadas: RaizViva[] = [], atada = p.atados.length > 0 || p.hileras.dibujo !== 'no', delSector: number[] = [];
+    const atadas: RaizViva[] = [], pinzadas = new Map<Pinza, RaizViva[]>(), pinza = new Map<number, Pinza>(this.apartadas.flatMap((k) => PINZAS[k].de.map((s) => [s, k] as [number, Pinza]))), atada = p.atados.length > 0 || p.hileras.dibujo !== 'no', delSector: number[] = [];
     for (let ir = 0; ir < this.raices.length; ir++) {
-      const r = this.raices[ir];      const ang = Math.abs(Math.atan2(r.x, r.z - czb)) * 57.2958, sobre = r.y - oyb - interp(linea, ang); if (sobre < 0) continue; const s = Pelo.sector(r.x, r.y, r.z, oyb, ozb, sobre, ang), m = p.sectores[SECTORES[s]], pt = m.patron ?? p.fibra.patron; delSector[ir] = s;
+      const r = this.raices[ir];      const ang = Math.abs(Math.atan2(r.x, r.z - czb)) * 57.2958, sobre = r.y - oyb - interp(linea, ang); if (sobre < 0) continue; const s = Pelo.sector(r.x, r.y, r.z, oyb, ozb, sobre, ang), m0 = p.sectores[SECTORES[s]], pt = m0.patron ?? p.fibra.patron, corta = T[ir] < 0.09 && T[ir] < m0.largo, m = corta && !this.entero ? { ...m0, largo: T[ir] } : m0; delSector[ir] = s; cel = ir;
       if (p.cresta > 0 && Math.abs(r.x) > p.cresta) continue;
-      if (atada && m.largo > 0.006) { const q = { x: r.x, y: r.y, z: r.z, ang, fle: s < 3 }, hilera = enHileras(p.hileras, r, oyb, czb);
-        if (hilera || p.atados.some((a) => toma(a, q, oyb, czb))) { if (r.nivel <= (tejido ? 1 : hilera ? 4 : 3)) { const v: V3 = [0, 0, 0]; for (let k = 0; k < 3; k++) for (let e = 0; e < 3; e++) v[e] += P[r.v[k] * 3 + e] * r.w[k]; atadas.push({ i: ir, ...q, sobre, p: v, azar: r.azar, azar2: r.azar2 }); } continue; } }
-      const tupido = tejido ? nivel : nivel + (pt >= 9 ? 2 : m.largo < 0.09 || pt > 6 ? 1 : 0) + (p.cresta > 0 ? 2 : 0); if (r.nivel <= tupido) una(r, m, s, false, sobre);
+      const viva = (): RaizViva => { const v: V3 = [0, 0, 0]; for (let k = 0; k < 3; k++) for (let e = 0; e < 3; e++) v[e] += P[r.v[k] * 3 + e] * r.w[k]; return { i: ir, x: r.x, y: r.y, z: r.z, ang, fle: s < 3, sobre, p: v, azar: r.azar, azar2: r.azar2 }; }, pz = pinza.get(s);
+      if (pz && m0.largo > ATABLE && T[ir] > ATABLE) { if (r.nivel <= (tejido ? 1 : 3)) { const l = pinzadas.get(pz); if (l) l.push(viva()); else pinzadas.set(pz, [viva()]); } continue; }
+      if (atada && m.largo > 0.006 && T[ir] > ATABLE) { const q = { x: r.x, y: r.y, z: r.z, ang, fle: s < 3 }, hilera = enHileras(p.hileras, r, oyb, czb);
+        if (hilera || p.atados.some((a) => toma(a, q, oyb, czb))) { if (r.nivel <= (tejido ? 1 : hilera ? 4 : 3)) atadas.push(viva()); continue; } }
+      this.sueltas[ir] = 1; const tupido = tejido ? nivel : nivel + (pt >= 9 ? 2 : m.largo < 0.09 || pt > 6 ? 1 : 0) + (p.cresta > 0 ? 2 : 0); if (r.nivel <= tupido) una(r, m, s, false, sobre);
       // Extensiones: hileras debajo del pelo propio
       if (ex.lado !== 'no' && ang > 70 && sobre > 0.006 && sobre < 0.055 && r.nivel <= (ex.cantidad > 0.75 ? 3 : ex.cantidad > 0.5 ? 2 : 1) && (ex.cantidad > 0.33 || r.azar < 0.55) && (ex.lado === 'ambos' || (ex.lado === 'i') === r.x >= 0)) una(r, { largo: ex.largo, volumen: 0, forma: 'abajo', patron: ex.patron ?? pt, tinte: ex.tinte }, 7, true, sobre);
     }
-    if (atadas.length) recoger({ c, p, oy, cz, ky, kx, oyb, czb, patron: p.fibra.patron, linea: (a) => interp(linea, a), fuera: (q, rad, e, sobre) => this.fuera(c, capas, ropa, q, rad, e, sobre), traza: (t) => { const e = { pista: -1, ropa: -1 }, piel = [-1]; let l = 0; for (let i = 1; i < t.P.length; i++) { l += Math.hypot(t.P[i][0] - t.P[i - 1][0], t.P[i][1] - t.P[i - 1][1], t.P[i][2] - t.P[i - 1][2]); if (l > 0.007) { t.P[i] = [...t.P[i]]; this.fuera(c, capas, ropa, t.P[i], t.tipo === 2 ? 0.0045 : 0.0028, e, 0); } piel.push(l > 0.007 ? e.pista : -1); } this.sumar(t, delSector, piel); } }, atadas);
-    this.cortar(p); this.curvar(c, capas, p);
+    const armar = (q: Peinado, l: RaizViva[], cola?: (c: Cola) => void) => recoger({ c, p: q, cola, oy, cz, ky, kx, oyb, czb, patron: p.fibra.patron, linea: (a) => interp(linea, a), fuera: (q, rad, e, sobre) => this.fuera(c, capas, ropa, q, rad, e, sobre), traza: (t) => { const e = { pista: -1, ropa: -1 }, piel = [-1]; let l = 0; for (let i = 1; i < t.P.length; i++) { l += Math.hypot(t.P[i][0] - t.P[i - 1][0], t.P[i][1] - t.P[i - 1][1], t.P[i][2] - t.P[i - 1][2]); if (l > 0.007) { t.P[i] = [...t.P[i]]; this.fuera(c, capas, ropa, t.P[i], t.tipo === 2 ? 0.0045 : 0.0028, e, 0); } piel.push(l > 0.007 ? e.pista : -1); } this.sumar(t, delSector, piel); } }, l);
+    if (atadas.length) armar(p, atadas, (q) => this.colas.push(q)); for (const [k, l] of pinzadas) armar({ ...p, atados: [{ ...ATADO, ...SUJETA, giro: PINZAS[k].giro, alto: PINZAS[k].alto }], hileras: HILERAS, sueltos: 0 }, l);
+    this.cortar(p); for (const h of this.hebras) h.nat = h.largo; this.topar(); this.curvar(c, capas, p);
   }
+  /** Lleva cada mechón hasta donde lo deja el mapa. */
+  topar(): void { for (const h of this.hebras) { const t = (h.ext ? this.topesExt : this.topes)[h.cel]; if (h.fija) { h.no = !!h.propia && t <= ATABLE; continue; } h.no = t < 0.006; h.largo = Math.max(0.004, Math.min(h.nat, t)); } }
   /** Saca un punto de la piel, la ropa y el piso. Devuelve hacia dónde lo empujó. */
   private fuera(c: Cuerpo, capas: Capas, ropa: Obstaculo | null, q: V3, rad: number, e: { pista: number; ropa: number }, sobre: number): V3 | null {
     let n: V3 | null = null; const P = c.pos, N = c.normal, empuja = (x: number, y: number, z: number, f: number) => { q[0] += x * f; q[1] += y * f; q[2] += z * f; n = [x, y, z]; };
@@ -151,22 +170,19 @@ export class Pelo {
   private sumar(t: Traza, delSector: number[], piel: number[]): void {
     const h = this.hebras.length, m = t.P.length; if (h >= HEBRAS || m < 2) return; let L = 0; const S = [0]; for (let i = 1; i < m; i++) S.push((L += Math.hypot(t.P[i][0] - t.P[i - 1][0], t.P[i][1] - t.P[i - 1][1], t.P[i][2] - t.P[i - 1][2]))); if (L < 0.004) return;
     const n = Math.min(NODOS - 1, Math.max(m - 1, 4)), ini = h * NODOS * 3, G = this.caminos, M = this.afuera; for (let i = 0, a = 1; i <= n; i++) { const s = (i / n) * L; while (a < m - 1 && S[a] < s) a++; const b = Math.min(1, Math.max(0, (s - S[a - 1]) / (S[a] - S[a - 1] || 1))), j = ini + i * 3; for (let q = 0; q < 3; q++) { G[j + q] = t.P[a - 1][q] + (t.P[a][q] - t.P[a - 1][q]) * b; M[j + q] = t.N[a - 1][q] + (t.N[a][q] - t.N[a - 1][q]) * b; } this.piel[h * NODOS + i] = piel[b < 0.5 ? a - 1 : a]; this.luz[h * NODOS + i] = t.luz ? t.luz[a - 1] + (t.luz[a] - t.luz[a - 1]) * b : 1; }
-    const r = this.raices[t.de]; this.hebras.push({ r: { ...r, azar: azar(h + 0.21), azar2: azar(h + 0.77) }, s: delSector[t.de], n, ini, paso: L / n, largo: L, ext: false, alto: 1, patron: t.patron ?? 0, capa: 0, bola: !!t.bola, fija: true, tipo: t.tipo, w: t.w, cordon: t.cordon });
+    const r = this.raices[t.de]; this.hebras.push({ cel: t.de, nat: L, marca: Infinity, propia: t.propia, r: { ...r, azar: azar(h + 0.21), azar2: azar(h + 0.77) }, s: delSector[t.de], n, ini, paso: L / n, largo: L, ext: false, alto: 1, patron: t.patron ?? 0, capa: 0, bola: !!t.bola, fija: true, tipo: t.tipo, w: t.w, cordon: t.cordon });
   }
 
-  /** Termina cada mechón en el primer corte que cruza. */
-  private cortar(p: Peinado): void { for (const k of p.cortes) this.corte(k, false); }
-  /** Si un corte acortaría algún mechón de los peinados ahora. */
-  cruza(k: Corte): boolean { return this.corte(k, true); }
-  private corte(k: Corte, probar: boolean): boolean {
+  /** Cortes rectos de antes de la peluquería: cada mechón termina en el primero que cruza. */
+  private cortar(p: Peinado): void { for (const k of p.cortes) this.corte(k); }
+  private corte(k: Corte): void {
     const G = this.caminos, { tope, topeZ } = this.marco;
-      const E = [k.ojo[0], k.ojo[1] + tope, k.ojo[2] + topeZ], a = [0, 1, 2].map((i) => k.a[i] - k.ojo[i]), b = [0, 1, 2].map((i) => k.b[i] - k.ojo[i]), n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nn = n[0] ** 2 + n[1] ** 2 + n[2] ** 2; if (nn < 1e-12) return false;
+      const E = [k.ojo[0], k.ojo[1] + tope, k.ojo[2] + topeZ], a = [0, 1, 2].map((i) => k.a[i] - k.ojo[i]), b = [0, 1, 2].map((i) => k.b[i] - k.ojo[i]), n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nn = n[0] ** 2 + n[1] ** 2 + n[2] ** 2; if (nn < 1e-12) return;
       const det = (u: number[], v: number[]) => ((u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2]) / nn;
       for (const h of this.hebras) {
         if (k.libres.includes(SECTORES[h.s])) continue; let d0 = 0; const fin = Math.min(h.n, Math.ceil(h.largo / h.paso));
-        for (let i = 0; i <= fin; i++) { const j = h.ini + i * 3, d = (G[j] - E[0]) * n[0] + (G[j + 1] - E[1]) * n[1] + (G[j + 2] - E[2]) * n[2]; if (i && d * d0 <= 0 && d !== d0) { const t = d0 / (d0 - d), X = [0, 1, 2].map((q) => G[j - 3 + q] + (G[j + q] - G[j - 3 + q]) * t - E[q]); if (det(X, b) >= 0 && det(a, X) >= 0) { if (probar) return true; h.largo = Math.min(h.largo, Math.max(0.004, (i - 1 + t) * h.paso)); break; } } d0 = d; }
+        for (let i = 0; i <= fin; i++) { const j = h.ini + i * 3, d = (G[j] - E[0]) * n[0] + (G[j + 1] - E[1]) * n[1] + (G[j + 2] - E[2]) * n[2]; if (i && d * d0 <= 0 && d !== d0) { const t = d0 / (d0 - d), X = [0, 1, 2].map((q) => G[j - 3 + q] + (G[j + q] - G[j - 3 + q]) * t - E[q]); if (det(X, b) >= 0 && det(a, X) >= 0) { h.largo = Math.min(h.largo, Math.max(0.004, (i - 1 + t) * h.paso)); break; } } d0 = d; }
       }
-    return false;
   }
   /** Puntas hacia adentro o hacia afuera. */
   private curvar(c: Cuerpo, capas: Capas, p: Peinado): void {
@@ -186,6 +202,7 @@ export class Pelo {
     const tk = p.tecnica, k2 = rgb(tk.color), cache = new Map<Tinte, [number, number, number][]>(), pinta = (t: Tinte) => { let v = cache.get(t); if (!v) cache.set(t, (v = [rgb(t.raiz), rgb(t.medios), rgb(t.puntas)])); return v; }, rx = p.raya * 0.05;
     const o = [0, 0, 0], m = [0, 0, 0], tg = [0, 0, 0], S = [0, 0, 0], W = [0, 0, 0], col = [0, 0, 0];
     this.hebras.forEach((h, hi) => {
+      if (h.no) return;
       const f = filas(h, e), t = tipo(h), tj = h.cordon ?? tej, A = ancho(h), { r } = h, [c0, c1, c2] = pinta((h.ext ? p.extensiones.tinte : p.sectores[SECTORES[h.s]].tinte) ?? p.tinte), v0 = nv, tono = tipo(h) === 1 ? 0.8 + r.azar * 0.36 : 0.9 + r.azar * 0.2, amp = AMP[h.patron], vuelta = Math.max(VUELTA[h.patron] * (1 + (r.azar2 - 0.5) * (0.34 + fz * 0.5)), (h.largo * 6) / f);
       const mechon = p.mechones.findLast((k) => Math.hypot(k.raiz[0] - r.x, k.raiz[1] - r.y, k.raiz[2] - r.z) < k.radio), km = mechon ? rgb(mechon.color) : k2, iris = tk.tipo === 'arcoiris' ? arcoiris(r.x * 5.2 + r.z * 3 + r.y * 2) : k2, mano = r.azar2 > 0.5 ? 1 : -1, fase = t === 0 ? Math.floor(r.azar * 4) * 0.5 + r.x * 22 + r.y * 9 : r.azar * 6.283;
       const elegida = tk.tipo === 'mechas' || tk.tipo === 'balayage' ? r.azar2 < 0.12 + tk.cantidad * 0.6 : tk.tipo === 'moneyPiece' ? h.s < 5 && r.z > 0.139 - 0.075 - tk.cantidad * 0.03 && Math.abs(r.x) > 0.012 - tk.cantidad * 0.01 && r.y > 1.659 + 0.04 : tk.tipo === 'mitades' ? r.x > rx : tk.tipo === 'arcoiris' ? r.azar2 < 0.15 + tk.cantidad * 0.85 : false;
@@ -196,6 +213,7 @@ export class Pelo {
         let l = Math.hypot(tg[0], tg[1], tg[2]) || 1; tg[0] /= l; tg[1] /= l; tg[2] /= l; S[0] = tg[1] * m[2] - tg[2] * m[1]; S[1] = tg[2] * m[0] - tg[0] * m[2]; S[2] = tg[0] * m[1] - tg[1] * m[0]; l = Math.hypot(S[0], S[1], S[2]); if (l < 0.05) { S[0] = tg[2]; S[1] = 0; S[2] = -tg[0]; l = Math.hypot(S[0], S[2]) || 1; } S[0] /= l; S[1] /= l; S[2] /= l; W[0] = S[1] * tg[2] - S[2] * tg[1]; W[1] = S[2] * tg[0] - S[0] * tg[2]; W[2] = S[0] * tg[1] - S[1] * tg[0];
         // ---- Color: raíz, medios y puntas; después la técnica y los mechones pintados ----
         const z1 = suave(0.06, 0.4, u), z2 = suave(0.5, 0.95, u); const x = mechon ? 0 : elegida ? (tk.tipo === 'balayage' || tk.tipo === 'arcoiris' ? suave(0.05, 0.4, u) : tk.tipo === 'mitades' ? 1 : suave(0.0, 0.08, u)) : 0; for (let q = 0; q < 3; q++) { let v = c0[q] + (c1[q] - c0[q]) * z1; v += (c2[q] - v) * z2; col[q] = Math.min(255, (v + (iris[q] - v) * x) * tono); } if (mechon) for (let q = 0; q < 3; q++) col[q] = Math.min(255, km[q] * tono);
+        if (this.marcando && s > h.marca) for (let q = 0; q < 3; q++) col[q] += (CAE[q] - col[q]) * 0.85;
         let ao = (0.62 + 0.38 * Math.min(1, h.alto * 1.3 + (h.ext ? 0 : 0.12))) * (h.fija ? 1 : 0.72 + 0.28 * Math.min(1, s / 0.05)); { const l0 = this.luz[(h.ini / 3) + a]; ao *= l0 + (this.luz[Math.min(h.ini / 3 + a + 1, h.ini / 3 + h.n)] - l0) * b; }
         if (t === 0) {
           const am = amp * suave(0.04, 0.2, s) * (1 + fz * 0.4), w = (s * 6.283) / vuelta + fase, sn = Math.sin(w), cs = Math.cos(w), wd = w0 * (h.ext ? 1.35 : 1) * (0.2 + 0.8 * Math.min(1, s / 0.014)) * (0.7 + 0.5 * Math.min(1, u * 4)) * (1 - 0.4 * p.puntas.desfilado * u * u), ff = fz * 0.004 * Math.sin(s * 190 + r.azar * 40) * u;
@@ -219,6 +237,10 @@ export class Pelo {
   generar(c: Cuerpo, capas: Capas, p: Peinado, ropa: Obstaculo | null = null): void { this.peinar(c, capas, p, ropa); this.tejer(p); }
   /** Raíz del mechón al que pertenece un vértice, en la cabeza de referencia. */
   raizDe(v: number): [number, number, number] { const { r } = this.hebras[this.de[v]]; return [r.x, r.y, r.z]; }
+  /** Largo del mechón al que pertenece un vértice. */
+  largoDe(v: number): number { return this.hebras[this.de[v]].largo; }
+  /** Zona de la pinza a la que pertenece un vértice. */
+  zonaDe(v: number): Pinza { const s = this.hebras[this.de[v]].s; return (Object.keys(PINZAS) as Pinza[]).find((k) => (PINZAS[k].de as readonly number[]).includes(s))!; }
   /** Distancia de un vértice a la raíz de su mechón, para pruebas. */
   dist(v: number): number { const j = this.hebras[this.de[v]].ini, G = this.caminos, X = this.pos; return Math.hypot(X[v * 3] - G[j], X[v * 3 + 1] - G[j + 1], X[v * 3 + 2] - G[j + 2]); }
   /** Mechones con su sector y la altura a la que terminan, para pruebas. */

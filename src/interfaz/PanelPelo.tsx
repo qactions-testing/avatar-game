@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { create } from 'zustand';
 import estilos from '../../contenido/pelos.json';
-import { ATADO, ATADOS_MAX, DIBUJOS, editarSectores, FORMAS, FORMAS_ATADO, LADOS, LARGO_MAX, maximo, PATRONES, PEINADO, ponerEstilo, SECTORES, TECNICAS, TEJIDOS, TOMAS, ZONAS_HILERAS, type Atado, type Mecha, type Peinado, type Sector, type Tinte } from '../pelo/peinado.ts';
+import { ATADO, ATADOS_MAX, DIBUJOS, editarSectores, hayCortes, sinCortes, FORMAS, FORMAS_ATADO, LADOS, LARGO_MAX, maximo, PATRONES, PEINADO, ponerEstilo, SECTORES, TECNICAS, TEJIDOS, TOMAS, ZONAS_HILERAS, type Atado, type Mecha, type Peinado, type Sector, type Tinte } from '../pelo/peinado.ts';
 import textos from '../textos.json';
 import { confirmar } from './avisos.ts';
 import { Barra } from './Barra.tsx';
 import { Color, Colores } from './Color.tsx';
+import { Icono } from './Iconos.tsx';
+import { abrirPeluqueria } from './Peluqueria.tsx';
 
 const T = textos.pelo, COLORES = ['#17151a', '#3a2a30', '#5a3524', '#7a2a1c', '#a8743f', '#c79a55', '#c2477f'], SOLAPAS = Object.keys(T.solapas) as (keyof typeof T.solapas)[];
 const GRUPOS: Record<keyof typeof T.grupos, readonly Sector[]> = { todo: SECTORES, flequillo: ['flequilloI', 'flequilloC', 'flequilloD'], costados: ['ladoI', 'ladoD'], atras: ['coronilla', 'nuca', 'inferior'] };
 /** Lo que se está usando en la peluquería: no es parte del personaje. */
-interface Salon { partes: readonly Sector[]; herramienta: 'cortar' | 'pintar' | null; color: string; radio: number }
+interface Salon { partes: readonly Sector[]; herramienta: 'pintar' | null; color: string; radio: number }
 export const useSalon = create<Salon>()(() => ({ partes: SECTORES, herramienta: null, color: '#c79a55', radio: 0.014 }));
 
 const HITOS = [[0.0005, 'pelado'], [0.006, 'rapado'], [0.09, 'corto'], [0.16, 'menton'], [0.26, 'hombro'], [0.42, 'pecho'], [0.62, 'cintura'], [0.85, 'cadera'], [1.25, 'rodilla'], [9, 'piso']] as const;
@@ -32,7 +34,7 @@ export function PanelPelo({ pelo: p, alCambiar, azar }: { pelo: Peinado; alCambi
   const e = p.extensiones, ext = (q: Partial<Peinado['extensiones']>) => alCambiar((a) => ({ ...a, extensiones: { ...a.extensiones, ...q } })), t = p.tecnica, r = p.remolino, n = p.nacimiento;
   const ia = Math.min(cual, p.atados.length - 1), at = p.atados[ia] as Atado | undefined, hi = p.hileras, atado = (q: Partial<Atado>) => alCambiar((a) => ({ ...a, atados: a.atados.map((x, i) => (i === ia ? { ...x, ...q } : x)) }));
   return (<>
-    <div className="botonera"><button className="ancho" onClick={azar}>{T.azar}</button></div>
+    <div className="botonera"><button className="ancho" id="abrir-peluqueria" onClick={() => { usar({ herramienta: null }); abrirPeluqueria(); }}><span className="con-icono"><Icono de="util_tijera" />{textos.peluqueria.abrir}</span></button><button className="ancho" onClick={azar}>{T.azar}</button></div>
     <div className="zonas tira" role="group" aria-label={T.secciones}>{SOLAPAS.map((k) => <button key={k} aria-pressed={ver === k} onClick={() => { setVer(k); usar({ herramienta: null }); }}>{T.solapas[k]}</button>)}</div>
     {ver === 'estilos' && <>
       <div className="zonas" role="group" aria-label={T.filtros}>{Object.entries(T.tipos).map(([k, nombre]) => <button key={k} aria-pressed={tipo === k} onClick={() => setTipo(k)}>{nombre}</button>)}</div>
@@ -81,8 +83,8 @@ export function PanelPelo({ pelo: p, alCambiar, azar }: { pelo: Peinado; alCambi
       <Color nombre={T.pincelColor} valor={salon.color} alCambiar={(color) => usar({ color })} /><Barra nombre={T.pincel} valor={salon.radio} min={0.005} max={0.05} inicial={0.014} alCambiar={(radio) => usar({ radio })} />
       <div className="botonera"><button className="ancho" disabled={!p.mechones.length} onClick={() => poner({ mechones: [] })}>{T.quitarMechones}</button></div></>}
     {ver === 'corte' && <>
-      <h2>{T.tijera}</h2>{grupos}{elegirPartes}<div className="botonera"><button className="ancho" aria-pressed={herramienta === 'cortar'} onClick={() => usar({ herramienta: herramienta === 'cortar' ? null : 'cortar' })}>{T.tijera}</button></div><p>{T.tijeraAyuda}</p>
-      <div className="botonera"><button className="ancho" disabled={!p.cortes.length} onClick={() => poner({ cortes: [] })}>{T.quitarCortes}</button></div>
+      <p>{textos.peluqueria.abrirAyuda}</p>
+      <div className="botonera"><button className="ancho" disabled={!hayCortes(p)} onClick={() => alCambiar(sinCortes)}>{T.quitarCortes}</button></div>
       {barra(T.capas, p.capas, 0, PEINADO.capas, (capas) => poner({ capas }))}{barra(T.degrade, p.degrade, 0, 0, (degrade) => poner({ degrade }))}
       <h2>{T.puntas}</h2>{barra(T.curva, p.puntas.curva, -1, 0, (curva) => poner({ puntas: { ...p.puntas, curva } }))}{barra(T.desfilado, p.puntas.desfilado, 0, 0.5, (desfilado) => poner({ puntas: { ...p.puntas, desfilado } }))}
       <h2>{T.extensiones}</h2>{opciones(T.extensiones, LADOS, T.extLados, e.lado, (lado) => ext({ lado }))}

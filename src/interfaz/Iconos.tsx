@@ -16,6 +16,8 @@ const D: Record<string, ReactNode> = {
   borrar: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" />,
   cerrar: <path d="M6 6l12 12M18 6L6 18" />, opciones: <><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.600" /><circle cx="8" cy="17" r="2.600" /></>,
   panel: <path d="M15 5l-7 7 7 7" />, moldear: <path d="M9 12V5a1.5 1.5 0 0 1 3 0v6m0-1a1.5 1.5 0 0 1 3 0v1.500a1.5 1.5 0 0 1 3 0V16a5 5 0 0 1-5 5h-1c-2 0-3-1-4-2.500L5 14.500c-.6-1 .8-2.2 1.8-1.300L9 15" />,
+  util_tijera: <><circle cx="6" cy="6.500" r="2.800" /><circle cx="6" cy="17.500" r="2.800" /><path d="M8.300 8.200L20 17M8.300 15.800L20 7" /></>, util_maquina: <path d="M8 9h8l-1 11.500h-6zM7 9V5.500h10V9M8.500 5.500V3M12 5.500V3M15.500 5.500V3M12 13v3" />,
+  util_pinza: <path d="M5 4l7 9 7-9M12 13v7.500M8 9.500l1.500 4M16 9.500l-1.500 4M10 20.500h4" />, util_crecer: <path d="M7 21c0-5-2-7 0-12M12 21c0-7 1.500-10 0-17M9 7l3-3 3 3M17 21c0-5 2-7 0-12" />, util_girar: <path d="M4 12c0-2.500 3.500-4 8-4s8 1.500 8 4-3.500 4-8 4M12 12l-3 4 3 4" />, espejo: <path d="M12 3v18M9 7L3.500 17H9zM15 7l5.500 10H15z" />,
   girar: <path d="M4 12c0-2.5 3.5-4 8-4s8 1.5 8 4-3.5 4-8 4M12 12l-3 4 3 4" />,
 };
 export const Icono = ({ de, lleno }: { de: string; lleno?: boolean }) => <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill={lleno ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{D[de]}</svg>;

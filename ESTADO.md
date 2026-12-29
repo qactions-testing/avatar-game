@@ -14,7 +14,7 @@
 
 Hecho y probado (pruebas automáticas y uso real en navegador en PC, celular parado y acostado: modos `pelo`, `pelo-celular`, `pelo-acostado`):
 - Motor propio (`src/pelo/`): cada mechón nace en el cráneo y baja esquivando ropa, piel y piso. 12 patrones (1A a 4C), 8 partes, del rapado al piso, trenzas, twists y locs.
-- Panel: estilos, por partes, textura, color y corte. Tijera arrastrando una línea, extensiones, raya, remolino, línea de nacimiento, degradé, capas y puntas.
+- Panel: estilos, por partes, textura, color y corte. Tijera (reemplazada por la peluquería), extensiones, raya, remolino, línea de nacimiento, degradé, capas y puntas.
 - Color: raíz, medios y puntas; mechas, balayage, money piece, mitad y mitad; color por parte y mechones pintados con un toque.
 - 18 estilos en `contenido/pelos.json`; miniaturas con `herramientas/hoja_pelo.cjs`.
 - **Criterio de salida: el ejemplo de la sección 6 se arma desde el panel.** Los 18 estilos, en 6 cuerpos y con dos conjuntos: hasta 0,30 % de los puntos del pelo a más de 1,5 mm dentro de la piel y 0,15 % dentro de la ropa; ninguno bajo el piso. No es cero: casi todo queda oculto junto al cráneo y la mejilla.
@@ -280,6 +280,20 @@ Flojo de la Fase 21:
 - `/?medir` rehecho: espera a la placa entre pruebas, da ritmo habitual y traba mayor por separado, gira en los tres modos de imagen, y muestra armado de programas y tiempos de cálculo. Usa 5 tatuajes: en la nube, 100 no cambian el tiempo por cuadro. Falta repetirlo en la Asus.
 - El contorno de los pantalones sueltos es apenas ondulado de costado. Alisarlo marcaba las rodillas: se descartó.
 - La versión privada se probó con un logo; `/marcas` está vacía hasta que el usuario cargue lo suyo.
+
+**Peluquería, etapa 1 (después de la Fase 21): hecha y publicada, falta el visto bueno del usuario.** Etapas 2 (entresacar, navaja, degradé) y 3 (dibujos, sonidos, mechones que caen): no empezadas, esperan OK.
+
+- `src/interfaz/Peluqueria.tsx`: pantalla completa con tijera, máquina, pinza, crecer, girar y espejo. Un dedo usa la herramienta; dos dedos, o el botón derecho, giran y acercan.
+- `src/pelo/peluquero.ts`: proyecta cabeza y mechones a la pantalla y cambia hasta dónde llega cada raíz. Tapa lo que queda detrás del cuerpo.
+- El corte se guarda en `Peinado.mapa` (y `mapaExt`, extensiones): dos signos por cada una de las 1159 raíces, que son siempre las mismas. **Cambiar la siembra de raíces en `Pelo` rompe los cortes guardados**; una prueba controla la cantidad.
+- Los cortes rectos viejos (`cortes`) se siguen viendo; ya no se crean nuevos.
+- Rapado a mano: `src/render/cuero.ts` pinta el cuero cabelludo por raíz.
+- Pruebas: `pruebas/peluqueria.test.ts` y `pruebas/uso_peluqueria.cjs [pc|celular|acostado]`.
+
+Flojo de la peluquería:
+- Precisión de cerca de 1 cm con la máquina: es la distancia entre raíces. No sirve para dibujos finos.
+- Un atado de a dos comparte el largo: cortar una cola acorta las dos. Con toda la cabeza en trenzas cosidas, máquina y crecer piden soltarlas.
+- En un afro, con el procesador 4 veces más lento, cada paso de la vista previa tarda unos 135 ms; en pelo lacio, 18. Sin medir en el Xiaomi ni en la Asus.
 
 ## Fase 6: detalle
 

@@ -10,8 +10,8 @@ test('el pedido de la sección 6: flequillo de un lado, un costado al hombro, el
   }
 });
 test('del rapado al piso: el largo llega y el pelo se acuesta sin cruzarlo', () => { c.calcular({}); const [k, o] = vestir(['jean', 'remera']); for (const largo of [0, 0.003, 0.02, 0.3, 1.7]) { const p = editarSectores(PEINADO, SECTORES, { largo, forma: 'abajo' }); pelo.generar(c, k, p, o); const q = metidos(o); assert.ok(q.piel < 0.5 && q.ropa < 0.4 && !q.piso, `${largo}: ${JSON.stringify(q)}`); if (largo < 0.006) assert.equal(pelo.indices, 0); if (largo === 1.7) { assert.ok(Math.min(...pelo.puntas().map((h) => h.y)) < 0.05); for (const s of SECTORES) assert.ok(p.sectores[s].largo <= maximo(s)); } } });
-test('la tijera corta lo que cruza la línea, solo en las partes elegidas', () => {
-  c.calcular({}); const p = de('lacio_largo'), capas = new Capas(); pelo.generar(c, capas, p); const { tope, topeZ } = pelo.marco, y = 1.3 - tope, corte: Corte = { ojo: [0, y, 3 - topeZ], a: [-1, y, -topeZ], b: [1, y, -topeZ], libres: [] }, antes = pelo.puntas(); assert.ok(pelo.cruza(corte)); assert.ok(!pelo.cruza({ ...corte, a: [0.5, y, -topeZ] }), 'una línea al costado no toca nada');
+test('un corte recto guardado antes de la peluquería se sigue viendo igual', () => {
+  c.calcular({}); const p = de('lacio_largo'), capas = new Capas(); pelo.generar(c, capas, p); const { tope, topeZ } = pelo.marco, y = 1.3 - tope, corte: Corte = { ojo: [0, y, 3 - topeZ], a: [-1, y, -topeZ], b: [1, y, -topeZ], libres: [] }, antes = pelo.puntas(); 
   pelo.generar(c, capas, { ...p, cortes: [corte] }); assert.ok(pelo.puntas().every((h) => h.y > 1.285), 'todo termina en la línea');
   const lado = SECTORES.indexOf('ladoI'); pelo.generar(c, capas, { ...p, cortes: [{ ...corte, libres: ['ladoI'] }] }); pelo.puntas().forEach((h, i) => { if (h.sector === lado) assert.equal(h.y, antes[i].y); else assert.ok(h.y > 1.285); });
   // Cambiar el largo de una parte la libera del corte; liberadas todas, el corte desaparece
