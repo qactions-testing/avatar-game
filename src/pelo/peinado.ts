@@ -28,7 +28,7 @@ export interface Peinado {
   /** 0: corte recto, todo termina a la misma altura. 1: capas. */ capas: number; degrade: number; puntas: { curva: number; desfilado: number };
   tinte: Tinte; tecnica: { tipo: Tecnica; color: string; cantidad: number };
   sectores: Record<Sector, Mecha>; extensiones: { lado: LadoExt; largo: number; cantidad: number; patron: number | null; tinte: Tinte | null };
-  cortes: Corte[]; mechones: Mechon[]; /** Hasta dónde llega el pelo de cada raíz, cortado a mano (ver `leerMapa`). Vacío: sin cortes. */ mapa: string; /** Lo mismo para las extensiones. */ mapaExt: string;
+  cortes: Corte[]; mechones: Mechon[]; /** Hasta dónde llega el pelo de cada raíz, cortado a mano (ver `leerMapa`). Vacío: sin cortes. */ mapa: string; /** Lo mismo para las extensiones. */ mapaExt: string; /** Cuánto se entresacó cada raíz (ver `leerGrado`). */ ralo: string; /** Cuánto se afinó su punta con la navaja. */ filo: string;
 }
 export const LARGO_MAX = 1.7, FLEQUILLO_MAX = 0.7, CORTES_MAX = 24, MECHONES_MAX = 60, ATADOS_MAX = 16;
 export const ATADO: Atado = { toma: 'todo', flequillo: true, forma: 'cola', giro: 180, alto: 20, par: false, largo: 0.4, tam: 0.5, volumen: 0.1, despeinado: 0.1 }, HILERAS: Hileras = { dibujo: 'no', zona: 'todo', cantidad: 8, largo: 0.3 };
@@ -39,7 +39,7 @@ export const PEINADO: Peinado = {
   fibra: { patron: 3, grosor: 0.5, densidad: 0.5, frizz: 0.1, brillo: 0.5 }, tejido: 'suelto', raya: 0.35, remolino: { x: 0, z: 0, giro: 0.4 }, nacimiento: { alto: 0, pico: 0, entradas: 0 }, capas: 0.35, degrade: 0, puntas: { curva: 0, desfilado: 0.5 },
   tinte: T('#3a2a30'), tecnica: { tipo: 'ninguna', color: '#c79a55', cantidad: 0.4 },
   sectores: { flequilloI: m(0.24, 0.35, 'cortina'), flequilloC: m(0.24, 0.35, 'cortina'), flequilloD: m(0.24, 0.35, 'cortina'), ladoI: m(0.34, 0.3, 'abajo'), ladoD: m(0.34, 0.3, 'abajo'), coronilla: m(0.34, 0.4, 'abajo'), nuca: m(0.34, 0.3, 'abajo'), inferior: m(0.34, 0.2, 'abajo') },
-  extensiones: { lado: 'no', largo: 0.6, cantidad: 0.5, patron: null, tinte: null }, cortes: [], mechones: [], mapa: '', mapaExt: '',
+  extensiones: { lado: 'no', largo: 0.6, cantidad: 0.5, patron: null, tinte: null }, cortes: [], mechones: [], mapa: '', mapaExt: '', ralo: '', filo: '',
 };
 
 // ---------- Mapa del corte ----------
@@ -50,12 +50,16 @@ const mapaSano = (x: unknown): string => (typeof x === 'string' && FORMA_MAPA.te
 /** Largo máximo de cada raíz, en metros sobre el mechón. Sin cortar: infinito. Dos signos por raíz, más finos cuanto más corto. */
 export function leerMapa(s: string, a: Float32Array = new Float32Array(RAICES)): Float32Array { if (!s) return a.fill(Infinity); for (let i = 0; i < RAICES; i++) { const v = SIGNOS.indexOf(s[i * 2]) * 64 + SIGNOS.indexOf(s[i * 2 + 1]); a[i] = v === LIBRE ? Infinity : (v / (LIBRE - 1)) ** 2 * TOPE_MAPA; } return a; }
 export function escribirMapa(a: Float32Array): string { let s = '', hay = false; for (let i = 0; i < RAICES; i++) { const libre = a[i] >= TOPE_MAPA, v = libre ? LIBRE : Math.round(Math.sqrt(Math.max(0, a[i]) / TOPE_MAPA) * (LIBRE - 1)); hay ||= !libre; s += SIGNOS[v >> 6] + SIGNOS[v & 63]; } return hay ? s : ''; }
+/** Un signo por raíz, de 0 a 1. Vacío: todo en 0. */
+export function leerGrado(s: string, a: Float32Array = new Float32Array(RAICES)): Float32Array { if (!s) return a.fill(0); for (let i = 0; i < RAICES; i++) a[i] = SIGNOS.indexOf(s[i]) / 63; return a; }
+export function escribirGrado(a: Float32Array): string { let s = '', hay = false; for (let i = 0; i < RAICES; i++) { const v = Math.round(Math.max(0, Math.min(1, a[i])) * 63); hay ||= v > 0; s += SIGNOS[v]; } return hay ? s : ''; }
+const FORMA_GRADO = new RegExp(`^[\\w-]{${RAICES}}$`), gradoSano = (x: unknown): string => (typeof x === 'string' && FORMA_GRADO.test(x) ? x : '');
 /** Sector de cada raíz con la línea de nacimiento de siempre. Lo completa `Pelo` al sembrar. */
 export const SECTOR_DE = new Uint8Array(RAICES).fill(255);
 /** Deja sin cortes a mano a las raíces de esos sectores. */
 function liberar(s: string, cuales: readonly Sector[]): string { if (!s) return s; const a = leerMapa(s); for (let i = 0; i < RAICES; i++) if (cuales.length === SECTORES.length || cuales.includes(SECTORES[SECTOR_DE[i]])) a[i] = Infinity; return escribirMapa(a); }
 
-export const hayCortes = (p: Peinado): boolean => !!(p.mapa || p.mapaExt || p.cortes.length), sinCortes = (p: Peinado): Peinado => ({ ...p, mapa: '', mapaExt: '', cortes: [] });
+export const hayCortes = (p: Peinado): boolean => !!(p.mapa || p.mapaExt || p.ralo || p.filo || p.cortes.length), sinCortes = (p: Peinado): Peinado => ({ ...p, mapa: '', mapaExt: '', ralo: '', filo: '', cortes: [] });
 
 // ---------- Validación ----------
 type O = Record<string, unknown>; const obj = (x: unknown): O => (x && typeof x === 'object' ? (x as O) : {}), COLOR = /^#[0-9a-f]{6}$/i;
@@ -85,14 +89,14 @@ export function validarPeinado(x: unknown): Peinado | null {
     extensiones: { lado: uno(LADOS, e.lado, 'no'), largo: num(e.largo, 0.1, LARGO_MAX, 0.6), cantidad: num(e.cantidad, 0, 1, 0.5), patron: patron(e.patron), tinte: e.tinte ? tinte(e.tinte, general) : null },
     cortes: (Array.isArray(o.cortes) ? o.cortes : []).slice(-CORTES_MAX).flatMap((c) => { const q = obj(c), ojo = p3(q.ojo), a = p3(q.a), b = p3(q.b); return ojo && a && b ? [{ ojo, a, b, libres: SECTORES.filter((s) => Array.isArray(q.libres) && q.libres.includes(s)) }] : []; }),
     mechones: (Array.isArray(o.mechones) ? o.mechones : []).slice(-MECHONES_MAX).flatMap((c) => { const q = obj(c), raiz = p3(q.raiz); return raiz && COLOR.test(String(q.color)) ? [{ raiz, radio: num(q.radio, 0.004, 0.06, 0.014), color: String(q.color) }] : []; }),
-    mapa: mapaSano(o.mapa), mapaExt: mapaSano(o.mapaExt),
+    mapa: mapaSano(o.mapa), mapaExt: mapaSano(o.mapaExt), ralo: gradoSano(o.ralo), filo: gradoSano(o.filo),
   };
 }
 
 // ---------- Edición ----------
 /** Verdadero si solo cambió el color o la fibra: alcanza con volver a tejer, sin peinar de nuevo. */
 export function mismaForma(a: Peinado, b: Peinado): boolean {
-  if (a.fibra.patron !== b.fibra.patron || a.fibra.densidad !== b.fibra.densidad || (['tejido', 'raya', 'remolino', 'nacimiento', 'capas', 'degrade', 'puntas', 'cortes', 'atados', 'hileras', 'sueltos', 'cresta', 'mapa', 'mapaExt'] as const).some((k) => a[k] !== b[k])) return false;
+  if (a.fibra.patron !== b.fibra.patron || a.fibra.densidad !== b.fibra.densidad || (['tejido', 'raya', 'remolino', 'nacimiento', 'capas', 'degrade', 'puntas', 'cortes', 'atados', 'hileras', 'sueltos', 'cresta', 'mapa', 'mapaExt', 'ralo', 'filo'] as const).some((k) => a[k] !== b[k])) return false;
   const x = a.extensiones, y = b.extensiones; if (x.lado !== y.lado || x.largo !== y.largo || x.cantidad !== y.cantidad || x.patron !== y.patron) return false;
   return SECTORES.every((s) => { const p = a.sectores[s], q = b.sectores[s]; return p === q || (p.largo === q.largo && p.volumen === q.volumen && p.forma === q.forma && p.patron === q.patron); });
 }

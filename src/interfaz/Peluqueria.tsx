@@ -11,9 +11,10 @@ const T = textos.peluqueria, TAMANOS = { chico: 0.012, mediano: 0.022, grande: 0
 /** Peines de la máquina, en metros. Para una zona entera hay también largos de tijera. */
 const PEINES = [0, 0.0015, 0.003, 0.006, 0.009, 0.013, 0.019, 0.025], LARGOS = [0.05, 0.1, 0.15, 0.2, 0.3];
 const medida = (m: number) => (!m ? T.pelada : m < 0.05 ? `${(m * 1000).toLocaleString('es-AR')} mm` : `${Math.round(m * 100)} cm`);
+const PISOS = [0, 0.0015, 0.003, 0.006], ALTURAS = { bajo: 0.03, medio: 0.055, alto: 0.085 } as const, FUERZAS = { poco: 0.2, medio: 0.4, mucho: 0.75 } as const;
 interface Estado extends Salon { abierta: boolean; gesto: GestoPelo | null; /** Herramientas ya usadas: no repiten su explicación. */ sabidas: readonly Salon['herramienta'][] }
 /** Lo que se está usando en la peluquería. No es parte del personaje. */
-export const usePeluqueria = create<Estado>()(() => ({ abierta: false, herramienta: 'tijera', radio: TAMANOS.mediano, peine: 0.006, espejo: false, todo: false, zona: false, apartadas: [], gesto: null, sabidas: [] }));
+export const usePeluqueria = create<Estado>()(() => ({ abierta: false, herramienta: 'tijera', radio: TAMANOS.mediano, peine: 0.006, espejo: false, todo: false, zona: false, fuerza: FUERZAS.medio, piso: 0.0015, vuelta: true, difumina: false, apartadas: [], gesto: null, sabidas: [] }));
 const usar = (s: Partial<Estado>) => usePeluqueria.setState(s);
 export const abrirPeluqueria = () => usar({ abierta: true, herramienta: 'tijera', apartadas: [], gesto: null });
 export const apartar = (z: Pinza) => usePeluqueria.setState((s) => ({ apartadas: s.apartadas.includes(z) ? s.apartadas.filter((k) => k !== z) : [...s.apartadas, z] }));
@@ -31,11 +32,12 @@ function Trazo({ escena }: { escena: RefObject<Escena | null> }) {
 }
 
 export function Peluqueria({ escena, pasos, sinCortes, hayCortes }: { escena: RefObject<Escena | null>; pasos: { deshacer: () => void; rehacer: () => void; antes: boolean; despues: boolean }; sinCortes: () => void; hayCortes: boolean }) {
-  const s = usePeluqueria(), { herramienta: h, radio, peine, espejo, todo, zona, apartadas, sabidas } = s, arriba = useRef<HTMLDivElement>(null), abajo = useRef<HTMLDivElement>(null), dedo = matchMedia('(pointer: coarse)').matches;
-  useEffect(() => { escena.current?.peluqueria({ herramienta: h, radio, peine, espejo, todo, zona, apartadas }, [arriba.current!.offsetHeight + 8, abajo.current!.offsetHeight + 8]); }, [escena, h, radio, peine, espejo, todo, zona, apartadas]);
+  const s = usePeluqueria(), { herramienta: h, radio, peine, espejo, todo, zona, fuerza, piso, vuelta, difumina, apartadas, sabidas } = s, arriba = useRef<HTMLDivElement>(null), abajo = useRef<HTMLDivElement>(null), dedo = matchMedia('(pointer: coarse)').matches;
+  useEffect(() => { escena.current?.peluqueria({ herramienta: h, radio, peine, espejo, todo, zona, fuerza, piso, vuelta, difumina, apartadas }, [arriba.current!.offsetHeight + 8, abajo.current!.offsetHeight + 8]); }, [escena, h, radio, peine, espejo, todo, zona, fuerza, piso, vuelta, difumina, apartadas]);
   useEffect(() => { const e = escena.current; document.getElementById('util-tijera')?.focus({ preventScroll: true }); return () => { e?.peluqueria(null); requestAnimationFrame(() => document.getElementById('abrir-peluqueria')?.focus({ preventScroll: true })); }; }, [escena]);
   useEffect(() => { const t = (e: KeyboardEvent) => { if (e.key === 'Escape') usar({ abierta: false }); }; window.addEventListener('keydown', t); return () => window.removeEventListener('keydown', t); }, []);
   const tamanos = <div className="grupo" role="group" aria-label={T.tamano}>{(Object.keys(TAMANOS) as (keyof typeof TAMANOS)[]).map((k, i) => <button key={k} className="redondo" aria-pressed={radio === TAMANOS[k]} aria-label={T.tamanos[k]} title={T.tamanos[k]} onClick={() => usar({ radio: TAMANOS[k] })}><i className="punto" style={{ width: 10 + i * 8, height: 10 + i * 8 }} /></button>)}</div>;
+  const cambiarZona = () => usar({ zona: !zona, peine: PEINES.includes(peine) ? peine : 0.025 }), fuerzas = <div className="grupo" role="group" aria-label={T.fuerza}>{(Object.keys(FUERZAS) as (keyof typeof FUERZAS)[]).map((k) => <button key={k} aria-pressed={fuerza === FUERZAS[k]} onClick={() => usar({ fuerza: FUERZAS[k] })}>{T.fuerzas[k]}</button>)}</div>;
   const alterno = (nombre: string, si: boolean, f: () => void) => <button aria-pressed={si} onClick={f}>{nombre}</button>;
   return (<>
     <Trazo escena={escena} />
@@ -46,10 +48,12 @@ export function Peluqueria({ escena, pasos, sinCortes, hayCortes }: { escena: Re
         <div className="grupo desliza" role="group" aria-label={textos.panel.vistas}>{(Object.keys(T.vistas) as VistaPelo[]).map((v) => <button key={v} onClick={() => escena.current?.mirarPelo(v)}>{T.vistas[v]}</button>)}</div>
       </div>
       <div className="salon-abajo" ref={abajo}>
-        {!sabidas.includes(h) && <p className="salon-pista" role="status">{T.pistas[h]} {h !== 'girar' && (dedo ? T.dosDedos : T.raton)}</p>}
+        {!sabidas.includes(h) && <p className="salon-pista" role="status">{T.pistas[h === 'degrade' && difumina ? 'difumina' : h]} {h !== 'girar' && (dedo ? T.dosDedos : T.raton)}</p>}
         <div className="salon-ajustes desliza" key={h}>
           {h === 'tijera' && <>{alterno(T.adelante, !todo, () => usar({ todo: false }))}{alterno(T.atravesar, todo, () => usar({ todo: true }))}</>}
-          {h === 'maquina' && <>{alterno(T.zonaEntera, zona, () => usar({ zona: !zona, peine: PEINES.includes(peine) ? peine : 0.025 }))}{!zona && tamanos}<div className="grupo" role="group" aria-label={T.peine}>{[...PEINES, ...(zona ? LARGOS : [])].map((m) => <button key={m} aria-pressed={peine === m} onClick={() => usar({ peine: m })}>{medida(m)}</button>)}</div></>}
+          {h === 'maquina' && <>{alterno(T.zonaEntera, zona, cambiarZona)}{!zona && tamanos}<div className="grupo" role="group" aria-label={T.peine}>{[...PEINES, ...(zona ? LARGOS : [])].map((m) => <button key={m} aria-pressed={peine === m} onClick={() => usar({ peine: m })}>{medida(m)}</button>)}</div></>}
+          {h === 'degrade' && <>{alterno(T.difuminar, difumina, () => usar({ difumina: !difumina }))}{difumina ? tamanos : <><div className="grupo" role="group" aria-label={T.alturas}>{(Object.keys(ALTURAS) as (keyof typeof ALTURAS)[]).map((k) => <button key={k} onClick={() => { escena.current?.degradar(ALTURAS[k]); if (!sabidas.includes(h)) usar({ sabidas: [...sabidas, h] }); }}>{T[k]}</button>)}</div>{alterno(T.todaLaVuelta, vuelta, () => usar({ vuelta: !vuelta }))}<div className="grupo" role="group" aria-label={T.pisos}>{PISOS.map((m) => <button key={m} aria-pressed={piso === m} onClick={() => usar({ piso: m })}>{medida(m)}</button>)}</div></>}</>}
+          {(h === 'entresacar' || h === 'navaja') && <>{alterno(T.zonaEntera, zona, cambiarZona)}{!zona && tamanos}{fuerzas}</>}
           {h === 'crecer' && <>{tamanos}<button disabled={!hayCortes} onClick={sinCortes}>{T.sinCortes}</button></>}
           {h === 'pinza' && <div className="grupo" role="group" aria-label={T.zonas}>{(Object.keys(PINZAS) as Pinza[]).map((z) => <button key={z} aria-pressed={apartadas.includes(z)} onClick={() => apartar(z)}>{T.nombresZonas[z]}</button>)}<button disabled={!apartadas.length} onClick={() => usar({ apartadas: [] })}>{T.soltar}</button></div>}
           {h === 'girar' && <span>{T.pistas.girar}</span>}

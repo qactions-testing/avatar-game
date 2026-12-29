@@ -136,3 +136,5 @@ textarea { font: inherit; font-size: 16px; color: inherit; width: 100%; padding:
 .salon-pista { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); background: #2b2326; color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 13px; pointer-events: none; }
 .lupa { position: absolute; inset: auto; width: 116px; height: 116px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 12px #0006; z-index: 5; pointer-events: none; } .lupa[hidden] { display: none; }
 @media (max-height: 520px) { .salon-abajo { display: flex; align-items: center; } .salon-ajustes { flex: 1; min-width: 0; } .salon .salon-utiles button { flex: 0 0 58px; min-height: 50px; } }
+@media (max-width: 560px) and (min-height: 521px) { .salon-utiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px 4px; } .salon .salon-utiles button { max-width: none; min-height: 50px; } }
+@media (max-height: 520px) { .salon-utiles { flex: 0 1 auto; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; gap: 0; } .salon .salon-utiles button { flex: 0 0 57px; font-size: 11px; } }

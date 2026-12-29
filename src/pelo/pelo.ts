@@ -1,12 +1,12 @@
 import { NB, type Cuerpo } from '../cuerpo/cuerpo.ts';
 import { Grilla } from '../cuerpo/grilla.ts';
 import type { Capas, Prenda } from '../prendas/prenda.ts';
-import { ATADO, HILERAS, leerMapa, RAICES, SECTOR_DE, SECTORES, type Atado, type Corte, type FormaPelo, type Mecha, type Peinado, type Tinte } from './peinado.ts';
+import { ATADO, HILERAS, leerGrado, leerMapa, RAICES, SECTOR_DE, SECTORES, type Atado, type Corte, type FormaPelo, type Mecha, type Peinado, type Tinte } from './peinado.ts';
 import { enHileras, recoger, toma, type Cola, type RaizViva, type Traza, type V3 } from './recogido.ts';
 
 export interface Raiz { v: [number, number, number]; w: [number, number, number]; /** Lugar en la cabeza de referencia. */ x: number; y: number; z: number; nivel: number; azar: number; azar2: number }
 /** Un mechón ya peinado: recorrido desde la raíz hasta la punta. */
-export interface Hebra { /** Lugar de su raíz en `raices`. */ cel: number; /** Largo con el peinado y sin cortes a mano. */ nat: number; /** Rapado: no se dibuja. */ no?: boolean; /** Va de su raíz al nudo. */ propia?: boolean; /** Por dónde se va a cortar, mientras se dibuja el trazo. */ marca: number; r: Raiz; s: number; n: number; ini: number; paso: number; largo: number; ext: boolean; alto: number; patron: number; capa: number; bola: boolean; /** Armado por `recoger`: no se peina ni se curva. */ fija?: boolean; tipo?: 0 | 1 | 2; w?: number; cordon?: Traza['cordon'] }
+export interface Hebra { /** Lugar de su raíz en `raices`. */ cel: number; /** Largo con el peinado y sin cortes a mano. */ nat: number; /** Hasta dónde llega con el corte y la navaja, antes de entresacar. */ fino: number; /** Rapado: no se dibuja. */ no?: boolean; /** Va de su raíz al nudo. */ propia?: boolean; /** Por dónde se va a cortar, mientras se dibuja el trazo. */ marca: number; r: Raiz; s: number; n: number; ini: number; paso: number; largo: number; ext: boolean; alto: number; patron: number; capa: number; bola: boolean; /** Armado por `recoger`: no se peina ni se curva. */ fija?: boolean; tipo?: 0 | 1 | 2; w?: number; cordon?: Traza['cordon'] }
 /** Prendas puestas, como superficie contra la que choca el pelo. */
 export interface Obstaculo { grilla: Grilla; pos: Float32Array; normal: Float32Array; n: number }
 
@@ -37,10 +37,13 @@ function arcoiris(t: number): [number, number, number] { const f = (n: number) =
 export const PINZAS = { flequillo: { de: [0, 1, 2], giro: 0, alto: 62 }, arriba: { de: [5], giro: 180, alto: 78 }, ladoI: { de: [3], giro: 82, alto: 46 }, ladoD: { de: [4], giro: -82, alto: 46 }, atras: { de: [6], giro: 180, alto: 18 }, abajo: { de: [7], giro: 180, alto: -12 } } as const;
 export type Pinza = keyof typeof PINZAS;
 /** Desde acá se puede atar; más corto queda suelto. */ const ATABLE = 0.05;
+/** Más corto que esto no se entresaca ni se afina. */ export const AFINABLE = 0.03;
 
 export class Pelo {
   readonly raices: Raiz[] = []; hebras: Hebra[] = []; colas: Cola[] = [];
   /** Hasta dónde llega cada raíz, en vivo: propio y extensiones. */ readonly topes = new Float32Array(RAICES); readonly topesExt = new Float32Array(RAICES);
+  /** Entresacado y navaja de cada raíz, en vivo. */ readonly ralos = new Float32Array(RAICES); readonly filos = new Float32Array(RAICES);
+  /** Largo de cada raíz según el peinado, sin cortes, y altura sobre el nacimiento. */ readonly naturales = new Float32Array(RAICES); readonly sobres = new Float32Array(RAICES);
   /** Zonas apartadas con la pinza: no son parte del personaje. */ apartadas: readonly (keyof typeof PINZAS)[] = [];
   /** Peina todo como si no hubiera cortes, para poder hacerlo crecer. */ entero = false;
   /** Raíces que caen sueltas: ni atadas ni apartadas. */ readonly sueltas = new Uint8Array(RAICES);
@@ -84,9 +87,9 @@ export class Pelo {
     this.cuerpo = c; this.marco = { oy, cz, ky, tope: y0(H.tope), topeZ: P[H.tope * 3 + 2] };
     const linea = lineaDe(p.nacimiento), tejido = p.tejido !== 'suelto', rx = p.raya * 0.05, mx = p.remolino.x * 0.045, mz = czb - 0.045 + p.remolino.z * 0.04, G = this.caminos, M = this.afuera; this.hebras.length = 0;
     const caraZ = cz + 0.052 * kz, menton = oy - 0.135 * ky, hombro = oy - 0.15 * ky, ex = p.extensiones;
-    leerMapa(p.mapa, this.topes); leerMapa(p.mapaExt, this.topesExt); this.sueltas.fill(0); this.colas.length = 0; const T = this.topes; let cel = 0;
+    leerMapa(p.mapa, this.topes); leerMapa(p.mapaExt, this.topesExt); leerGrado(p.ralo, this.ralos); leerGrado(p.filo, this.filos); this.naturales.fill(0); this.sobres.fill(-1); this.sueltas.fill(0); this.colas.length = 0; const T = this.topes; let cel = 0;
     const una = (r: Raiz, m: Mecha, s: number, ext: boolean, sobre: number) => {
-      const h = this.hebras.length; if (h >= HEBRAS) return; const ini = h * NODOS * 3, pt = m.patron ?? p.fibra.patron, fle = s < 3, corto = m.largo < 0.09 && !(fle && (m.forma === 'abajo' || m.forma === 'cortina')), peso = tejido ? 0.75 : m.forma === 'afuera' && pt < RULO ? Math.min(0.5, PESO[pt]) : PESO[pt];
+      const h = this.hebras.length; if (h >= HEBRAS) return; if (this.ralos[cel]) m = { ...m, volumen: m.volumen * (1 - 0.8 * this.ralos[cel]) }; const ini = h * NODOS * 3, pt = m.patron ?? p.fibra.patron, fle = s < 3, corto = m.largo < 0.09 && !(fle && (m.forma === 'abajo' || m.forma === 'cortina')), peso = tejido ? 0.75 : m.forma === 'afuera' && pt < RULO ? Math.min(0.5, PESO[pt]) : PESO[pt];
       let largo = m.largo; if (p.degrade > 0 && !fle && s !== 5) largo *= 1 - p.degrade * (1 - suave(0.005, 0.075, sobre)); if (m.forma === 'afuera' && !fle && largo > 0.03 && r.y < oyb + 0.045 && r.z > czb - 0.004) largo *= 0.4; /* patilla: no tapa la cara */ if (largo < 0.006) return;
       let x = 0, y = 0, z = 0, nx = 0, ny = 0, nz = 0; for (let k = 0; k < 3; k++) { const v = r.v[k] * 3, w = r.w[k]; x += P[v] * w; y += P[v + 1] * w; z += P[v + 2] * w; nx += N[v] * w; ny += N[v + 1] * w; nz += N[v + 2] * w; } const l0 = Math.hypot(nx, ny, nz) || 1; nx /= l0; ny /= l0; nz /= l0;
       // ---- Hacia dónde se peina ----
@@ -138,12 +141,12 @@ export class Pelo {
       }
       // Recto: todo termina a la misma altura. En capas: cada mechón mide lo mismo desde su raíz
       const enCapas = Math.min(sBlunt, (largo + 0.05) * desf), fin = Math.min(n * paso, largo * desf + (sBlunt + (enCapas - sBlunt) * p.capas - largo * desf) * recto);
-      this.luz.fill(1, h * NODOS, h * NODOS + n + 1); this.hebras.push({ cel, nat: 0, marca: Infinity, r, s, n, ini, paso, largo: Math.max(0.004, fin), ext, alto: orden, patron: pt, capa, bola: F === 'afuera' && pt >= RULO });
+      this.luz.fill(1, h * NODOS, h * NODOS + n + 1); this.hebras.push({ cel, nat: 0, fino: 0, marca: Infinity, r, s, n, ini, paso, largo: Math.max(0.004, fin), ext, alto: orden, patron: pt, capa, bola: F === 'afuera' && pt >= RULO });
     };
     const nivel = tejido ? 0 : p.fibra.densidad < 0.12 ? 0 : p.fibra.densidad < 0.4 ? 1 : 2;
     const atadas: RaizViva[] = [], pinzadas = new Map<Pinza, RaizViva[]>(), pinza = new Map<number, Pinza>(this.apartadas.flatMap((k) => PINZAS[k].de.map((s) => [s, k] as [number, Pinza]))), atada = p.atados.length > 0 || p.hileras.dibujo !== 'no', delSector: number[] = [];
     for (let ir = 0; ir < this.raices.length; ir++) {
-      const r = this.raices[ir];      const ang = Math.abs(Math.atan2(r.x, r.z - czb)) * 57.2958, sobre = r.y - oyb - interp(linea, ang); if (sobre < 0) continue; const s = Pelo.sector(r.x, r.y, r.z, oyb, ozb, sobre, ang), m0 = p.sectores[SECTORES[s]], pt = m0.patron ?? p.fibra.patron, corta = T[ir] < 0.09 && T[ir] < m0.largo, m = corta && !this.entero ? { ...m0, largo: T[ir] } : m0; delSector[ir] = s; cel = ir;
+      const r = this.raices[ir];      const ang = Math.abs(Math.atan2(r.x, r.z - czb)) * 57.2958, sobre = r.y - oyb - interp(linea, ang); if (sobre < 0) continue; const s = Pelo.sector(r.x, r.y, r.z, oyb, ozb, sobre, ang), m0 = p.sectores[SECTORES[s]], pt = m0.patron ?? p.fibra.patron, corta = T[ir] < 0.09 && T[ir] < m0.largo, m = corta && !this.entero ? { ...m0, largo: T[ir] } : m0; delSector[ir] = s; cel = ir; this.naturales[ir] = m0.largo; this.sobres[ir] = sobre;
       if (p.cresta > 0 && Math.abs(r.x) > p.cresta) continue;
       const viva = (): RaizViva => { const v: V3 = [0, 0, 0]; for (let k = 0; k < 3; k++) for (let e = 0; e < 3; e++) v[e] += P[r.v[k] * 3 + e] * r.w[k]; return { i: ir, x: r.x, y: r.y, z: r.z, ang, fle: s < 3, sobre, p: v, azar: r.azar, azar2: r.azar2 }; }, pz = pinza.get(s);
       if (pz && m0.largo > ATABLE && T[ir] > ATABLE) { if (r.nivel <= (tejido ? 1 : 3)) { const l = pinzadas.get(pz); if (l) l.push(viva()); else pinzadas.set(pz, [viva()]); } continue; }
@@ -157,8 +160,10 @@ export class Pelo {
     if (atadas.length) armar(p, atadas, (q) => this.colas.push(q)); for (const [k, l] of pinzadas) armar({ ...p, atados: [{ ...ATADO, ...SUJETA, giro: PINZAS[k].giro, alto: PINZAS[k].alto }], hileras: HILERAS, sueltos: 0 }, l);
     this.cortar(p); for (const h of this.hebras) h.nat = h.largo; this.topar(); this.curvar(c, capas, p);
   }
-  /** Lleva cada mechón hasta donde lo deja el mapa. */
-  topar(): void { for (const h of this.hebras) { const t = (h.ext ? this.topesExt : this.topes)[h.cel]; if (h.fija) { h.no = !!h.propia && t <= ATABLE; continue; } h.no = t < 0.006; h.largo = Math.max(0.004, Math.min(h.nat, t)); } }
+  /** Lleva cada mechón hasta donde lo dejan el corte, la navaja y la entresacadora. */
+  topar(): void { for (const h of this.hebras) { const t = (h.ext ? this.topesExt : this.topes)[h.cel]; if (h.fija) { h.no = !!h.propia && t <= ATABLE; continue; } h.no = t < 0.006; let l = Math.max(0.004, Math.min(h.nat, t)); const { azar: a, azar2: b } = h.r, f = this.filos[h.cel], v = this.ralos[h.cel];
+    if (f && l > AFINABLE) l -= Math.min(l * 0.4, 0.09) * f * azar(a * 33.1 + b * 11); h.fino = l; // navaja: puntas desparejas
+    if (v && l > AFINABLE && azar(a * 91.7 + 0.3) < v * 0.65) l *= 0.3 + 0.35 * azar(b * 57.3); h.largo = l; } /* entresacado: algunos mechones quedan cortos por dentro */ }
   /** Saca un punto de la piel, la ropa y el piso. Devuelve hacia dónde lo empujó. */
   private fuera(c: Cuerpo, capas: Capas, ropa: Obstaculo | null, q: V3, rad: number, e: { pista: number; ropa: number }, sobre: number): V3 | null {
     let n: V3 | null = null; const P = c.pos, N = c.normal, empuja = (x: number, y: number, z: number, f: number) => { q[0] += x * f; q[1] += y * f; q[2] += z * f; n = [x, y, z]; };
@@ -170,7 +175,7 @@ export class Pelo {
   private sumar(t: Traza, delSector: number[], piel: number[]): void {
     const h = this.hebras.length, m = t.P.length; if (h >= HEBRAS || m < 2) return; let L = 0; const S = [0]; for (let i = 1; i < m; i++) S.push((L += Math.hypot(t.P[i][0] - t.P[i - 1][0], t.P[i][1] - t.P[i - 1][1], t.P[i][2] - t.P[i - 1][2]))); if (L < 0.004) return;
     const n = Math.min(NODOS - 1, Math.max(m - 1, 4)), ini = h * NODOS * 3, G = this.caminos, M = this.afuera; for (let i = 0, a = 1; i <= n; i++) { const s = (i / n) * L; while (a < m - 1 && S[a] < s) a++; const b = Math.min(1, Math.max(0, (s - S[a - 1]) / (S[a] - S[a - 1] || 1))), j = ini + i * 3; for (let q = 0; q < 3; q++) { G[j + q] = t.P[a - 1][q] + (t.P[a][q] - t.P[a - 1][q]) * b; M[j + q] = t.N[a - 1][q] + (t.N[a][q] - t.N[a - 1][q]) * b; } this.piel[h * NODOS + i] = piel[b < 0.5 ? a - 1 : a]; this.luz[h * NODOS + i] = t.luz ? t.luz[a - 1] + (t.luz[a] - t.luz[a - 1]) * b : 1; }
-    const r = this.raices[t.de]; this.hebras.push({ cel: t.de, nat: L, marca: Infinity, propia: t.propia, r: { ...r, azar: azar(h + 0.21), azar2: azar(h + 0.77) }, s: delSector[t.de], n, ini, paso: L / n, largo: L, ext: false, alto: 1, patron: t.patron ?? 0, capa: 0, bola: !!t.bola, fija: true, tipo: t.tipo, w: t.w, cordon: t.cordon });
+    const r = this.raices[t.de]; this.hebras.push({ cel: t.de, nat: L, fino: L, marca: Infinity, propia: t.propia, r: { ...r, azar: azar(h + 0.21), azar2: azar(h + 0.77) }, s: delSector[t.de], n, ini, paso: L / n, largo: L, ext: false, alto: 1, patron: t.patron ?? 0, capa: 0, bola: !!t.bola, fija: true, tipo: t.tipo, w: t.w, cordon: t.cordon });
   }
 
   /** Cortes rectos de antes de la peluquería: cada mechón termina en el primero que cruza. */
@@ -206,7 +211,7 @@ export class Pelo {
       const f = filas(h, e), t = tipo(h), tj = h.cordon ?? tej, A = ancho(h), { r } = h, [c0, c1, c2] = pinta((h.ext ? p.extensiones.tinte : p.sectores[SECTORES[h.s]].tinte) ?? p.tinte), v0 = nv, tono = tipo(h) === 1 ? 0.8 + r.azar * 0.36 : 0.9 + r.azar * 0.2, amp = AMP[h.patron], vuelta = Math.max(VUELTA[h.patron] * (1 + (r.azar2 - 0.5) * (0.34 + fz * 0.5)), (h.largo * 6) / f);
       const mechon = p.mechones.findLast((k) => Math.hypot(k.raiz[0] - r.x, k.raiz[1] - r.y, k.raiz[2] - r.z) < k.radio), km = mechon ? rgb(mechon.color) : k2, iris = tk.tipo === 'arcoiris' ? arcoiris(r.x * 5.2 + r.z * 3 + r.y * 2) : k2, mano = r.azar2 > 0.5 ? 1 : -1, fase = t === 0 ? Math.floor(r.azar * 4) * 0.5 + r.x * 22 + r.y * 9 : r.azar * 6.283;
       const elegida = tk.tipo === 'mechas' || tk.tipo === 'balayage' ? r.azar2 < 0.12 + tk.cantidad * 0.6 : tk.tipo === 'moneyPiece' ? h.s < 5 && r.z > 0.139 - 0.075 - tk.cantidad * 0.03 && Math.abs(r.x) > 0.012 - tk.cantidad * 0.01 && r.y > 1.659 + 0.04 : tk.tipo === 'mitades' ? r.x > rx : tk.tipo === 'arcoiris' ? r.azar2 < 0.15 + tk.cantidad * 0.85 : false;
-      const w0 = t === 0 ? (h.fija ? 0.0084 * (h.w ?? 1) : h.largo < 0.09 ? 0.0062 : p.fibra.densidad < 0.4 ? 0.0115 : 0.0092) * grueso * (0.85 + r.azar * 0.3) : t === 1 ? vuelta * (h.patron > 8 ? 0.31 : 0.215) * grueso : (tj === 'locs' ? 0.0056 : 0.005) * grueso * (h.w ?? 1), variante = Math.floor(r.azar * 4), vFin = h.fija && h.largo < 0.2 ? 0.55 : h.largo < 0.09 ? 0.95 : 0.35 + p.puntas.desfilado * 0.57;
+      const w0 = t === 0 ? (h.fija ? 0.0084 * (h.w ?? 1) : h.largo < 0.09 ? 0.0062 : p.fibra.densidad < 0.4 ? 0.0115 : 0.0092) * grueso * (0.85 + r.azar * 0.3) : t === 1 ? vuelta * (h.patron > 8 ? 0.31 : 0.215) * grueso : (tj === 'locs' ? 0.0056 : 0.005) * grueso * (h.w ?? 1), variante = Math.floor(r.azar * 4), vFin = h.fija && h.largo < 0.2 ? 0.55 : h.largo < 0.09 ? 0.95 : Math.min(0.92, 0.35 + p.puntas.desfilado * 0.57 + this.filos[h.cel] * 0.35), filo = h.fija ? 0 : this.filos[h.cel] * 0.8, flaco = h.fija ? 1 : 1 - this.ralos[h.cel] * 0.25;
       for (let i = 0; i < f; i++) {
         const u = i / (f - 1), s = u * h.largo, g = Math.min(h.n - 1e-6, s / h.paso), a = Math.floor(g), b = g - a, ja = h.ini + a * 3, jb = Math.min(ja + 3, h.ini + h.n * 3), jz = Math.max(h.ini, ja - 3), jd = Math.min(jb + 3, h.ini + h.n * 3);
         for (let q = 0; q < 3; q++) { const p0 = G[jz + q], p1 = G[ja + q], p2 = G[jb + q], p3 = G[jd + q]; o[q] = p1 + 0.5 * b * (p2 - p0 + b * (2 * p0 - 5 * p1 + 4 * p2 - p3 + b * (3 * (p1 - p2) + p3 - p0))); m[q] = M[ja + q] + (M[jb + q] - M[ja + q]) * b; tg[q] = (p2 - p0) * (1 - b) + (p3 - p1) * b; }
@@ -215,12 +220,13 @@ export class Pelo {
         const z1 = suave(0.06, 0.4, u), z2 = suave(0.5, 0.95, u); const x = mechon ? 0 : elegida ? (tk.tipo === 'balayage' || tk.tipo === 'arcoiris' ? suave(0.05, 0.4, u) : tk.tipo === 'mitades' ? 1 : suave(0.0, 0.08, u)) : 0; for (let q = 0; q < 3; q++) { let v = c0[q] + (c1[q] - c0[q]) * z1; v += (c2[q] - v) * z2; col[q] = Math.min(255, (v + (iris[q] - v) * x) * tono); } if (mechon) for (let q = 0; q < 3; q++) col[q] = Math.min(255, km[q] * tono);
         if (this.marcando && s > h.marca) for (let q = 0; q < 3; q++) col[q] += (CAE[q] - col[q]) * 0.85;
         let ao = (0.62 + 0.38 * Math.min(1, h.alto * 1.3 + (h.ext ? 0 : 0.12))) * (h.fija ? 1 : 0.72 + 0.28 * Math.min(1, s / 0.05)); { const l0 = this.luz[(h.ini / 3) + a]; ao *= l0 + (this.luz[Math.min(h.ini / 3 + a + 1, h.ini / 3 + h.n)] - l0) * b; }
+        const punta = flaco * (filo ? 1 - filo * suave(0.5, 1, u) : 1);
         if (t === 0) {
-          const am = amp * suave(0.04, 0.2, s) * (1 + fz * 0.4), w = (s * 6.283) / vuelta + fase, sn = Math.sin(w), cs = Math.cos(w), wd = w0 * (h.ext ? 1.35 : 1) * (0.2 + 0.8 * Math.min(1, s / 0.014)) * (0.7 + 0.5 * Math.min(1, u * 4)) * (1 - 0.4 * p.puntas.desfilado * u * u), ff = fz * 0.004 * Math.sin(s * 190 + r.azar * 40) * u;
+          const am = amp * suave(0.04, 0.2, s) * (1 + fz * 0.4), w = (s * 6.283) / vuelta + fase, sn = Math.sin(w), cs = Math.cos(w), wd = w0 * (h.ext ? 1.35 : 1) * (0.2 + 0.8 * Math.min(1, s / 0.014)) * (0.7 + 0.5 * Math.min(1, u * 4)) * (1 - 0.4 * p.puntas.desfilado * u * u) * punta, ff = fz * 0.004 * Math.sin(s * 190 + r.azar * 40) * u;
           for (let k = 0; k < 3; k++) { const a1 = k - 1, cv = (1 - a1 * a1) * wd * 0.3; for (let q = 0; q < 3; q++) { X[(nv + k) * 3 + q] = o[q] + S[q] * (a1 * wd + sn * am + ff) + W[q] * (cv + (0.5 + 0.5 * cs) * am * 0.8); Q[(nv + k) * 3 + q] = m[q] + S[q] * (a1 * 0.4 + cs * am * 45) - tg[q] * sn * am * 25; } U[(nv + k) * 2] = (variante + (k / 2) * 0.96 + 0.02) / 4; U[(nv + k) * 2 + 1] = u * vFin; }
         } else if (t === 1) {
           const w = mano * ((s * 6.283) / vuelta) + fase + fz * 1.6 * Math.sin(s * 70 + r.azar * 30), ra = Math.min(amp, 0.0008 + s * 0.36) * (h.bola || h.patron > 8 ? 1 + Math.min(1.3, s * 11) : 1 - 0.3 * u * u) * (1 + fz * 0.35 * Math.sin(s * 230 + r.azar2 * 50)), cs = Math.cos(w), sn = Math.sin(w); const suelta = h.bola || h.patron > 8 ? 0.3 : 1; ao *= 1 - (0.3 - 0.3 * sn) * (0.5 + 0.5 * suelta);
-          for (let k = 0; k < 2; k++) { const d = (k * 2 - 1) * w0; for (let q = 0; q < 3; q++) { const rad = S[q] * cs + W[q] * sn; X[(nv + k) * 3 + q] = o[q] + rad * ra + tg[q] * (s < 0.004 ? 0 : d); Q[(nv + k) * 3 + q] = rad * (0.3 + 0.55 * suelta) + m[q] * (0.95 - 0.5 * suelta) + tg[q] * (k * 2 - 1) * 0.3; } U[(nv + k) * 2] = (variante + 0.12 + k * 0.76) / 4; U[(nv + k) * 2 + 1] = 0.02 + u * 0.3; }
+          for (let k = 0; k < 2; k++) { const d = (k * 2 - 1) * w0 * punta; for (let q = 0; q < 3; q++) { const rad = S[q] * cs + W[q] * sn; X[(nv + k) * 3 + q] = o[q] + rad * ra + tg[q] * (s < 0.004 ? 0 : d); Q[(nv + k) * 3 + q] = rad * (0.3 + 0.55 * suelta) + m[q] * (0.95 - 0.5 * suelta) + tg[q] * (k * 2 - 1) * 0.3; } U[(nv + k) * 2] = (variante + 0.12 + k * 0.76) / 4; U[(nv + k) * 2 + 1] = 0.02 + u * 0.3; }
         } else {
           const vv = tj === 'trenzas' ? 0.0155 : tj === 'twists' ? 0.013 : 0.03, ph = (s * 3.1416) / vv;
           for (let k = 0; k < 5; k++) { const an = (k / 5) * 6.283, cs = Math.cos(an), sn = Math.sin(an), bulto = tj === 'trenzas' ? Math.abs(Math.sin(ph + (cs > 0 ? 0 : 1.57))) : tj === 'twists' ? Math.abs(Math.sin(ph + an)) : 0.6 + 0.4 * Math.sin(ph * 1.7 + r.azar * 30 + an), rr = w0 * (0.72 + 0.42 * bulto) * (u > 0.94 ? 1 - (u - 0.94) * 11 : 1) * (tj === 'locs' ? 1 : 1 - u * 0.25); for (let q = 0; q < 3; q++) { const rad = S[q] * cs * 1.15 + W[q] * sn * 0.9; X[(nv + k) * 3 + q] = o[q] + rad * rr; Q[(nv + k) * 3 + q] = rad + m[q] * 0.3 + tg[q] * Math.cos(ph + (cs > 0 ? 0 : 1.57)) * 0.5; } U[(nv + k) * 2] = (variante + 0.3 + (k / 5) * 0.4) / 4; U[(nv + k) * 2 + 1] = 0.02 + ((s * 6) % 0.2); C[(nv + k) * 4 + 3] = 255 * ao * (0.45 + 0.55 * bulto); }

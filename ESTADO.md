@@ -281,17 +281,20 @@ Flojo de la Fase 21:
 - El contorno de los pantalones sueltos es apenas ondulado de costado. Alisarlo marcaba las rodillas: se descartó.
 - La versión privada se probó con un logo; `/marcas` está vacía hasta que el usuario cargue lo suyo.
 
-**Peluquería, etapa 1 (después de la Fase 21): hecha y publicada, falta el visto bueno del usuario.** Etapas 2 (entresacar, navaja, degradé) y 3 (dibujos, sonidos, mechones que caen): no empezadas, esperan OK.
+**Peluquería, etapas 1 y 2 (después de la Fase 21): hechas y publicadas, falta el visto bueno del usuario.** Etapa 3 (dibujos, sonidos, mechones que caen): no empezada, espera OK.
 
-- `src/interfaz/Peluqueria.tsx`: pantalla completa con tijera, máquina, pinza, crecer, girar y espejo. Un dedo usa la herramienta; dos dedos, o el botón derecho, giran y acercan.
+- `src/interfaz/Peluqueria.tsx`: pantalla completa con tijera, máquina, degradé, entresacadora, navaja, pinza, crecer, girar y espejo. Un dedo usa la herramienta; dos dedos, o el botón derecho, giran y acercan.
 - `src/pelo/peluquero.ts`: proyecta cabeza y mechones a la pantalla y cambia hasta dónde llega cada raíz. Tapa lo que queda detrás del cuerpo.
 - El corte se guarda en `Peinado.mapa` (y `mapaExt`, extensiones): dos signos por cada una de las 1159 raíces, que son siempre las mismas. **Cambiar la siembra de raíces en `Pelo` rompe los cortes guardados**; una prueba controla la cantidad.
+- Etapa 2. **Degradé:** la altura sigue al dedo o se elige con un toque; escribe en el mismo mapa que la máquina. "Difuminar" arma una rampa desde lo corto. **Entresacadora** (`Peinado.ralo`) y **navaja** (`Peinado.filo`): un signo por raíz, de 0 a 1, una pasada cuenta una vez por gesto. Se aplican en `Pelo.topar` y `Pelo.tejer`; la tijera y la máquina devuelven el borde parejo.
 - Los cortes rectos viejos (`cortes`) se siguen viendo; ya no se crean nuevos.
 - Rapado a mano: `src/render/cuero.ts` pinta el cuero cabelludo por raíz.
 - Pruebas: `pruebas/peluqueria.test.ts` y `pruebas/uso_peluqueria.cjs [pc|celular|acostado]`.
 
 Flojo de la peluquería:
 - Precisión de cerca de 1 cm con la máquina: es la distancia entre raíces. No sirve para dibujos finos.
+- Entresacar se nota poco en rulos cerrados. En pelo atado, trenzas y locs no se usa: avisa.
+- El degradé respeta el pelo largo de arriba: si cuelga, lo tapa y hay que apartarlo con la pinza.
 - Un atado de a dos comparte el largo: cortar una cola acorta las dos. Con toda la cabeza en trenzas cosidas, máquina y crecer piden soltarlas.
 - En un afro, con el procesador 4 veces más lento, cada paso de la vista previa tarda unos 135 ms; en pelo lacio, 18. Sin medir en el Xiaomi ni en la Asus.
 
