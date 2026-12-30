@@ -4,6 +4,8 @@ import { FICHAS, type Escena, type GestoPelo, type Salon, type VistaPelo } from 
 import { PINZAS, type Pinza } from '../pelo/pelo.ts';
 import type { Personaje } from '../nucleo/estado.ts';
 import { JOYAS } from '../joyas/joyas.ts';
+import { useGustos } from '../nucleo/gustos.ts';
+import { sonar, zumbar } from '../nucleo/sonido.ts';
 import textos from '../textos.json';
 import { Icono } from './Iconos.tsx';
 
@@ -32,9 +34,9 @@ function Trazo({ escena }: { escena: RefObject<Escena | null> }) {
 }
 
 export function Peluqueria({ escena, pasos, sinCortes, hayCortes }: { escena: RefObject<Escena | null>; pasos: { deshacer: () => void; rehacer: () => void; antes: boolean; despues: boolean }; sinCortes: () => void; hayCortes: boolean }) {
-  const s = usePeluqueria(), { herramienta: h, radio, peine, espejo, todo, zona, fuerza, piso, vuelta, difumina, apartadas, sabidas } = s, arriba = useRef<HTMLDivElement>(null), abajo = useRef<HTMLDivElement>(null), dedo = matchMedia('(pointer: coarse)').matches;
+  const sonido = useGustos((k) => k.sonido), s = usePeluqueria(), { herramienta: h, radio, peine, espejo, todo, zona, fuerza, piso, vuelta, difumina, apartadas, sabidas } = s, arriba = useRef<HTMLDivElement>(null), abajo = useRef<HTMLDivElement>(null), dedo = matchMedia('(pointer: coarse)').matches;
   useEffect(() => { escena.current?.peluqueria({ herramienta: h, radio, peine, espejo, todo, zona, fuerza, piso, vuelta, difumina, apartadas }, [arriba.current!.offsetHeight + 8, abajo.current!.offsetHeight + 8]); }, [escena, h, radio, peine, espejo, todo, zona, fuerza, piso, vuelta, difumina, apartadas]);
-  useEffect(() => { const e = escena.current; document.getElementById('util-tijera')?.focus({ preventScroll: true }); return () => { e?.peluqueria(null); requestAnimationFrame(() => document.getElementById('abrir-peluqueria')?.focus({ preventScroll: true })); }; }, [escena]);
+  useEffect(() => { const e = escena.current; document.getElementById('util-tijera')?.focus({ preventScroll: true }); return () => { zumbar(false); e?.peluqueria(null); requestAnimationFrame(() => document.getElementById('abrir-peluqueria')?.focus({ preventScroll: true })); }; }, [escena]);
   useEffect(() => { const t = (e: KeyboardEvent) => { if (e.key === 'Escape') usar({ abierta: false }); }; window.addEventListener('keydown', t); return () => window.removeEventListener('keydown', t); }, []);
   const tamanos = <div className="grupo" role="group" aria-label={T.tamano}>{(Object.keys(TAMANOS) as (keyof typeof TAMANOS)[]).map((k, i) => <button key={k} className="redondo" aria-pressed={radio === TAMANOS[k]} aria-label={T.tamanos[k]} title={T.tamanos[k]} onClick={() => usar({ radio: TAMANOS[k] })}><i className="punto" style={{ width: 10 + i * 8, height: 10 + i * 8 }} /></button>)}</div>;
   const cambiarZona = () => usar({ zona: !zona, peine: PEINES.includes(peine) ? peine : 0.025 }), fuerzas = <div className="grupo" role="group" aria-label={T.fuerza}>{(Object.keys(FUERZAS) as (keyof typeof FUERZAS)[]).map((k) => <button key={k} aria-pressed={fuerza === FUERZAS[k]} onClick={() => usar({ fuerza: FUERZAS[k] })}>{T.fuerzas[k]}</button>)}</div>;
@@ -45,6 +47,7 @@ export function Peluqueria({ escena, pasos, sinCortes, hayCortes }: { escena: Re
       <div className="salon-arriba" ref={arriba}>
         <button className="fuerte" onClick={() => usar({ abierta: false })}>{T.listo}</button>
         {([['deshacer', pasos.deshacer, pasos.antes, textos.cuerpo.deshacer], ['rehacer', pasos.rehacer, pasos.despues, textos.cuerpo.rehacer]] as const).map(([k, f, si, n]) => <button key={k} className="redondo" aria-label={n} title={n} disabled={!si} onClick={f}><Icono de={k} /></button>)}
+        <button className="redondo" aria-pressed={sonido} aria-label={T.sonido} title={T.sonido} onClick={() => { useGustos.setState({ sonido: !sonido }); sonar('tijera'); }}><Icono de={sonido ? 'sonido' : 'mudo'} /></button>
         <div className="grupo desliza" role="group" aria-label={textos.panel.vistas}>{(Object.keys(T.vistas) as VistaPelo[]).map((v) => <button key={v} onClick={() => escena.current?.mirarPelo(v)}>{T.vistas[v]}</button>)}</div>
       </div>
       <div className="salon-abajo" ref={abajo}>

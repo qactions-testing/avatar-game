@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'; import { test } from 'node:test';
-import { Matrix4, PerspectiveCamera } from 'three';
+import * as THREE from 'three'; import { Matrix4, PerspectiveCamera } from 'three'; import { Caidos } from '../src/render/caidos.ts';
 import { validar, INICIAL } from '../src/nucleo/estado.ts';
 import { ATADO, editarSectores, escribirGrado, escribirMapa, hayCortes, leerGrado, leerMapa, mismaForma, PEINADO, ponerEstilo, RAICES, SECTORES, sinCortes, validarPeinado, type Peinado } from '../src/pelo/peinado.ts';
 import { DEGRADE, Peluquero, type Mira } from '../src/pelo/peluquero.ts'; import { Capas } from '../src/prendas/prenda.ts';
@@ -80,4 +80,10 @@ test('entresacar saca cuerpo sin cambiar el largo; la navaja afina solo las punt
 test('cortar después de la navaja deja el borde parejo y nunca alarga; crecer repone todo', () => {
   c.calcular({}); const zonas = Object.keys(PINZAS) as Pinza[], f = cortar(largo, 0, (k) => { for (const z of zonas) { k.afinarZona('filo', z, 1); k.afinarZona('ralo', z, 1); } }), antes = natural(f); for (const Y of [300, 380, 420]) { const q = cortar(f, 0, (k) => k.trazo(0, Y, W, Y, true)), d = natural(q); d.forEach((l, i) => assert.ok(l <= antes[i] + 0.004, `${Y}: ${l} ${antes[i]}`)); if (Y === 300) assert.ok(leerGrado(q.filo).filter((v) => v === 0).length > RAICES / 2); }
   pelo.entero = true; const z = cortar(f, 0, (k) => { for (let i = 0; i < 40; i++) k.crecer(W / 2, H / 2, 900, 0.1); }); pelo.entero = false; const v = leerGrado(z.ralo); let n = 0; v.forEach((x) => { if (!x) n++; }); assert.ok(n > RAICES * 0.4, `${n}`);
+});
+test('lo cortado cae: un pedazo por mechón y por gesto, del corte a la punta, y desaparece solo', () => {
+  c.calcular({}); let l: ReturnType<Peluquero['caer']> = [], otra = 1; cortar(largo, 0, (k) => { pelo.generar(c, capas, largo); for (const z of Object.keys(PINZAS) as Pinza[]) k.afinarZona('ralo', z, 1); l = k.caer(); otra = k.caer().length; });
+  assert.ok(l.length > 20 && otra === 0, `${l.length} ${otra}`); for (const t of l) assert.ok(t.desde >= 0 && t.desde <= t.filas - 2 && t.v0 + t.filas * t.ancho <= pelo.vertices);
+  const v = new Caidos(new THREE.ShaderMaterial()); v.soltar(pelo, l, 24); assert.equal(v.vivos, 24); const P = v.malla.geometry.getAttribute('position').array, alto = () => { let m = 0; for (const i of v.malla.geometry.index!.array) m += P[i * 3 + 1]; return m; }, a0 = alto(); for (let i = 0; i < 40; i++) v.avanzar(0.016); assert.ok(alto() < a0 && P.every(Number.isFinite)); for (let i = 0; i < 60; i++) v.avanzar(0.016); assert.equal(v.vivos, 0); assert.ok(!v.malla.visible && !v.avanzar(0.016));
+  for (let i = 0; i < 9; i++) v.soltar(pelo, l, 90); assert.ok(v.vivos <= 90); v.limpiar(); assert.equal(v.vivos, 0); v.soltar(pelo, [], 90); assert.ok(!v.malla.visible);
 });

@@ -1,7 +1,7 @@
 /** Tijera, máquina, degradé, entresacadora, navaja y tónico: cambian hasta dónde llega y cómo termina el pelo de cada raíz mientras el dedo se mueve. Lo definitivo se escribe en el mapa del peinado al soltar. */
 import type { Cuerpo } from '../cuerpo/cuerpo.ts';
 import { escribirGrado, escribirMapa, LARGO_MAX, RAICES, type Peinado } from './peinado.ts';
-import { AFINABLE, PINZAS, type Hebra, type Pelo, type Pinza } from './pelo.ts';
+import { AFINABLE, PINZAS, type Hebra, type Pelo, type Pinza, type Trozo } from './pelo.ts';
 
 /** Cómo se ve ahora: matriz del personaje a la pantalla (por columnas) y medida del lienzo. */
 export interface Mira { m: ArrayLike<number>; ancho: number; alto: number }
@@ -21,13 +21,13 @@ export class Peluquero {
   /** De cada raíz suelta, el mechón dibujado más cercano: las que no se dibujan siguen a su vecina. */ private guia = new Int16Array(RAICES); private guiaExt = new Int16Array(RAICES);
   /** El mechón dibujado del otro lado, por lugar en la lista. */ private par: Int16Array = new Int16Array(0); private marcas = new Float32Array(0);
   private cola: number[] = []; private pintada: number[] = []; private espejo = false; private tocado = false;
-  /** Raíces por las que ya se pasó en este gesto. */ private hechas = new Uint8Array(RAICES); /** Largos al empezar el gesto. */ private antes = new Float32Array(RAICES); private antesExt = new Float32Array(RAICES);
+  /** Raíces por las que ya se pasó en este gesto. */ private hechas = new Uint8Array(RAICES); /** Mechones que ya soltaron su pedazo en este gesto. */ private soltados = new Uint8Array(0); /** Largos al empezar el gesto. */ private antes = new Float32Array(RAICES); private antesExt = new Float32Array(RAICES);
   constructor(private pelo: Pelo) {}
 
   private proyectar(x: number, y: number, z: number): [number, number, number] { const { m, ancho, alto } = this.mira, w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) * 0.5 * ancho, (1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) * 0.5 * alto, w]; }
   /** Prepara un gesto: qué tapa el cuerpo y dónde está cada mechón en la pantalla. La cámara no se mueve hasta soltar. */
   empezar(c: Cuerpo, mira: Mira, espejo: boolean): void {
-    this.mira = mira; this.espejo = espejo; this.tocado = false; this.hechas.fill(0); this.antes.set(this.pelo.topes); this.antesExt.set(this.pelo.topesExt); this.cola = this.pelo.colas.map(() => Infinity); this.pintada = [...this.cola];
+    this.mira = mira; this.espejo = espejo; this.tocado = false; this.hechas.fill(0); this.soltados = new Uint8Array(this.pelo.hebras.length); this.antes.set(this.pelo.topes); this.antesExt.set(this.pelo.topesExt); this.cola = this.pelo.colas.map(() => Infinity); this.pintada = [...this.cola];
     // Profundidad del cuerpo, como la guardaría una placa de video, en una grilla gruesa
     const k = FINO / mira.alto, W = (this.cols = Math.max(1, Math.ceil(mira.ancho * k))), Z = (this.hondo = new Float32Array(W * FINO).fill(1e9)), P = c.pos, T = c.triForma, n = P.length / 3, S = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { const [x, y, w] = this.proyectar(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); S[i * 3] = x * k; S[i * 3 + 1] = y * k; S[i * 3 + 2] = w; }
@@ -138,13 +138,21 @@ export class Peluquero {
     if (va.size) { this.tocado = true; this.pelo.topar(); } return { toca, falta: va.size > 0 };
   }
 
+  // ---------- Lo que cae ----------
+  /** Pedazos que se dibujaron y ya no están. Cada mechón suelta uno por gesto. */
+  caer(): Trozo[] {
+    return this.pelo.hebras.flatMap((h, k) => { if (this.soltados[k] || !h.filas) return []; const queda = h.fija ? Math.min(h.largo, this.marcas[k]) : h.no ? 0 : h.largo; if (h.tejido - queda < 0.008) return []; this.soltados[k] = 1; return [{ v0: h.v0, filas: h.filas, ancho: h.ancho, desde: Math.min(h.filas - 2, Math.floor((queda / h.tejido) * (h.filas - 1))) }]; });
+  }
+  /** Pedazos del último gesto, para soltarlos al cerrar. */ sueltos: Trozo[] = [];
+
   // ---------- Cierre ----------
   /** Se arrepintió: segundo dedo o gesto cortado por el sistema. */
   cancelar(): void { for (const h of this.pelo.hebras) h.marca = Infinity; this.pelo.marcando = false; }
   /** Deja lo hecho en el peinado, o null si no cambió nada. */
   terminar(p: Peinado): Resultado | null {
-    const { hebras: H, topes, topesExt, colas } = this.pelo; if (!this.tocado) { this.cancelar(); return null; }
+    const { hebras: H, topes, topesExt, colas } = this.pelo; this.sueltos = []; if (!this.tocado) { this.cancelar(); return null; }
     if (this.pelo.marcando) for (let i = 0; i < RAICES; i++) { const a = H[this.guia[i]], b = H[this.guiaExt[i]]; if (a && a.marca < a.fino) { topes[i] = Math.min(topes[i], a.marca); this.romo(i, a.marca); } if (b && b.marca < b.fino) { topesExt[i] = Math.min(topesExt[i], b.marca); this.romo(i, 1); } } else for (let i = 0; i < RAICES; i++) if (this.hechas[i] && topes[i] < this.antes[i]) this.romo(i, topes[i]);
+    if (this.pelo.marcando) this.pelo.topar(); this.sueltos = this.caer();
     let { atados, hileras } = p; colas.forEach((c, k) => {
       const l = this.cola[k]; if (!Number.isFinite(l)) return; if (c.atado < 0) { hileras = { ...hileras, largo: Math.min(hileras.largo, l) }; return; }
       atados = atados.map((a, i) => (i === c.atado ? { ...a, largo: Math.max(0.05, Math.min(a.largo, l)) } : a));

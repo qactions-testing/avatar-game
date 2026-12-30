@@ -4,9 +4,10 @@ import { cambiar, DIRECTAS, geometria, igual, valor, type Directa, type Forma } 
 import type { Indice } from '../nucleo/binario.ts';
 import { type Personaje, type Tatuaje } from '../nucleo/estado.ts';
 import { bajoSombrero } from '../pelo/sombrero.ts';
-import { lineaDe, obstaculoDe, Pelo, type Obstaculo, type Pinza } from '../pelo/pelo.ts';
+import { lineaDe, obstaculoDe, Pelo, type Obstaculo, type Pinza, type Trozo } from '../pelo/pelo.ts';
 import { leerMapa, mismaForma, SECTORES, type Peinado } from '../pelo/peinado.ts';
 import { Peluquero, type Resultado } from '../pelo/peluquero.ts';
+import { Caidos } from '../render/caidos.ts';
 import { Cuero } from '../render/cuero.ts';
 import { Grilla } from '../cuerpo/grilla.ts';
 import type { Ancla } from '../pintura/desplegar.ts';
@@ -50,9 +51,10 @@ const hechura = (q: Puesta) => { const a = arreglo(q); return `${a.calce}|${a.ar
 const RADIO = 0.62, LEJOS = 0.5;
 /** Lo que está usando la peluquería. `radio` y `peine` en metros. */
 export interface Salon { herramienta: 'tijera' | 'maquina' | 'degrade' | 'entresacar' | 'navaja' | 'pinza' | 'crecer' | 'girar'; radio: number; peine: number; espejo: boolean; /** La tijera corta también lo que tapa el cuerpo. */ todo: boolean; /** La máquina, la entresacadora y la navaja toman la zona entera. */ zona: boolean; /** Cuánto saca cada pasada. */ fuerza: number; /** Lo que deja el degradé en el nacimiento. */ piso: number; /** El degradé va alrededor de toda la cabeza. */ vuelta: boolean; /** En vez de degradar, empareja escalones. */ difumina: boolean; apartadas: readonly Pinza[] }
+export type SuenaPelo = 'tijera' | 'corte' | 'navaja' | 'maquina' | 'zumba' | 'calla';
 export interface GestoPelo { puntos: [number, number][]; x: number; y: number; /** Radio del pincel, o 0 con la tijera. */ r: number; dedo: boolean; colas: [number, number][] }
 export type VistaPelo = 'frente' | 'izquierda' | 'derecha' | 'espalda' | 'arriba';
-export interface Avisos { seleccion(s: Seleccion): void; logo(id: string, n: number, l: Partial<Logo>): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; joya(n: number, j: Partial<Joya>): void; quitarJoya(n: number): void; quitarTatuaje(n: number): void; quitar(id: string): void; forma(f: Forma): void; zona(z: string | null): void; alto(m: number): void; /** Trazo de la tijera o pincel de la peluquería, en píxeles del lienzo. */ gesto(g: GestoPelo | null): void; /** Lo cortado, al soltar. */ corte(r: Resultado): void; /** Algo no se pudo hacer. */ sinEfecto(que: 'corte' | 'crecer' | 'pelo' | 'maquina' | 'tapado' | 'atado' | 'maximo' | 'puntas' | 'corto' | 'parejo'): void; pinza(z: Pinza): void; mechon(raiz: [number, number, number] | null): void; /** Referencias mientras se acomoda una prenda. */ guia(g: Guia | null): void }
+export interface Avisos { seleccion(s: Seleccion): void; logo(id: string, n: number, l: Partial<Logo>): void; puesta(id: string, p: Puesta): void; tatuaje(n: number, t: Partial<Tatuaje>): void; joya(n: number, j: Partial<Joya>): void; quitarJoya(n: number): void; quitarTatuaje(n: number): void; quitar(id: string): void; forma(f: Forma): void; zona(z: string | null): void; alto(m: number): void; /** Trazo de la tijera o pincel de la peluquería, en píxeles del lienzo. */ gesto(g: GestoPelo | null): void; /** Lo cortado, al soltar. */ corte(r: Resultado): void; /** Algo no se pudo hacer. */ sinEfecto(que: 'corte' | 'crecer' | 'pelo' | 'maquina' | 'tapado' | 'atado' | 'maximo' | 'puntas' | 'corto' | 'parejo'): void; pinza(z: Pinza): void; /** Sonido de una herramienta. `zumba` y `calla`: la máquina, mientras está apoyada. */ suena(que: SuenaPelo): void; mechon(raiz: [number, number, number] | null): void; /** Referencias mientras se acomoda una prenda. */ guia(g: Guia | null): void }
 
 /** Milisegundos por cuadro: la meta es 30 por segundo, así que recién más lento que eso se resigna imagen. */ const LENTO = 36;
 /** Con el «2» se olvida lo aprendido cuando la meta era 60. */ const CLAVE_NIVEL = 'avatar-nivel2', nivelGuardado = (): string => { try { return localStorage.getItem(CLAVE_NIVEL) ?? '0'; } catch { return '0'; } };
@@ -94,7 +96,7 @@ export class Escena {
     let by = 0, bz = -9; for (let i = 0; i < NB; i++) { const y = c.base[i * 3 + 1], z = c.base[i * 3 + 2]; if (y > 1.2 && y < 1.4 && Math.abs(c.base[i * 3]) < 0.15 && z > bz) { bz = z; by = y; } }
     const u = this.piel.material.uniforms; (u.interior.value as THREE.Vector4).set(by - 0.075, by + 0.04, 0.8, 0.99); u.tinta.value = this.tinta.destino.texture;
     const p = this.pelo, gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.BufferAttribute(p.pos, 3)); gp.setAttribute('normal', new THREE.BufferAttribute(p.normal, 3)); gp.setAttribute('uv', new THREE.BufferAttribute(p.uv, 2)); gp.setAttribute('color', new THREE.BufferAttribute(p.color, 4, true)); gp.setIndex(new THREE.BufferAttribute(p.tri, 1)); for (const k of ['position', 'normal', 'uv', 'color']) (gp.getAttribute(k) as THREE.BufferAttribute).setUsage(THREE.DynamicDrawUsage);
-    this.melena = new THREE.Mesh(gp, this.material('PELO', 0.6, 'pelo', THREE.DoubleSide));
+    this.melena = new THREE.Mesh(gp, this.material('PELO', 0.6, 'pelo', THREE.DoubleSide)); this.caidos = new Caidos(this.melena.material); this.grupo.add(this.caidos.malla);
     this.piso = new THREE.Mesh(new THREE.CylinderGeometry(RADIO, RADIO, 0.05, 72, 1).translate(0, -0.0255, 0), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: vertice, fragmentShader: fragmentoPiso, blending: THREE.NoBlending, side: THREE.DoubleSide, uniforms: { desdeAbajo: { value: 0 }, radio: { value: RADIO }, capa: { value: 0 }, soloSombra: { value: 0 }, pies: { value: new THREE.Vector4() }, huesos: { value: null }, posa: { value: 0 } } }));
     this.joyero = new Joyero(this.material('JOYA', 0.845, 'piel', THREE.DoubleSide)); this.joyero.malla.material.uniforms.textura.value = 0; this.grupo.add(this.joyero.malla);
     this.manicura = new Manicura(this.material('UNA', 0.2, 'piel', THREE.DoubleSide)); this.grupo.add(this.manicura.malla);
@@ -519,10 +521,15 @@ export class Escena {
   usar(h: 'pintar' | null): void { this.herramienta = h; this.lienzo.style.cursor = h ? 'crosshair' : ''; if (h) this.iluminar(null); }
   // ---------- Peluquería ----------
   private salon: Salon | null = null; private peluquero_?: Peluquero; private get peluquero(): Peluquero { return (this.peluquero_ ??= new Peluquero(this.pelo)); }
+  private caidos!: Caidos; private sonoEn = 0;
+  /** Suelta lo recién cortado. En equipos justos caen menos; con fluidez liviana, o si el sistema pide menos movimiento, nada. */
+  private echar(l: Trozo[]): void { if (!l.length || this.modo === 'liviana' || matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.caidos.soltar(this.pelo, l, [90, 60, 40, 24][this.nivel]); this.pedir(); }
+  /** Un golpe de tijera o de navaja, sin encimarlos. */
+  private golpe(que: SuenaPelo): void { const t = performance.now(); if (t - this.sonoEn < 130) return; this.sonoEn = t; this.avisos.suena(que); }
   private cerca = false; private relojPelo = 0; private trazado: GestoPelo | null = null; private crece = { toca: false, falta: false }; private afina = { toca: false, sirve: false, corto: false, faltaba: false };
   /** Alto en píxeles que ocupan los botones arriba y abajo del lienzo. */ private bordes: [number, number] = [0, 0];
   peluqueria(s: Salon | null, bordes: [number, number] = [0, 0]): void {
-    if (this.gesto?.modo === 'pelo') { this.dejarPelo(false); this.gesto = null; } const antes = this.salon, entero = s?.herramienta === 'crecer', ap = s?.apartadas ?? []; this.salon = s; this.bordes = bordes; this.lienzo.style.cursor = !s || s.herramienta === 'girar' ? '' : s.herramienta === 'pinza' ? 'pointer' : 'crosshair'; if (s) this.iluminar(null);
+    if (this.gesto?.modo === 'pelo') { this.dejarPelo(false); this.gesto = null; } const antes = this.salon, entero = s?.herramienta === 'crecer', ap = s?.apartadas ?? []; this.salon = s; this.bordes = bordes; if (!s && antes) this.caidos.limpiar(); this.lienzo.style.cursor = !s || s.herramienta === 'girar' ? '' : s.herramienta === 'pinza' ? 'pointer' : 'crosshair'; if (s) this.iluminar(null);
     if (this.pelo && (this.pelo.entero !== entero || this.pelo.apartadas.join() !== ap.join())) { this.pelo.entero = entero; this.pelo.apartadas = ap; this.sucio.pelo = true; this.pedir(); }
     if (s && !antes) this.encuadrarPelo(false); else if (s && antes && s.herramienta !== antes.herramienta && s.herramienta !== 'pinza' && s.herramienta !== 'girar' && s.herramienta !== 'crecer' && (this.cerca !== (s.herramienta === 'maquina' || s.herramienta === 'degrade'))) this.encuadrarPelo(!this.cerca);
   }
@@ -547,7 +554,7 @@ export class Escena {
     const girar = s.herramienta === 'girar' || s.herramienta === 'pinza' || e.button === 2 || (s.herramienta !== 'tijera' && !toca()); if (girar) { this.gesto = { modo: 'girar', ...base }; return; }
     if (this.trenzado(s.herramienta)) { this.avisos.sinEfecto('atado'); this.gesto = { modo: 'girar', ...base }; return; }
     this.gesto = { modo: 'pelo', ...base }; const b = this.lienzo.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, r = this.empezarPelo();
-    this.trazado = { puntos: [[x, y]], x, y, r, dedo: e.pointerType !== 'mouse', colas: [] }; this.crece = { toca: false, falta: false }; this.afina = { toca: false, sirve: false, corto: false, faltaba: false }; if (s.herramienta !== 'tijera' && s.herramienta !== 'crecer') this.pasar(x, y);
+    this.trazado = { puntos: [[x, y]], x, y, r, dedo: e.pointerType !== 'mouse', colas: [] }; this.crece = { toca: false, falta: false }; this.afina = { toca: false, sirve: false, corto: false, faltaba: false }; if (s.herramienta === 'maquina' || s.herramienta === 'degrade') this.avisos.suena(s.herramienta === 'maquina' && s.zona ? 'maquina' : 'zumba'); if (s.herramienta !== 'tijera' && s.herramienta !== 'crecer') this.pasar(x, y);
     if (s.herramienta === 'crecer') { let t = performance.now() - 60; const paso = () => { const a = performance.now(), g = this.trazado; if (!g) return; const q = this.peluquero.crecer(g.x, g.y, g.r, Math.min(0.12, (a - t) / 1000)); t = a; this.crece.toca ||= q.toca; this.crece.falta ||= q.falta; if (q.falta) this.retejer(); }; paso(); this.relojPelo = window.setInterval(paso, 33); }
     this.avisos.gesto(this.trazado); this.pedir();
   }
@@ -557,7 +564,7 @@ export class Escena {
   private trenzado(h: Salon['herramienta']): boolean { const { hileras: H, tejido } = this.pj!.pelo; return h !== 'tijera' && ((H.dibujo !== 'no' && H.zona === 'todo') || ((h === 'entresacar' || h === 'navaja') && tejido !== 'suelto')); }
   /** Degradé de un toque, sin arrastrar. */
   degradar(alto: number): void {
-    const s = this.salon; if (!s || this.gesto) return; if (this.trenzado('degrade')) { this.avisos.sinEfecto('atado'); return; } this.empezarPelo(); this.peluquero.degradar(alto, s.piso, s.vuelta ? 0 : this.peluquero.lado()); const c = this.pantallaDe(this.puntoDe(this.pelo.sectorDe.findIndex((k, i) => k === (this.peluquero.lado() > 0 ? 3 : 4) && this.pelo.topes[i] < 0.02))), b = this.lienzo.getBoundingClientRect(); this.trazado = { puntos: [], x: c.x - b.left, y: c.y - b.top, r: 0, dedo: false, colas: [] }; this.dejarPelo(true);
+    const s = this.salon; if (!s || this.gesto) return; if (this.trenzado('degrade')) { this.avisos.sinEfecto('atado'); return; } this.empezarPelo(); this.peluquero.degradar(alto, s.piso, s.vuelta ? 0 : this.peluquero.lado()); const c = this.pantallaDe(this.puntoDe(this.pelo.sectorDe.findIndex((k, i) => k === (this.peluquero.lado() > 0 ? 3 : 4) && this.pelo.topes[i] < 0.02))), b = this.lienzo.getBoundingClientRect(); this.trazado = { puntos: [], x: c.x - b.left, y: c.y - b.top, r: 0, dedo: false, colas: [] }; this.dejarPelo(true); this.avisos.suena('maquina');
   }
   private puntoDe(i: number): [number, number, number] { const v: [number, number, number] = [0, 0, 0], r = this.pelo.raices[Math.max(0, i)], P = this.cuerpo.pos; for (let e = 0; e < 3; e++) for (let k = 0; k < 3; k++) v[k] += P[r.v[e] * 3 + k] * r.w[e]; return v; }
   /** Radio del pincel en píxeles. */
@@ -567,18 +574,18 @@ export class Escena {
   private retejer(): void { this.cuero.pintar(this.pelo.topes); this.sucio.tinte = true; this.pedir(); }
   private pasar(x: number, y: number): void {
     const g = this.trazado!, s = this.salon!, k = this.peluquero; if (s.herramienta === 'maquina') { this.pasarMaquina(x, y); return; }
-    if (s.herramienta === 'degrade') { if (s.difumina) k.difuminar(g.x, g.y, x, y, g.r); else { const a = k.altura(x, y); if (a === null) return; k.degradar(a, s.piso, s.vuelta ? 0 : k.lado()); } this.retejer(); return; }
+    if (s.herramienta === 'degrade') { if (s.difumina) k.difuminar(g.x, g.y, x, y, g.r); else { const a = k.altura(x, y); if (a === null) return; k.degradar(a, s.piso, s.vuelta ? 0 : k.lado()); } this.echar(k.caer()); this.retejer(); return; }
     if (s.herramienta !== 'entresacar' && s.herramienta !== 'navaja') return; const que = s.herramienta === 'navaja' ? 'filo' : 'ralo', b = this.lienzo.getBoundingClientRect(), z = s.zona ? this.zonaPelo(x + b.left, y + b.top) : null; if (s.zona && !z) return;
-    const q = z ? k.afinarZona(que, z, s.fuerza) : k.afinar(que, g.x, g.y, x, y, g.r, s.fuerza), a = this.afina; a.toca ||= q.toca; a.sirve ||= q.sirve; a.corto ||= q.corto; a.faltaba ||= q.faltaba; if (q.faltaba) this.retejer();
+    const q = z ? k.afinarZona(que, z, s.fuerza) : k.afinar(que, g.x, g.y, x, y, g.r, s.fuerza), a = this.afina; a.toca ||= q.toca; a.sirve ||= q.sirve; a.corto ||= q.corto; a.faltaba ||= q.faltaba; if (q.faltaba) { this.golpe(que === 'ralo' ? 'tijera' : 'navaja'); this.echar(k.caer()); this.retejer(); }
   }
-  private pasarMaquina(x: number, y: number): void { const g = this.trazado!, s = this.salon!; if (s.zona) this.peluquero.zona(x, y, g.r, s.peine); else this.peluquero.maquina(g.x, g.y, x, y, g.r, s.peine); this.retejer(); }
+  private pasarMaquina(x: number, y: number): void { const g = this.trazado!, s = this.salon!; if (s.zona) this.peluquero.zona(x, y, g.r, s.peine); else this.peluquero.maquina(g.x, g.y, x, y, g.r, s.peine); this.echar(this.peluquero.caer()); this.retejer(); }
   private seguirPelo(e: PointerEvent): void {
-    const g = this.trazado; if (!g) return; const b = this.lienzo.getBoundingClientRect(), l = e.getCoalescedEvents?.() ?? []; for (const q of l.length ? l : [e]) { const x = q.clientX - b.left, y = q.clientY - b.top; if (Math.hypot(x - g.x, y - g.y) < 2) continue; if (this.salon!.herramienta === 'tijera') { this.peluquero.trazo(g.x, g.y, x, y, this.salon!.todo); g.puntos.push([x, y]); this.sucio.tinte = true; } else if (this.salon!.herramienta === 'degrade' || !this.salon!.zona) this.pasar(x, y); g.x = x; g.y = y; }
+    const g = this.trazado; if (!g) return; const b = this.lienzo.getBoundingClientRect(), l = e.getCoalescedEvents?.() ?? []; for (const q of l.length ? l : [e]) { const x = q.clientX - b.left, y = q.clientY - b.top; if (Math.hypot(x - g.x, y - g.y) < 2) continue; if (this.salon!.herramienta === 'tijera') { this.peluquero.trazo(g.x, g.y, x, y, this.salon!.todo); g.puntos.push([x, y]); this.sucio.tinte = true; this.golpe('tijera'); } else if (this.salon!.herramienta === 'degrade' || !this.salon!.zona) this.pasar(x, y); g.x = x; g.y = y; }
     g.colas = this.peluquero.colasCortadas(); this.trazado = { ...g }; this.avisos.gesto(this.trazado); this.pedir();
   }
   /** Fin del gesto: `vale` deja lo hecho; si no, vuelve todo como estaba. */
   private dejarPelo(vale: boolean): void {
-    clearInterval(this.relojPelo); if (!this.trazado) return; const largo = this.trazado.puntos.length > 1; const { x, y } = this.trazado; this.trazado = null; this.avisos.gesto(null); const h = this.salon?.herramienta, r = vale ? this.peluquero.terminar(this.pj!.pelo) : (this.peluquero.cancelar(), null); this.sucio.pelo = true; this.cuero.pintar(r ? this.pelo.topes : leerMapa(this.pj!.pelo.mapa)); this.pedir();
+    clearInterval(this.relojPelo); this.avisos.suena('calla'); if (!this.trazado) return; const largo = this.trazado.puntos.length > 1; const { x, y } = this.trazado; this.trazado = null; this.avisos.gesto(null); const h = this.salon?.herramienta, marcado = this.pelo.marcando, r = vale ? this.peluquero.terminar(this.pj!.pelo) : (this.peluquero.cancelar(), null); if (r) { this.pelo.marcando = marcado; this.echar(this.peluquero.sueltos); this.pelo.marcando = false; if (h === 'tijera') this.avisos.suena('corte'); } this.sucio.pelo = true; this.cuero.pintar(r ? this.pelo.topes : leerMapa(this.pj!.pelo.mapa)); this.pedir();
     if (r && (h === 'maquina' || h === 'degrade') && !this.advertido) window.setTimeout(() => { if (this.salon && !this.gesto && this.tapado(x, y)) { this.advertido = true; this.avisos.sinEfecto('tapado'); } }, 150);
     if (r) this.avisos.corte(r); else if (vale && h === 'tijera' && largo) this.avisos.sinEfecto('corte'); else if (vale && h === 'maquina') this.avisos.sinEfecto('maquina'); else if (vale && h === 'degrade') this.avisos.sinEfecto('parejo'); else if (vale && (h === 'entresacar' || h === 'navaja')) { const a = this.afina; this.avisos.sinEfecto(!a.toca ? (this.pj!.pelo.atados.length ? 'atado' : 'pelo') : a.corto ? 'corto' : !a.sirve ? 'puntas' : 'maximo'); } else if (vale && h === 'crecer') this.avisos.sinEfecto(this.crece.toca ? 'crecer' : this.pj!.pelo.atados.length ? 'atado' : 'pelo');
   }
@@ -732,6 +739,7 @@ export class Escena {
     this.pedido = 0; if (!this.cuerpo || !this.pj) return; const dt = Math.min(50, t - this.antes || 16); this.antes = t;
     if (!this.gesto && Math.abs(this.vel) > 0.002) { this.meta.giro += this.vel * dt; if (this.foco) { this.enfocar(); Object.assign(this.cam, this.meta); } this.cam.giro = this.meta.giro; this.vel *= Math.exp(-dt / 260); this.pedir(); }
     if (this.animando) { const k = 1 - Math.exp(-dt / 90); let q = 0; for (const e of ['giro', 'alto', 'dist', 'y', 'x'] as const) { const d = this.meta[e] - this.cam[e]; this.cam[e] += d * k; q = Math.max(q, Math.abs(d) * (e === 'x' ? 20 : 1)); } if (q > 0.002) this.pedir(); else { Object.assign(this.cam, this.meta); this.animando = false; } }
+    if (this.caidos.avanzar(dt / 1000)) this.pedir();
     // La cámara se acomoda o la prenda recién llegó: sigue bajo el puntero
     const l = this.llevada; if (l && (this.animando || (l.espera && this.piezas.has(l.id)))) { const q = this.leer().puestas.find((k) => k.id === l.id); if (q) { const f = l.fuera; this.llevar(q, l.x, l.y); this.llevada!.fuera = f; } }
     const calculo = Object.values(this.sucio).some(Boolean); this.recalcular(); this.acomodar(dt); this.encuadrar(); this.ubicar(); const D = this.calidad(calculo); if (this.borrador && !this.reloj) this.reloj = window.setTimeout(this.rematar, 180);
